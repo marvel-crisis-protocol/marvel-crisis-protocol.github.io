@@ -185,6 +185,20 @@ export const matchesQuery = (text, query) => {
   const term = fold(query);
   return !!term && fold(text).includes(term);
 };
+export function formatAlbumNumbers(numbers) {
+  const out = [];
+  for (let i = 0; i < numbers.length; ) {
+    let j = i;
+    while (j + 1 < numbers.length && numbers[j + 1] === numbers[j] + 1) j++;
+    out.push(
+      j - i >= 2
+        ? `${numbers[i]}–${numbers[j]}`
+        : numbers.slice(i, j + 1).join(", "),
+    );
+    i = j + 1;
+  }
+  return out.join(", ");
+}
 export function searchAlbum(slots, query) {
   const term = fold(query);
   return term

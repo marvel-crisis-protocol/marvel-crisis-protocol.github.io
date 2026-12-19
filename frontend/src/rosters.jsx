@@ -13,6 +13,7 @@ import {
   album,
 } from "./stores/index.js";
 import { cardStatus } from "./stores/rosters.js";
+import { formatAlbumNumbers } from "./tactics-album.js";
 import { RoleIcons } from "./character-roles.jsx";
 import { useDialogBackdrop } from "./dialog-backdrop.js";
 import { RosterSquads } from "./roster-squads.jsx";
@@ -367,7 +368,14 @@ const SelectedItem = memo(function SelectedItem({ item, kind }) {
               {kind === "tactics" ? "TT" : card?.type === "Secure" ? "S" : "E"}
             </span>
             <span>
-              <strong>{card?.name || slug}</strong>
+              <strong>
+                {item.albumNumber && (
+                  <span className="picker-album-number" data-album-number>
+                    {item.albumNumber}
+                  </span>
+                )}
+                {card?.name || slug}
+              </strong>
               <small>
                 {kind === "crises"
                   ? `${card?.type === "Secure" ? "Secure" : "Extract"} · Threat ${card?.threatLevel ?? "—"} · карта ${card?.setup || "—"}`
@@ -616,15 +624,55 @@ export const RosterEditor = observer(function RosterEditor({
           </div>
         </div>
         {items.length ? (
-          <div className="selected-items">
-            {items.map((item) => (
-              <SelectedItem
-                key={tab + ":" + item.slug}
-                item={item}
-                kind={tab}
-              />
-            ))}
-          </div>
+          <>
+            {tab === "tactics" &&
+              (() => {
+                const numbered = items.filter(
+                  (item) => item.albumNumbers?.length > 0,
+                );
+                if (!numbered.length) return null;
+                const missingAlbum = items.length - numbered.length;
+                return (
+                  <div
+                    className="roster-album-numbers"
+                    data-roster-album-numbers
+                  >
+                    <span className="roster-album-label">
+                      Номера в альбоме:
+                    </span>
+                    <ol
+                      className="roster-album-list"
+                      aria-label="Номера тактик в альбоме по порядку"
+                    >
+                      {numbered.map((item) => (
+                        <li
+                          key={item.slug}
+                          className="roster-album-chip"
+                          data-roster-album-item={item.albumNumbers[0]}
+                          title={item.card?.name || item.slug}
+                        >
+                          {formatAlbumNumbers(item.albumNumbers)}
+                        </li>
+                      ))}
+                    </ol>
+                    {missingAlbum > 0 && (
+                      <span className="roster-album-missing">
+                        вне альбома: {missingAlbum}
+                      </span>
+                    )}
+                  </div>
+                );
+              })()}
+            <div className="selected-items">
+              {items.map((item) => (
+                <SelectedItem
+                  key={tab + ":" + item.slug}
+                  item={item}
+                  kind={tab}
+                />
+              ))}
+            </div>
+          </>
         ) : (
           <div className="empty">
             <EmptyIllustration name="roster" />
@@ -1180,6 +1228,34 @@ export const RosterWorkspace = observer(function RosterWorkspace() {
   if (rosters.draft) {
     const r = rosters.draft,
       tab = rosters.tab;
+    const items = r[tab].map((slug) => {
+      if (tab === "characters")
+        return {
+          slug,
+          character: catalog.byId.get(slug),
+          status: library.status(slug),
+          affiliated: catalog.byId
+            .get(slug)
+            ?.affiliations.some((a) => a.name === r.affiliation),
+        };
+      const card = rosters.card(tab, slug);
+      const albumNumbers =
+        tab === "tactics" ? album.numberListOf(card || { slug }) : [];
+      return {
+        slug,
+        card,
+        status: cardStatus(card),
+        albumNumbers,
+        albumNumber: albumNumbers.length
+          ? "№ " + formatAlbumNumbers(albumNumbers)
+          : "",
+      };
+    });
+    if (tab === "tactics")
+      items.sort(
+        (a, b) =>
+          (a.albumNumbers[0] ?? Infinity) - (b.albumNumbers[0] ?? Infinity),
+      );
     return (
       <RosterEditor
         roster={r}
@@ -1188,22 +1264,7 @@ export const RosterWorkspace = observer(function RosterWorkspace() {
         groups={rosters.groups}
         affiliations={rosters.affiliations}
         tab={tab}
-        items={r[tab].map((slug) =>
-          tab === "characters"
-            ? {
-                slug,
-                character: catalog.byId.get(slug),
-                status: library.status(slug),
-                affiliated: catalog.byId
-                  .get(slug)
-                  ?.affiliations.some((a) => a.name === r.affiliation),
-              }
-            : {
-                slug,
-                card: rosters.card(tab, slug),
-                status: cardStatus(rosters.card(tab, slug)),
-              },
-        )}
+        items={items}
         notes={rosters.notes}
         secure={rosters.crisisCount(r, "Secure")}
         extract={rosters.crisisCount(r, "Extraction")}

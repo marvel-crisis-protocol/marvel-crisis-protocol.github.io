@@ -3,6 +3,7 @@ import {
   ALBUM_PAGES,
   ALBUM_POCKETS,
   collectTactics,
+  formatAlbumNumbers,
   numberAlbum,
   searchAlbum,
 } from "../tactics-album.js";
@@ -66,14 +67,19 @@ export class AlbumStore {
         add(k, s.number);
     return index;
   }
-  /** "№ 12" (or "№ 12, 40" for several artworks) for a Team Tactics card, "" when not in the album. */
-  numbersOf(card) {
-    if (!card) return "";
+  /** Sorted album pocket numbers for a Team Tactics card, [] when not in the album. */
+  numberListOf(card) {
+    if (!card) return [];
     const found = new Set([
       ...(this.numberIndex.get(card.slug) || []),
       ...(this.numberIndex.get(card.cardFamily) || []),
     ]);
-    return found.size ? "№ " + [...found].sort((a, b) => a - b).join(", ") : "";
+    return [...found].sort((a, b) => a - b);
+  }
+  /** "№ 12" (or "№ 12, 40" / "№ 185–189" for several artworks) for a Team Tactics card, "" when not in the album. */
+  numbersOf(card) {
+    const list = this.numberListOf(card);
+    return list.length ? "№ " + formatAlbumNumbers(list) : "";
   }
   get pageSlots() {
     return this.slots.filter((s) => s.page === this.page);

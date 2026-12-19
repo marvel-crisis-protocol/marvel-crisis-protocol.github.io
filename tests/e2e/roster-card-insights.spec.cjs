@@ -327,3 +327,74 @@ test("character cards open with the character cohort, contextual scores and sele
     await context.close();
   }
 });
+
+test("roster tactics tab shows an ordered list of album pocket numbers and sorts tactics by album number", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+      viewport: { width: 820, height: 1180 },
+    }),
+    page = await context.newPage(),
+    errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  try {
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        "mcp-companion-catalog-v1",
+        JSON.stringify({
+          version: 1,
+          owned: ["hulk"],
+          groups: [],
+          rosters: [
+            {
+              id: "album-order-roster",
+              name: "Album order test",
+              characters: ["hulk"],
+              tactics: [
+                "patch-up",
+                "ultimate-sacrifice",
+                "brace-for-impact-cp98",
+                "avengers-assemble",
+                "deeds-worthy-of-song",
+              ],
+              crises: [],
+              groups: [],
+              affiliation: "Avengers",
+            },
+          ],
+        }),
+      ),
+    );
+    await page.goto(origin);
+    await expect(page.locator('nav [data-action="rosters"]')).toBeEnabled();
+    await page.locator('nav [data-action="rosters"]').click();
+    await page.locator('#rosters-screen [data-rs="edit"]').first().click();
+    await page.locator('[data-rs="tab"][data-tab="tactics"]').click();
+    const summary = page.locator("[data-roster-album-numbers]");
+    await expect(summary).toBeVisible();
+    await expect(summary.locator("[data-roster-album-item]")).toHaveText([
+      "1",
+      "18, 19",
+      "185–189",
+      "217–220",
+    ]);
+    await expect(summary).toContainText("вне альбома: 1");
+    expect(
+      await page
+        .locator(".selected-items .selected-card")
+        .evaluateAll((rows) => rows.map((r) => r.dataset.slug)),
+    ).toEqual([
+      "deeds-worthy-of-song",
+      "avengers-assemble",
+      "brace-for-impact-cp98",
+      "patch-up",
+      "ultimate-sacrifice",
+    ]);
+    await expect(
+      page.locator(".selected-items [data-album-number]"),
+    ).toHaveText(["№ 1", "№ 18, 19", "№ 185–189", "№ 217–220"]);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});

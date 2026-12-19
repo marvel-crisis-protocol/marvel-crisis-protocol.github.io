@@ -92,3 +92,10 @@ test("cards owned without a box join like any other card", () => {
   const loose = sorted.filter((s) => s.loose);
   assert.deepEqual(loose.map((s) => [s.slug, s.boxName]), [["foes-plan", A.LOOSE_BOX]]);
 });
+test("formatAlbumNumbers compacts runs of three or more consecutive numbers", () => {
+  assert.equal(A.formatAlbumNumbers([]), "");
+  assert.equal(A.formatAlbumNumbers([7]), "7");
+  assert.equal(A.formatAlbumNumbers([18, 19]), "18, 19");
+  assert.equal(A.formatAlbumNumbers([185, 186, 187, 188, 189]), "185–189");
+  assert.equal(A.formatAlbumNumbers([3, 18, 19, 40, 41, 42, 99]), "3, 18, 19, 40–42, 99");
+});
