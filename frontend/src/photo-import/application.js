@@ -3,14 +3,14 @@ import { PHOTO_KINDS } from "./matching.js";
 const validSides = new Set(["mine", "opponent"]);
 export function photoTargetState({ catalog, rosters, battle }, target) {
   if (!target || !PHOTO_KINDS.includes(target.kind))
-    return { error: "Неизвестный тип карт." };
+    return { error: "Unknown card type." };
   const kind = target.kind;
   if (target.type === "roster") {
     const draft = rosters.draft;
     if (!draft || draft.id !== target.id)
       return {
         error:
-          "Открыт другой ростер. Закройте распознавание и повторите добавление.",
+          "A different roster is open. Close photo import and try adding again.",
       };
     return {
       existing: new Set(
@@ -19,7 +19,7 @@ export function photoTargetState({ catalog, rosters, battle }, target) {
         ),
       ),
       allowed: null,
-      title: draft.name || "Новый ростер",
+      title: draft.name || "New Roster",
       draft,
     };
   }
@@ -32,17 +32,17 @@ export function photoTargetState({ catalog, rosters, battle }, target) {
   )
     return {
       error:
-        "Открыта другая партия. Закройте распознавание и повторите добавление.",
+        "A different battle is open. Close photo import and try adding again.",
     };
   if (match.status === "finished")
-    return { error: "Завершённую партию нельзя менять." };
+    return { error: "A finished battle cannot be edited." };
   if (
     battle.activeNetwork &&
     match.status === "preparing" &&
     target.side !== battle.ownSide &&
     kind !== "crises"
   )
-    return { error: "При сетевой подготовке можно менять только свой отряд." };
+    return { error: "During online setup, you can only edit your own squad." };
   const roster =
     battle.network?.roster?.(target.side) ||
     (target.side === "mine" ? match.sourceRoster : null);
@@ -75,12 +75,12 @@ export function photoTargetState({ catalog, rosters, battle }, target) {
 export function photoCardProblem(state, target, card) {
   if (state.error) return state.error;
   if (state.allowed && !state.allowed.has(card.slug))
-    return "Нет в ростере этой стороны";
+    return "Not in this side's roster";
   if (
     target.mission &&
     card.type !== (target.mission === "secure" ? "Secure" : "Extraction")
   )
-    return "Другой тип кризиса";
+    return "Different crisis type";
   return "";
 }
 export function validatePhotoSelection(deps, target, slugs) {
@@ -96,28 +96,32 @@ export function validatePhotoSelection(deps, target, slugs) {
     ),
   ];
   if (!unique.length || unique.length > 60)
-    throw Error("Выберите карты для добавления.");
+    throw Error("Select cards to add.");
   const cards = unique.map((slug) =>
     kind === "characters" ? catalog.byId.get(slug) : rosters.card(kind, slug),
   );
   for (const card of cards) {
     if (!card || card.isGrunt || card.isInfinityGem)
-      throw Error("В выборе есть неизвестная или неподдерживаемая карта.");
+      throw Error("Selection contains an unknown or unsupported card.");
     const problem = photoCardProblem(state, target, card);
     if (problem) throw Error(`${card.name}: ${problem}.`);
   }
   const added = unique.filter((s) => !state.existing.has(s));
   if (target.type === "battle") {
-    if (kind === "tactics" && state.team.tactics.length + added.length > 5)
+    if (kind === "tactics" && state.team.tactics.length + added.length > 5) {
+      const remaining = Math.max(0, 5 - state.team.tactics.length);
       throw Error(
-        `В бой можно добавить ещё ${Math.max(0, 5 - state.team.tactics.length)} тактик. Снимите лишние отметки.`,
+        `You can add at most ${remaining} more ${remaining === 1 ? "tactic" : "tactics"} to the battle. Uncheck extra cards.`,
       );
+    }
     if (kind === "characters" && state.team.fighters.length + added.length > 20)
-      throw Error("В отряде слишком много бойцов. Снимите лишние отметки.");
+      throw Error("Too many characters in the squad. Uncheck extra cards.");
     if (kind === "crises")
       for (const type of ["Secure", "Extraction"])
         if (cards.filter((c) => c.type === type).length > 1)
-          throw Error("Для боя выберите по одной карте Secure и Extract.");
+          throw Error(
+            "Select one Secure card and one Extract card for the battle.",
+          );
   }
   return { state, cards, slugs: unique, added };
 }
@@ -146,12 +150,12 @@ export async function applyPhotoSelection(deps, target, slugs) {
     target.kind === "characters" &&
     plan.added.some((slug) => !details.has(slug))
   )
-    throw Error("Состав партии изменился. Повторите добавление.");
-  const label = `${battle.label(target.side)}: добавлено по фото ${plan.added.length}`,
+    throw Error("Battle state changed. Please try adding again.");
+  const label = `${battle.label(target.side)}: added ${plan.added.length} from photo`,
     Core = battle.domain.Core;
   const mutate = (m) => {
     if (m.id !== target.id || m.status === "finished")
-      throw Error("Партия изменилась.");
+      throw Error("Battle changed.");
     const team = m[target.side];
     for (const slug of plan.added) {
       if (target.kind === "characters") {
@@ -194,6 +198,6 @@ export async function applyPhotoSelection(deps, target, slugs) {
   };
   if (battle.activeNetwork) await battle.network.editAsync(label, mutate);
   else if (!battle.edit(label, mutate))
-    throw Error(battle.error || "Не удалось сохранить изменения партии.");
+    throw Error(battle.error || "Failed to save battle changes.");
   return { count: plan.added.length };
 }

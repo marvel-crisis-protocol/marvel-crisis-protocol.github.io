@@ -108,7 +108,7 @@ function solve(equations, penalties) {
   }
   const error = Math.sqrt(dot(residual, residual));
   if (error > tolerance || !result.every(Number.isFinite))
-    throw Error("Расчёт рейтинга не сошёлся");
+    throw Error("Rating solver did not converge");
   return { result, iterations, residual: error };
 }
 
@@ -122,9 +122,9 @@ export function fitCharacterRating(data, options = {}) {
     "rosterSize",
   ])
     if (!Number.isFinite(parameters[k]) || parameters[k] <= 0)
-      throw Error("Некорректный параметр рейтинга: " + k);
+      throw Error("Invalid rating parameter: " + k);
   if (parameters.betweenWeight > 1)
-    throw Error("betweenWeight должен быть ≤ 1");
+    throw Error("betweenWeight must be ≤ 1");
   const prepared = prepareRatingRows(data, parameters),
     rows = prepared.rows;
   const characters = [...data.characters].sort((a, b) =>

@@ -23,11 +23,11 @@ test.afterAll(async () => {
 const seed = {
   version: 1,
   owned: ["hulk"],
-  groups: [{ id: "local-group", name: "Локальная группа" }],
+  groups: [{ id: "local-group", name: "Local group" }],
   rosters: [
     {
       id: "original",
-      name: "Халк и Железный человек 🟢",
+      name: "Café Roster · Hulk 🟢",
       affiliation: "Avengers",
       characters: ["hulk", "iron-man"],
       tactics: ["gamma-launch"],
@@ -66,7 +66,7 @@ test("saved and unsaved rosters export to copyable codes; importing on another d
   expect(code.split(",")).toHaveLength(4);
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await dialog
-    .getByRole("button", { name: "Копировать код", exact: true })
+    .getByRole("button", { name: "Copy Code", exact: true })
     .click();
   await expect
     .poll(() => page.evaluate(() => navigator.clipboard.readText()))
@@ -82,9 +82,9 @@ test("saved and unsaved rosters export to copyable codes; importing on another d
     await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
   ).toBe(true);
   await dialog.screenshot({ path: "previews/roster-code-export-mobile.png" });
-  await dialog.getByRole("button", { name: "Готово", exact: true }).click();
+  await dialog.getByRole("button", { name: "Done", exact: true }).click();
   await page.locator('.roster-title[data-id="original"]').click();
-  await page.locator("#editor-name").fill("Несохранённый ростер");
+  await page.locator("#editor-name").fill("Unsaved roster");
   await page.locator('#rosters-screen [data-rs="export-code"]').click();
   await dialog.locator("#roster-code-format").selectOption("companion");
   const unsavedCode = await dialog.locator("#roster-code-text").inputValue();
@@ -103,10 +103,10 @@ test("saved and unsaved rosters export to copyable codes; importing on another d
     await otherDialog.locator("#roster-code-text").fill(unsavedCode);
     expect(other.url()).not.toContain("MCP1");
     await otherDialog
-      .getByRole("button", { name: "Открыть ростер", exact: true })
+      .getByRole("button", { name: "Open Roster", exact: true })
       .click();
     await expect(other.locator("#editor-name")).toHaveValue(
-      "Несохранённый ростер",
+      "Unsaved roster",
     );
     await expect(other.locator("#editor-affiliation")).toHaveValue("Avengers");
     await expect(
@@ -123,7 +123,7 @@ test("saved and unsaved rosters export to copyable codes; importing on another d
     expect((await saved(other)).owned).toEqual([]);
     await other.reload();
     await expect(other.locator(".roster-title")).toHaveText(
-      "Несохранённый ростер",
+      "Unsaved roster",
     );
   } finally {
     await otherContext.close();
@@ -142,10 +142,10 @@ test("invalid imports do not mutate saved data; URLs, Back, reload, copy fallbac
   const dialog = page.locator("#roster-action-dialog");
   await dialog.locator("#roster-code-text").fill("00040101,99999999");
   await dialog
-    .getByRole("button", { name: "Открыть ростер", exact: true })
+    .getByRole("button", { name: "Open Roster", exact: true })
     .click();
   await expect(dialog.locator('[role="alert"]')).toContainText(
-    "Неизвестные коды",
+    "Unknown card codes",
   );
   expect((await saved(page)).rosters).toEqual(seed.rosters);
   await page.goBack();
@@ -166,21 +166,21 @@ test("invalid imports do not mutate saved data; URLs, Back, reload, copy fallbac
   await page.setViewportSize({ width: 390, height: 844 });
   await dialog.screenshot({ path: "previews/roster-code-import-mobile.png" });
   await dialog
-    .getByRole("button", { name: "Открыть ростер", exact: true })
+    .getByRole("button", { name: "Open Roster", exact: true })
     .click();
-  await expect(page.locator("#editor-name")).toHaveValue("Ростер по коду");
-  await page.locator("#editor-name").fill("Не терять эти правки");
+  await expect(page.locator("#editor-name")).toHaveValue("Imported Roster");
+  await page.locator("#editor-name").fill("Keep these edits");
   await page.locator('#rosters-screen [data-rs="import-code"]').click();
   await dialog.locator("#roster-code-text").fill("00010107");
   await dialog
-    .getByRole("button", { name: "Открыть ростер", exact: true })
+    .getByRole("button", { name: "Open Roster", exact: true })
     .click();
-  await expect(dialog).toContainText("Есть несохранённые изменения");
+  await expect(dialog).toContainText("Unsaved Changes");
   await dialog
-    .getByRole("button", { name: "Продолжить редактирование", exact: true })
+    .getByRole("button", { name: "Continue Editing", exact: true })
     .click();
   await expect(page.locator("#editor-name")).toHaveValue(
-    "Не терять эти правки",
+    "Keep these edits",
   );
   await page.locator('#rosters-screen [data-rs="export-code"]').click();
   await page.evaluate(() =>
@@ -190,23 +190,23 @@ test("invalid imports do not mutate saved data; URLs, Back, reload, copy fallbac
     }),
   );
   await dialog
-    .getByRole("button", { name: "Копировать код", exact: true })
+    .getByRole("button", { name: "Copy Code", exact: true })
     .click();
   expect(
     await dialog
       .locator("#roster-code-text")
       .evaluate((el) => el.selectionEnd - el.selectionStart),
   ).toBe((await dialog.locator("#roster-code-text").inputValue()).length);
-  await dialog.getByRole("button", { name: "Готово", exact: true }).click();
+  await dialog.getByRole("button", { name: "Done", exact: true }).click();
   await page.locator('#rosters-screen [data-rs="import-code"]').click();
   await dialog.locator("#roster-code-text").fill("00010107");
   await dialog
-    .getByRole("button", { name: "Открыть ростер", exact: true })
+    .getByRole("button", { name: "Open Roster", exact: true })
     .click();
   await dialog
-    .getByRole("button", { name: "Выйти без сохранения", exact: true })
+    .getByRole("button", { name: "Leave Without Saving", exact: true })
     .click();
-  await expect(page.locator("#editor-name")).toHaveValue("Ростер по коду");
+  await expect(page.locator("#editor-name")).toHaveValue("Imported Roster");
   await expect(
     page.locator('[data-rs="remove-item"][data-kind="characters"]'),
   ).toHaveAttribute("data-slug", "iron-man");

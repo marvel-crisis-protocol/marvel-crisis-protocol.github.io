@@ -131,7 +131,7 @@ test("invalid rosters, bounds, costs and unknown locks return explanations inste
     required: pinned,
   });
   assert.equal(over.total, 0);
-  assert.match(over.errors[0], /превышают/);
+  assert.match(over.errors[0], /exceed/);
   assert.equal(P.enumerateSquads(models().slice(0, 3)).total, 0);
   assert.equal(P.squadSettings({ min: "bad", from: "", to: 1000 }).min, 5);
 });

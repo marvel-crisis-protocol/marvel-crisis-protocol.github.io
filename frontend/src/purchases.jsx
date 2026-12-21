@@ -7,7 +7,7 @@ const summary = (set) =>
   (set.characters || [])
     .map((c) => c.name + (c.amount > 1 ? " ×" + c.amount : ""))
     .join(" · ") ||
-  (set.missing ? "Нет данных о составе набора" : "Без миниатюр персонажей");
+  (set.missing ? "No box contents data" : "No character miniatures");
 const BoxImage = memo(function BoxImage({ set, large = false }) {
   const [failed, setFailed] = useState(false);
   return set.image && !failed ? (
@@ -15,14 +15,12 @@ const BoxImage = memo(function BoxImage({ set, large = false }) {
       className={"box-set-image" + (large ? " large" : "")}
       src={set.image}
       onError={() => setFailed(true)}
-      alt={`Коробка ${set.name} · ${set.code}`}
+      alt={`Box ${set.name} · ${set.code}`}
       loading={large ? undefined : "lazy"}
       decoding="async"
     />
   ) : (
-    <span className="box-set-image-placeholder">
-      Изображение набора недоступно
-    </span>
+    <span className="box-set-image-placeholder">Box image unavailable</span>
   );
 });
 export const BoxActions = observer(function BoxActions({ set }) {
@@ -41,11 +39,11 @@ export const BoxActions = observer(function BoxActions({ set }) {
             actions.notify(library.error);
         }}
         disabled={bought}
-        title={bought ? "Набор уже куплен" : undefined}
+        title={bought ? "Box set already purchased" : undefined}
         aria-pressed={planned}
-        aria-label={`${planned ? "Убрать из запланированных покупок" : "Добавить в запланированные покупки"}: ${set.name}`}
+        aria-label={`${planned ? "Remove from planned purchases" : "Add to planned purchases"}: ${set.name}`}
       >
-        {planned ? "★ В планах" : "☆ Запланировать"}
+        {planned ? "★ Planned" : "☆ Plan"}
       </button>
       <button
         type="button"
@@ -57,9 +55,9 @@ export const BoxActions = observer(function BoxActions({ set }) {
             actions.notify(library.error);
         }}
         aria-pressed={bought}
-        aria-label={`${bought ? "Снять отметку купленного набора" : "Отметить набор купленным"}: ${set.name}`}
+        aria-label={`${bought ? "Unmark box set as purchased" : "Mark box set as purchased"}: ${set.name}`}
       >
-        {bought ? "✓ Куплен" : "Отметить купленным"}
+        {bought ? "✓ Purchased" : "Mark purchased"}
       </button>
     </div>
   );
@@ -81,7 +79,7 @@ const BoxOpportunities = observer(function BoxOpportunities({
     <section
       className="box-opportunities"
       data-box-opportunities={code}
-      aria-label={"Какие ростеры откроет покупка " + code}
+      aria-label={"Rosters unlocked by purchasing " + code}
     >
       <button
         className="box-opportunity-link"
@@ -90,8 +88,8 @@ const BoxOpportunities = observer(function BoxOpportunities({
         disabled={!stats.unlocked.length}
         onClick={() => actions.showPurchaseRosters(code)}
       >
-        Откроет: <strong data-box-unlocks>{stats.unlocked.length}</strong>{" "}
-        {count(stats.unlocked.length, "ростер", "ростера", "ростеров").replace(
+        Unlocks: <strong data-box-unlocks>{stats.unlocked.length}</strong>{" "}
+        {count(stats.unlocked.length, "roster", "rosters").replace(
           /^\d+ /,
           "",
         )}{" "}
@@ -106,11 +104,8 @@ const BoxOpportunities = observer(function BoxOpportunities({
         aria-controls={optionsId}
         onClick={() => setOpen((value) => !value)}
       >
-        Ещё одна коробка: <strong data-box-almost>{stats.almost.length}</strong>{" "}
-        {count(stats.almost.length, "ростер", "ростера", "ростеров").replace(
-          /^\d+ /,
-          "",
-        )}{" "}
+        One more box: <strong data-box-almost>{stats.almost.length}</strong>{" "}
+        {count(stats.almost.length, "roster", "rosters").replace(/^\d+ /, "")}{" "}
         {stats.almost.length > 0 && (
           <UIIcon
             name="chevron"
@@ -118,8 +113,8 @@ const BoxOpportunities = observer(function BoxOpportunities({
           />
         )}
       </button>
-      <small title="Завершённые выступления: 3+ победы / ≤1 поражение. Считаются опубликованные полные составы по персонажам; тактики и кризисы не проверяются. Уже доступные составы не включены.">
-        По персонажам твоей коллекции · 3+/≤1
+      <small title="Completed performances: 3+ wins / ≤1 loss. Counts published full rosters by characters; tactics and crises are not checked. Already playable rosters are excluded.">
+        Based on your collection · 3+/≤1
       </small>
       {extras.length > 0 && (
         <details
@@ -128,7 +123,7 @@ const BoxOpportunities = observer(function BoxOpportunities({
           open={open}
           onToggle={(e) => setOpen(e.currentTarget.open)}
         >
-          <summary>Варианты последней коробки · {extras.length}</summary>
+          <summary>Final box options · {extras.length}</summary>
           {open && (
             <button
               type="button"
@@ -136,8 +131,7 @@ const BoxOpportunities = observer(function BoxOpportunities({
               data-show-almost-rosters
               onClick={() => actions.showPurchaseRosters(code, "almost")}
             >
-              Посмотреть все{" "}
-              {count(stats.almost.length, "ростер", "ростера", "ростеров")} →
+              View all {count(stats.almost.length, "roster", "rosters")} →
             </button>
           )}
           {open && (
@@ -160,13 +154,13 @@ const BoxOpportunities = observer(function BoxOpportunities({
                       {box.code} · {box.name}
                     </button>
                     <small data-missing-from-box={extra}>
-                      Не хватает:{" "}
+                      Missing:{" "}
                       {missing.map((character, i) => (
                         <React.Fragment key={character.id}>
                           {i > 0 ? " · " : ""}
                           {character.name}
                           {ids.length > 1
-                            ? ` (${count(character.rosters.length, "ростер", "ростера", "ростеров")})`
+                            ? ` (${count(character.rosters.length, "roster", "rosters")})`
                             : ""}
                         </React.Fragment>
                       ))}
@@ -178,7 +172,7 @@ const BoxOpportunities = observer(function BoxOpportunities({
                         actions.showPurchaseRosters(code, "almost", extra)
                       }
                     >
-                      {count(ids.length, "ростер", "ростера", "ростеров")} →
+                      {count(ids.length, "roster", "rosters")} →
                     </button>
                   </li>
                 );
@@ -187,8 +181,8 @@ const BoxOpportunities = observer(function BoxOpportunities({
           )}
           {open && (
             <small>
-              Один ростер может подходить к нескольким коробкам; в общем числе
-              он учтён один раз.
+              A single roster may match multiple boxes; it is counted only once
+              in the total.
             </small>
           )}
         </details>
@@ -215,7 +209,7 @@ export const BoxTile = memo(function BoxTile({
           event.stopPropagation();
           actions.openBoxSet(set.code);
         }}
-        aria-label={"Посмотреть набор " + set.code}
+        aria-label={"View box set " + set.code}
       >
         <div className="box-set-cover">
           <BoxImage set={set} />
@@ -238,7 +232,7 @@ export function CharacterBoxes({ items, error }) {
   return (
     <section className="detail-section character-box-sets">
       <div className="section-title">
-        <h3>В каких наборах</h3>
+        <h3>Included in Box Sets</h3>
         <button
           className="quiet"
           type="button"
@@ -248,7 +242,7 @@ export function CharacterBoxes({ items, error }) {
             actions.navigate("purchases");
           }}
         >
-          Запланированные покупки →
+          Planned Purchases →
         </button>
       </div>
       {error && <p className="purchase-data-note">{error}</p>}
@@ -260,7 +254,7 @@ export function CharacterBoxes({ items, error }) {
         </div>
       ) : (
         <p className="muted">
-          В каталоге пока нет информации о наборах этого персонажа.
+          No box set information for this character in the catalog yet.
         </p>
       )}
     </section>
@@ -279,18 +273,18 @@ export function PurchasesPage({
     <>
       <div className="heading">
         <div>
-          <span className="eyebrow">09 / Вишлист наборов</span>
-          <h1>Запланированные покупки</h1>
-          <p>Наборы, которые хочется добавить в коллекцию.</p>
+          <span className="eyebrow">09 / Box Wishlist</span>
+          <h1>Planned Purchases</h1>
+          <p>Box sets you want to add to your collection.</p>
         </div>
-        <span className="purchase-count">{count} в планах</span>
+        <span className="purchase-count">{count} planned</span>
       </div>
       <div className="purchase-toolbar">
-        <div className="purchase-tabs" role="group" aria-label="Список наборов">
+        <div className="purchase-tabs" role="group" aria-label="Box set list">
           {[
-            ["wishlist", "Мой вишлист", count],
-            ["purchased", "Купленные", boughtCount],
-            ["all", "Все наборы", total],
+            ["wishlist", "My Wishlist", count],
+            ["purchased", "Purchased", boughtCount],
+            ["all", "All Box Sets", total],
           ].map(([id, label, n]) => (
             <button
               key={id}
@@ -308,7 +302,7 @@ export function PurchasesPage({
           ))}
         </div>
         <label className="purchase-search">
-          <span className="sr-only">Поиск наборов</span>
+          <span className="sr-only">Search box sets</span>
           <Control
             id="purchase-search"
             type="search"
@@ -317,7 +311,7 @@ export function PurchasesPage({
               event.stopPropagation();
               purchases.setQuery(event.target.value);
             }}
-            placeholder="Название, код набора или персонаж…"
+            placeholder="Name, box code, or character…"
           />
         </label>
       </div>
@@ -329,12 +323,12 @@ export function PurchasesPage({
             data-box-retry
             onClick={() => actions.retryBoxes()}
           >
-            Повторить
+            Retry
           </button>
         </p>
       )}
       <p className="purchase-results-count" role="status">
-        Найдено: {items.length}
+        Found: {items.length}
       </p>
       {items.length ? (
         <div className="purchase-grid">
@@ -347,15 +341,15 @@ export function PurchasesPage({
           <EmptyIllustration name="collection" />
           <h2>
             {query
-              ? "Ничего не найдено"
+              ? "Nothing found"
               : tab === "purchased"
-                ? "Пока нет купленных наборов"
-                : "Пока нет запланированных покупок"}
+                ? "No purchased box sets yet"
+                : "No planned purchases yet"}
           </h2>
           <p>
             {query
-              ? "Попробуйте другое название, код или имя персонажа."
-              : "Отмечайте наборы в карточках персонажей или откройте весь каталог наборов."}
+              ? "Try a different name, code, or character name."
+              : "Mark box sets on character cards or browse all box sets."}
           </p>
           {!query && (
             <button
@@ -367,7 +361,7 @@ export function PurchasesPage({
                 purchases.setTab("all");
               }}
             >
-              Выбрать наборы →
+              Browse Box Sets →
             </button>
           )}
         </div>
@@ -392,7 +386,7 @@ const BoxMember = observer(function BoxMember({ item, character }) {
         <small>
           {character
             ? character.alterEgo || ""
-            : "Карточки этой версии пока нет в каталоге"}{" "}
+            : "This character version is not in the catalog yet"}{" "}
           · <CollectionStatus status={status} />
         </small>
       </span>
@@ -433,7 +427,7 @@ export function BoxDetail({ set, planned, bought, members }) {
             event.stopPropagation();
             actions.closeBoxSet();
           }}
-          aria-label="Закрыть набор"
+          aria-label="Close box set"
         >
           ×
         </button>
@@ -444,7 +438,7 @@ export function BoxDetail({ set, planned, bought, members }) {
           <BoxActions set={set} planned={planned} bought={bought} />
         </div>
         <section className="box-set-members">
-          <h3>Персонажи в наборе</h3>
+          <h3>Characters in This Box</h3>
           {members.length ? (
             members.map((member) => (
               <BoxMember key={member.item.slug} {...member} />
@@ -452,16 +446,16 @@ export function BoxDetail({ set, planned, bought, members }) {
           ) : (
             <p className="muted">
               {set.missing
-                ? "Нет данных о составе набора."
-                : "В этом наборе нет миниатюр персонажей."}
+                ? "No box contents data."
+                : "This box set contains no character miniatures."}
             </p>
           )}
         </section>
       </div>
       <BoxOpportunities key={set.code} code={set.code} expanded />
       <p className="purchase-data-note">
-        Состав набора — из каталога Jarvis. «Куплен» отмечает всех персонажей
-        набора в коллекции.
+        Box contents from the Jarvis catalog. Marking as Purchased adds all
+        characters from the box to your collection.
       </p>
     </>
   );

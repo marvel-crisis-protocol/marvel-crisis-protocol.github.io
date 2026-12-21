@@ -3,10 +3,10 @@
   function decode(payload,characters){
     let raw=payload?.owned??payload?.characters??payload;
     if(raw&&typeof raw==='object'&&!Array.isArray(raw)){
-      if(Object.values(raw).some(v=>typeof v!=='boolean'&&(!Number.isInteger(v)||v<0)))throw Error('В коллекции некорректные отметки наличия');
+      if(Object.values(raw).some(v=>typeof v!=='boolean'&&(!Number.isInteger(v)||v<0)))throw Error('Invalid ownership entries in collection');
       raw=Object.keys(raw).filter(k=>raw[k]===true||raw[k]>0);
     }
-    if(!Array.isArray(raw)||raw.length>2000||raw.some(x=>typeof x!=='string'||x.length>150))throw Error('Нужен JSON-экспорт коллекции из ростер-билдера');
+    if(!Array.isArray(raw)||raw.length>2000||raw.some(x=>typeof x!=='string'||x.length>150))throw Error('Requires a JSON collection export from the roster builder');
     const known=new Set(characters.flatMap(c=>c.inventoryIds||[c.id]));
     const unique=[...new Set(raw)];
     return {owned:unique.filter(x=>known.has(x)),unknown:unique.filter(x=>!known.has(x))};

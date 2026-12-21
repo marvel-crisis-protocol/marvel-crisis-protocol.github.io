@@ -5,9 +5,9 @@ export function validateLibrary(data, characters) {
     !Array.isArray(data.owned) ||
     !Array.isArray(data.rosters)
   )
-    throw Error("Файл не подходит этому приложению.");
+    throw Error("File is not compatible with this app.");
   if (data.owned.some((slug) => !characters.has(slug)))
-    throw Error("В файле есть неизвестные персонажи.");
+    throw Error("File contains unknown characters.");
   if (
     data.hobbyProgress !== undefined &&
     (!data.hobbyProgress ||
@@ -17,7 +17,7 @@ export function validateLibrary(data, characters) {
         ([slug, stage]) => !characters.has(slug) || !validModelStage(stage),
       ))
   )
-    throw Error("Некорректные этапы сборки и покраски моделей.");
+    throw Error("Invalid model assembly/painting stages.");
   const ids = new Set();
   for (const r of data.rosters) {
     if (
@@ -28,11 +28,11 @@ export function validateLibrary(data, characters) {
       !Array.isArray(r.characters) ||
       r.characters.some((slug) => !characters.has(slug))
     )
-      throw Error("Не удалось прочитать ростеры.");
+      throw Error("Could not read rosters.");
     ids.add(r.id);
   }
   if (data.groups !== undefined && !Array.isArray(data.groups))
-    throw Error("Не удалось прочитать группы.");
+    throw Error("Could not read groups.");
   const groupIds = new Set();
   for (const g of data.groups || []) {
     if (
@@ -40,7 +40,7 @@ export function validateLibrary(data, characters) {
       groupIds.has(g.id) ||
       typeof g.name !== "string"
     )
-      throw Error("Некорректная группа ростеров.");
+      throw Error("Invalid roster group.");
     groupIds.add(g.id);
   }
   for (const r of data.rosters) {
@@ -50,9 +50,9 @@ export function validateLibrary(data, characters) {
         (!Array.isArray(r[field]) ||
           r[field].some((id) => typeof id !== "string"))
       )
-        throw Error("Некорректный состав ростера.");
+        throw Error("Invalid roster contents.");
     if ((r.groups || []).some((id) => !groupIds.has(id)))
-      throw Error("В ростере указана неизвестная группа.");
+      throw Error("Roster references an unknown group.");
   }
   for (const field of ["wishlist", "purchasedSets"]) {
     const value = data[field];
@@ -64,7 +64,7 @@ export function validateLibrary(data, characters) {
           (code) => typeof code !== "string" || !/^[A-Z0-9]{1,32}$/.test(code),
         ))
     )
-      throw Error("Не удалось прочитать запланированные покупки.");
+      throw Error("Could not read planned purchases.");
   }
   if (
     data.manuallyOwned !== undefined &&
@@ -72,7 +72,7 @@ export function validateLibrary(data, characters) {
       data.manuallyOwned.length > 2000 ||
       data.manuallyOwned.some((slug) => !characters.has(slug)))
   )
-    throw Error("Не удалось прочитать отметки коллекции.");
+    throw Error("Could not read collection ownership flags.");
 }
 export function latestCards(rows) {
   const families = new Map(),

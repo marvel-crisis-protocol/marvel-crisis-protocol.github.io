@@ -5,16 +5,16 @@ import { UIIcon } from "./ui-icons.jsx";
 
 const players = ["p1", "p2"];
 const tabList = [
-  ["fighter", "Боец"],
-  ["mission", "Миссия"],
-  ["tactics", "Тактики"],
-  ["journal", "Журнал"],
+  ["fighter", "Character"],
+  ["mission", "Mission"],
+  ["tactics", "Tactics"],
+  ["journal", "Log"],
 ];
 const shortName = (name) => name.split(" · ")[0];
 
 export function Scoreboard({ state, side, onSide, phase, disabled }) {
   return (
-    <header className="game-scoreboard" aria-label="Счёт матча">
+    <header className="game-scoreboard" aria-label="Match Score">
       {players.map((p) => (
         <button
           key={p}
@@ -31,7 +31,7 @@ export function Scoreboard({ state, side, onSide, phase, disabled }) {
               {p.toUpperCase()}
               <span className="game-player-mode">
                 {" "}
-                · {state.controllers[p] === "cli" ? "CLI" : "Локально"}
+                · {state.controllers[p] === "cli" ? "CLI" : "Local"}
               </span>
             </small>
             <strong>{shortName(state.rosters[p].name)}</strong>
@@ -44,7 +44,7 @@ export function Scoreboard({ state, side, onSide, phase, disabled }) {
       ))}
       <div className="game-score-center">
         <span className="game-eyebrow">
-          {state.round ? "Раунд " + state.round : "Подготовка матча"}
+          {state.round ? "Round " + state.round : "Match Setup"}
         </span>
         <div className="game-rounds" aria-hidden="true">
           {Array.from({ length: 6 }, (_, i) => (
@@ -67,11 +67,11 @@ export function Scoreboard({ state, side, onSide, phase, disabled }) {
 
 export function GameTabs({ value, onChange, panels }) {
   return (
-    <aside className="game-inspector" aria-label="Информация о матче">
+    <aside className="game-inspector" aria-label="Match Info">
       <div
         className="game-tabs"
         role="tablist"
-        aria-label="Разделы матча"
+        aria-label="Match Sections"
         onKeyDown={(event) => {
           const position = tabList.findIndex(([id]) => id === value);
           const index = {
@@ -145,7 +145,7 @@ export function Vitals({ fighter }) {
       ) : f.dazed ? (
         <span title="Dazed">Dz</span>
       ) : f.activated ? (
-        <span>Активирован</span>
+        <span>Activated</span>
       ) : null}
       {f.flares > 0 && <span title="Flare">Flare {f.flares}</span>}
       {f.phoenix > 0 && <span title="Phoenix">Phoenix {f.phoenix}</span>}
@@ -154,7 +154,7 @@ export function Vitals({ fighter }) {
       {f.daniel && <span title="Brother Daniel">Brother Daniel</span>}
       {f.killCount > 0 && <span title="Kill Count">Kill {f.killCount}</span>}
       {f.neural && <span title="Neural Connection">Neural</span>}
-      {f.selfDiscovery && <span title="Self-Discovery">+3 защ.</span>}
+      {f.selfDiscovery && <span title="Self-Discovery">+3 Def</span>}
       {f.conditions?.map((name) => (
         <img
           key={name}
@@ -189,7 +189,7 @@ const FighterCard = React.memo(function FighterCard({ fighter }) {
     };
   }, [fighter.slug]);
   if (error) return <p role="status">{error}</p>;
-  if (!data) return <p role="status">Загружается карта…</p>;
+  if (!data) return <p role="status">Loading card…</p>;
   const form = fighter.form || 0;
   const card = form === 1 ? data.secondStatCard : data.statCard;
   const canFlip = !!card?.backSide;
@@ -204,8 +204,8 @@ const FighterCard = React.memo(function FighterCard({ fighter }) {
   };
   const label = fighter.name;
   const flipLabel = showingInjured
-    ? "Показать здоровую сторону"
-    : "Показать раненую сторону";
+    ? "Show Healthy Side"
+    : "Show Injured Side";
   const flipButton = canFlip && (
     <button
       type="button"
@@ -228,8 +228,8 @@ const FighterCard = React.memo(function FighterCard({ fighter }) {
                 type="button"
                 className="game-card-icon game-card-open"
                 onClick={() => enlarged.current.showModal()}
-                aria-label={"Развернуть карту: " + label}
-                title="Развернуть карту"
+                aria-label={"Expand card: " + label}
+                title="Expand card"
               >
                 <UIIcon name="search" />
               </button>
@@ -241,7 +241,7 @@ const FighterCard = React.memo(function FighterCard({ fighter }) {
       <dialog className="game-full-card" ref={enlarged} aria-label={label}>
         <div className="game-full-card-head">
           <strong>{label}</strong>
-          <button onClick={() => enlarged.current.close()}>Закрыть</button>
+          <button onClick={() => enlarged.current.close()}>Close</button>
         </div>
         <StatSurface
           view={{ ...view, key: view.key + ":full" }}
@@ -254,43 +254,43 @@ const FighterCard = React.memo(function FighterCard({ fighter }) {
 
 const powerInfo = {
   active: {
-    label: "Активная",
-    hint: "Применяется во время активации бойца при выполнении условий.",
+    label: "Active",
+    hint: "Used during the character's activation when conditions are met.",
   },
   reactive: {
-    label: "Реакция",
-    hint: "Предложение применить способность появится, когда сработает её условие.",
+    label: "Reactive",
+    hint: "A prompt to use this superpower will appear when its trigger occurs.",
   },
   innate: {
-    label: "Пассивная",
-    hint: "Действует при выполнении условий из текста.",
+    label: "Innate",
+    hint: "Always active when the conditions in the text are met.",
   },
   leadership: {
     label: "Leadership",
-    hint: "Действует для отряда, если эта Leadership выбрана при подготовке матча.",
+    hint: "Applies to the squad if this Leadership was chosen during match setup.",
   },
 };
 
 function keywordRules(name) {
   const rules = [];
   if (/\b(?:Flight|Wall Crawler)\b/.test(name))
-    rules.push("При размещении шаблона для Advance боец считается Size 5.");
+    rules.push("Counts as Size 5 when placing the movement tool for an Advance.");
   if (/\bStealth\b/.test(name))
-    rules.push("Бойца можно выбрать целью атаки только в пределах Range 3.");
+    rules.push("Can only be targeted by attacks within Range 3.");
   const immunity = name.match(/Immunity \[([^\]]+)\]/);
-  if (immunity) rules.push("Иммунитет к состояниям " + immunity[1] + ".");
+  if (immunity) rules.push("Immunity to " + immunity[1] + ".");
   const healing = name.match(/Healing Factor \[(\d+)\]/);
   if (healing)
     rules.push(
-      "В конце своей активации боец может снять с себя до " +
+      "At the end of its activation, this character may remove up to " +
         healing[1] +
-        " урона.",
+        " damage.",
     );
   if (/\bPeerless\b/.test(name))
-    rules.push("В отряде может быть только один боец с Peerless.");
+    rules.push("A squad may only include one character with Peerless.");
   const grunt = name.match(/Grunts \[([^\]]+)\]/);
   if (grunt)
-    rules.push("Grunt связан с " + grunt[1] + " и активируется перед ним.");
+    rules.push("Grunt linked to " + grunt[1] + "; activates before them.");
   return rules;
 }
 
@@ -377,8 +377,8 @@ export function FighterPanel({
   if (!fighter)
     return (
       <div className="game-empty">
-        <h3>Карточка бойца</h3>
-        <p>Выбери портрет на поле или в отряде.</p>
+        <h3>Character Card</h3>
+        <p>Select a portrait on the battlefield or in the squad.</p>
       </div>
     );
   const known = fighter.attacks.map((attack, index) => ({ ...attack, index }));
@@ -402,7 +402,7 @@ export function FighterPanel({
       <Vitals fighter={fighter} />
       <FighterCard key={fighter.id} fighter={fighter} />
       <div className="game-action-list">
-        <h4>Атаки</h4>
+        <h4>Attacks</h4>
         {known.map((a) => {
           const option = attackOptions.find((item) => item.index === a.index);
           return (
@@ -413,16 +413,16 @@ export function FighterPanel({
               name={a.name}
               info={[
                 a.range && String(a.range).replace(/^([0-9])/, "R$1"),
-                a.strength && a.strength + " куб.",
+                a.strength && a.strength + " dice",
                 a.powerCost != null && a.powerCost + " Power",
               ]
                 .filter(Boolean)
                 .join(" · ")}
-              badge={option ? "Готова" : "Недоступна"}
+              badge={option ? "Ready" : "Unavailable"}
               hint={
                 option
-                  ? "Нажми, чтобы увидеть доступные цели. Удерживай Shift, чтобы прибавить перемещение к дальности."
-                  : "Наведи курсор, чтобы увидеть дальность. Удерживай Shift, чтобы прибавить перемещение."
+                  ? "Click to see valid targets. Hold Shift to add movement to range."
+                  : "Hover to preview range. Hold Shift to include movement."
               }
               rules={a.steps || []}
               available={!!option}
@@ -434,7 +434,7 @@ export function FighterPanel({
             </ActionEntry>
           );
         })}
-        <h4>Способности</h4>
+        <h4>Superpowers</h4>
         {fighter.powers.map((power) => {
           const option = powers.find((p) => p.value === power.name);
           const kind = powerInfo[power.type];
@@ -447,9 +447,9 @@ export function FighterPanel({
               )?.[1],
             );
           const hint = option
-            ? "Нажми, чтобы выбрать цель или применить способность."
+            ? "Click to choose a target or use this superpower."
             : power.type === "active"
-              ? "Сейчас способность недоступна. " + kind.hint
+              ? "Currently unavailable. " + kind.hint
               : kind?.hint;
           return (
             <ActionEntry
@@ -464,15 +464,15 @@ export function FighterPanel({
               }
               badge={
                 option
-                  ? "Готова"
+                  ? "Ready"
                   : power.type === "active"
-                    ? "Недоступна"
+                    ? "Unavailable"
                     : kind?.label || power.type
               }
               hint={
                 range
                   ? hint +
-                    " Удерживай Shift, чтобы прибавить перемещение к дальности."
+                    " Hold Shift to add movement to range."
                   : hint
               }
               rules={power.body ? [power.body] : keywordRules(power.name)}
@@ -513,7 +513,7 @@ export function TeamStrip({
 }) {
   if (!fighters.length) return null;
   return (
-    <div className="game-team-strip" aria-label="Фигуры в партии">
+    <div className="game-team-strip" aria-label="Characters in Match">
       {players.map((side) => (
         <div className={"game-portraits " + side} key={side}>
           <span>{side.toUpperCase()}</span>
@@ -527,11 +527,11 @@ export function TeamStrip({
                 aria-pressed={selected === f.id}
                 aria-current={active === f.id ? "true" : undefined}
                 aria-label={
-                  (ready.includes(f.id) ? "Выбрать " : "Посмотреть ") +
+                  (ready.includes(f.id) ? "Activate " : "Inspect ") +
                   f.name +
                   " · " +
                   side.toUpperCase() +
-                  (active === f.id ? " · сейчас ходит" : "")
+                  (active === f.id ? " · active" : "")
                 }
                 title={
                   f.name +
@@ -549,7 +549,7 @@ export function TeamStrip({
                 <img src={catalog.characters[f.slug].portrait} alt="" />
                 {active === f.id && (
                   <span className="game-portrait-turn" aria-hidden="true">
-                    Ход
+                    Turn
                   </span>
                 )}
                 {(f.ko || f.dazed) && (

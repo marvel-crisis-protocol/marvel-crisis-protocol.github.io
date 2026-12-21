@@ -6,10 +6,10 @@ import { observer } from "mobx-react-lite";
 import { map as s, battle as b } from "./stores/index.js";
 import { PeerHeader } from "./peer.jsx";
 const edgeNames = {
-  north: "Сверху",
-  south: "Снизу",
-  west: "Слева",
-  east: "Справа",
+  north: "Top",
+  south: "Bottom",
+  west: "Left",
+  east: "Right",
 };
 const pixels = (p) => ({ x: 40 + p.x * 10, y: 40 + p.y * 10 });
 function Zone({ edge, side }) {
@@ -135,7 +135,7 @@ const MapCanvas = observer(function MapCanvas() {
       }}
       role="group"
       tabIndex={0}
-      aria-label="Карта боя 36 на 36 дюймов, точки миссий и стартовые зоны"
+      aria-label="36 by 36 inch battlefield map, mission objectives and deployment zones"
       onPointerMove={(e) => s.pointerMove(e, ref.current)}
       onPointerUp={s.pointerUp}
       onPointerCancel={s.cancelDrag}
@@ -239,7 +239,7 @@ const MapCanvas = observer(function MapCanvas() {
             role="button"
             aria-pressed={chosen}
             tabIndex={0}
-            aria-label={"Точка " + group.map(s.pointName).join(" / ")}
+            aria-label={"Point " + group.map(s.pointName).join(" / ")}
             className={"map-point" + (chosen ? " map-point-selected" : "")}
             onPointerDown={(e) => s.pointerDown(e, ref.current, p.id)}
             onClick={() => {
@@ -304,7 +304,7 @@ const MapCanvas = observer(function MapCanvas() {
         );
       })}
       <text x="220" y="428" textAnchor="middle" className="map-axis">
-        36″ × 36″ · 91,44 × 91,44 см
+        36″ × 36″ · 91.44 × 91.44 cm
       </text>
     </svg>
   );
@@ -317,23 +317,23 @@ const DistancePanel = observer(function DistancePanel() {
   if (!p)
     return (
       <div className="empty">
-        <h2>Выберите точку на карте</h2>
-        <p>Выберите объект или добавьте дополнительную точку на карте.</p>
+        <h2>Select a point on the map</h2>
+        <p>Select an objective or add a custom pin on the map.</p>
       </div>
     );
   return (
     <>
       <div className="map-origin-heading">
-        <span className="eyebrow">От выбранной точки</span>
+        <span className="eyebrow">From selected point</span>
         <h2>{s.pointName(p)}</h2>
       </div>
-      <p className="map-size-note">Диаметр точки · 1″</p>
+      <p className="map-size-note">Point diameter · 1″</p>
       <details data-ui-disclosure className="map-coordinate-editor">
-        <summary>Задать координаты точки</summary>
+        <summary>Set point coordinates</summary>
         <div className="map-coordinates">
           {[
-            ["x", "X от левого края"],
-            ["y", "Y от верхнего края"],
+            ["x", "X from left edge"],
+            ["y", "Y from top edge"],
           ].map(([key, label]) => (
             <label key={key} className="field">
               {label}
@@ -350,7 +350,7 @@ const DistancePanel = observer(function DistancePanel() {
             </label>
           ))}
           <small>
-            Координаты в {s.unit === "cm" ? "сантиметрах" : "дюймах"}
+            Coordinates in {s.unit === "cm" ? "centimeters" : "inches"}
           </small>
           {!readonly && (
             <button
@@ -358,7 +358,7 @@ const DistancePanel = observer(function DistancePanel() {
               data-ma="apply-coords"
               onClick={s.applyCoordinates}
             >
-              Применить координаты
+              Apply coordinates
             </button>
           )}
         </div>
@@ -367,15 +367,15 @@ const DistancePanel = observer(function DistancePanel() {
         <div className="actions map-point-actions">
           {p.kind === "objective" ? (
             <button data-ma="reset-point" onClick={s.resetPoint}>
-              Вернуть цель на старт
+              Reset objective to start
             </button>
           ) : (
             <>
               <button data-ma="rename-pin" onClick={s.rename}>
-                Название точки
+                Rename pin
               </button>
               <button data-ma="remove-pin" onClick={() => s.remove(p.id)}>
-                Убрать точку
+                Remove pin
               </button>
             </>
           )}
@@ -383,7 +383,7 @@ const DistancePanel = observer(function DistancePanel() {
       )}
       {s.distanceMode === "boundaries" ? (
         <section className="map-reference-summary">
-          <h3>До краёв поля</h3>
+          <h3>To table edges</h3>
           <div className="map-edge-cards">
             {["west", "east", "north", "south"].map((key) => (
               <div key={key}>
@@ -392,7 +392,7 @@ const DistancePanel = observer(function DistancePanel() {
               </div>
             ))}
           </div>
-          <h3>До стартовых зон</h3>
+          <h3>To deployment zones</h3>
           <div className="map-zone-cards">
             {["mine", "opponent"].map((side) => (
               <div key={side} className={side}>
@@ -412,7 +412,7 @@ const DistancePanel = observer(function DistancePanel() {
         </section>
       ) : (
         <>
-          <h3>До объектов</h3>
+          <h3>To objects</h3>
           <div className="map-distance-table">
             {s.points
               .filter((other) => other.id !== p.id)
@@ -451,7 +451,7 @@ const RenameDialog = observer(function RenameDialog() {
     <dialog
       {...backdrop}
       ref={ref}
-      aria-label="Название точки"
+      aria-label="Pin name"
       className="small-dialog map-rename-dialog"
       onClose={(event) => {
         if (!event.currentTarget.open) s.setField("renaming", false);
@@ -465,18 +465,18 @@ const RenameDialog = observer(function RenameDialog() {
         }}
       >
         <div className="dialog-heading">
-          <h2>Название точки</h2>
+          <h2>Pin name</h2>
           <button
             type="button"
             className="quiet close"
-            aria-label="Закрыть название точки"
+            aria-label="Close pin name dialog"
             onClick={cancel}
           >
             <UIIcon name="close" />
           </button>
         </div>
         <label className="field">
-          Название
+          Name
           <input
             name="name"
             value={s.name}
@@ -486,10 +486,10 @@ const RenameDialog = observer(function RenameDialog() {
           />
         </label>
         <button className="primary" type="submit">
-          Сохранить название
+          Save name
         </button>
         <button type="button" onClick={cancel}>
-          Отмена
+          Cancel
         </button>
       </form>
     </dialog>
@@ -523,11 +523,11 @@ export const BattleMapView = observer(function BattleMapView() {
       <PeerHeader />
       <div className="heading">
         <div>
-          <span className="eyebrow">12 / Карта боя</span>
+          <span className="eyebrow">12 / Battlefield</span>
           <h1 ref={entryHeading} tabIndex={-1}>
-            Карта и расстояния
+            Map &amp; distances
           </h1>
-          <p>{m.name} · объекты и расстояния.</p>
+          <p>{m.name} · objectives and distances.</p>
         </div>
         <div className="actions">
           <button
@@ -535,19 +535,19 @@ export const BattleMapView = observer(function BattleMapView() {
             disabled={readonly || !b.canUndo}
             onClick={b.undo}
           >
-            ↶ Отмена
+            ↶ Undo
           </button>
           <button data-ma="back" onClick={s.back}>
-            ← {m.status === "preparing" ? "К подготовке" : "В бой"}
+            ← {m.status === "preparing" ? "Back to setup" : "Back to battle"}
           </button>
         </div>
       </div>
       <details data-ui-disclosure className="map-configuration">
         <summary>
-          <strong>Миссии и настройки</strong>
+          <strong>Crisis &amp; settings</strong>
           <span>
             Secure {m.secure?.setup || "—"} · Extract {m.extract?.setup || "—"}{" "}
-            · {s.unit === "cm" ? "сантиметры" : "дюймы"}
+            · {s.unit === "cm" ? "centimeters" : "inches"}
           </span>
         </summary>
         <div className="map-missions">
@@ -567,10 +567,10 @@ export const BattleMapView = observer(function BattleMapView() {
                   >
                     {m[kind].name} ↗
                   </button>
-                  <small>Схема {m[kind].setup}</small>
+                  <small>Layout {m[kind].setup}</small>
                 </>
               ) : (
-                <span className="muted">Не выбрана</span>
+                <span className="muted">Not selected</span>
               )}
               {!readonly && (
                 <button
@@ -578,7 +578,7 @@ export const BattleMapView = observer(function BattleMapView() {
                   data-kind={kind}
                   onClick={() => b.openPicker("opponent", "crises", kind)}
                 >
-                  {m[kind] ? "Заменить" : "Выбрать миссию"}
+                  {m[kind] ? "Replace" : "Choose crisis"}
                 </button>
               )}
             </div>
@@ -586,7 +586,7 @@ export const BattleMapView = observer(function BattleMapView() {
         </div>
         <div className="map-settings">
           <label>
-            {b.activeNetwork ? "Край " + m.mine.name : "Мой край"}
+            {b.activeNetwork ? m.mine.name + "'s edge" : "My edge"}
             <select
               id="map-edge"
               value={s.state.edge}
@@ -601,37 +601,37 @@ export const BattleMapView = observer(function BattleMapView() {
             </select>
           </label>
           <label>
-            Измерять
+            Measure
             <select
               id="map-mode"
               value={s.mode}
               onChange={(e) => s.setField("mode", e.target.value)}
             >
-              <option value="bases">От краёв баз</option>
-              <option value="centers">Между центрами</option>
+              <option value="bases">Base to base</option>
+              <option value="centers">Center to center</option>
             </select>
           </label>
           <label>
-            Единицы
+            Units
             <select
               id="map-unit"
               value={s.unit}
               onChange={(e) => s.setField("unit", e.target.value)}
             >
-              <option value="in">Дюймы</option>
-              <option value="cm">Сантиметры</option>
+              <option value="in">Inches</option>
+              <option value="cm">Centimeters</option>
             </select>
           </label>
         </div>
       </details>
       {s.error && (
-        <div className="notice">{s.error} Точки миссий не построены.</div>
+        <div className="notice">{s.error} Mission objectives could not be placed.</div>
       )}
       {[m.secure, m.extract]
         .filter((c) => c && !s.data.layouts[c.setup])
         .map((c) => (
           <div key={c.slug} className="notice">
-            Для {c.name} не найдена схема {c.setup}.
+            Layout {c.setup} not found for {c.name}.
           </div>
         ))}
       <div className="map-toolbar">
@@ -640,11 +640,11 @@ export const BattleMapView = observer(function BattleMapView() {
             className="map-tools"
             role="tablist"
             onKeyDown={navigateTabs}
-            aria-label="Режим расстояний"
+            aria-label="Distance mode"
           >
             {[
-              ["objects", "До объектов"],
-              ["boundaries", "До краёв и стартовых зон"],
+              ["objects", "To objects"],
+              ["boundaries", "To edges & deployment zones"],
             ].map(([mode, label]) => (
               <button
                 key={mode}
@@ -664,14 +664,14 @@ export const BattleMapView = observer(function BattleMapView() {
           </div>
           {s.distanceMode === "objects" && (
             <button data-ma="add-point" disabled={readonly} onClick={s.add}>
-              + Дополнительная точка
+              + Custom pin
             </button>
           )}
         </div>
       </div>
       <p className="map-instruction">
-        Выберите или перетащите точку. Дополнительная метка удаляется клавишей
-        Backspace, когда выделена.
+        Select or drag a point. Press Backspace while a custom pin is selected
+        to remove it.
       </p>
       <div
         className="battle-map-layout"
@@ -696,12 +696,12 @@ export const BattleMapView = observer(function BattleMapView() {
                   ?.focus({ preventScroll: true });
               }}
             >
-              К точке и расстояниям ↓
+              To point &amp; distances ↓
             </button>
             <div className="map-zoom">
               <button
                 data-ma="zoom-out"
-                aria-label="Уменьшить карту"
+                aria-label="Zoom out"
                 onClick={() => s.zoomBy(-0.5)}
               >
                 −
@@ -709,7 +709,7 @@ export const BattleMapView = observer(function BattleMapView() {
               <span>{Math.round(s.zoom * 100)}%</span>
               <button
                 data-ma="zoom-in"
-                aria-label="Увеличить карту"
+                aria-label="Zoom in"
                 onClick={() => s.zoomBy(0.5)}
               >
                 +
@@ -718,7 +718,7 @@ export const BattleMapView = observer(function BattleMapView() {
                 data-ma="zoom-reset"
                 onClick={() => s.setField("zoom", 1)}
               >
-                Вписать
+                Fit
               </button>
             </div>
             <label className="check">
@@ -728,7 +728,7 @@ export const BattleMapView = observer(function BattleMapView() {
                 checked={s.lines}
                 onChange={(e) => s.setField("lines", e.target.checked)}
               />
-              Расстояния на карте
+              Distances on map
             </label>
           </div>
           <div className="map-canvas-scroll">
@@ -756,13 +756,14 @@ export const BattleMapView = observer(function BattleMapView() {
           </div>
           {s.distanceMode === "boundaries" && (
             <p className="map-zone-gap">
-              Между стартовыми зонами: <b>{s.text(24)}</b>
+              Between deployment zones: <b>{s.text(24)}</b>
             </p>
           )}
           <p className="battle-rule-note">
-            36″ × 36″. Стартовая полоса — 6″ от края. Все точки имеют диаметр
-            1″. Координаты задают их центр. «От краёв баз» учитывает размер,
-            «Между центрами» — нет. Расстояния — по прямой.
+            36″ × 36″. Deployment zone is 6″ from the edge. All points have a
+            1″ diameter. Coordinates specify their center. "Base to base"
+            accounts for base size; "Center to center" does not. Distances are
+            straight-line.
           </p>
         </section>
         <aside className="map-details" tabIndex={-1}>
@@ -777,16 +778,16 @@ export const BattleMapView = observer(function BattleMapView() {
                 ?.focus({ preventScroll: true });
             }}
           >
-            К карте ↑
+            To map ↑
           </button>
           <label className="field">
-            Точка отсчёта
+            Origin point
             <select
               id="map-origin"
               value={s.origin?.id || ""}
               onChange={(e) => s.setField("selected", e.target.value)}
             >
-              <option value="">Выбрать точку…</option>
+              <option value="">Select point…</option>
               {s.points.map((p) => (
                 <option key={p.id} value={p.id}>
                   {s.pointName(p)}
@@ -799,9 +800,9 @@ export const BattleMapView = observer(function BattleMapView() {
       </div>
       {s.distanceMode === "objects" && (
         <details data-ui-disclosure className="map-all-distances">
-          <summary>Все расстояния между точками · {s.points.length}</summary>
+          <summary>All point-to-point distances · {s.points.length}</summary>
           {s.points.length < 2 ? (
-            <p className="muted">Добавьте как минимум две точки.</p>
+            <p className="muted">Add at least two points.</p>
           ) : (
             <div className="map-matrix-scroll">
               <table className="map-matrix">
@@ -846,14 +847,14 @@ export const BattleMapView = observer(function BattleMapView() {
           target="_blank"
           rel="noopener"
         >
-          Раскладки · Jarvis Protocol ↗
+          Layouts · Jarvis Protocol ↗
         </a>
         <a
           href="https://www.atomicmassgames.com/mcp-rules/"
           target="_blank"
           rel="noopener"
         >
-          Правила расстановки · AMG ↗
+          Deployment rules · AMG ↗
         </a>
       </div>
       <RenameDialog />

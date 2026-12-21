@@ -7,16 +7,16 @@ import {
 } from "mobx";
 import { words } from "./catalog.js";
 export const conditions = [
-  ["Bleed", "Кровотечение"],
-  ["Hex", "Проклятие"],
-  ["Incinerate", "Горение"],
-  ["Judgment", "Осуждение"],
-  ["Poison", "Яд"],
-  ["Root", "Корни"],
-  ["Shock", "Шок"],
-  ["Slow", "Замедление"],
-  ["Stagger", "Потеря действия"],
-  ["Stun", "Оглушение"],
+  ["Bleed", "1 dmg after activation"],
+  ["Hex", "No extra crit dice"],
+  ["Incinerate", "−1 defense die"],
+  ["Judgment", "No Power from attack dmg"],
+  ["Poison", "−1 Power in Power Phase"],
+  ["Root", "+1 Power cost for superpowers"],
+  ["Shock", "−1 attack die"],
+  ["Slow", "Short Advance only"],
+  ["Stagger", "First action must Shake"],
+  ["Stun", "Max 1 Power per effect"],
 ];
 const now = () => new Date().toISOString();
 export class BattleStore {
@@ -82,7 +82,7 @@ export class BattleStore {
   label(side) {
     this.networkRevision;
     return (
-      this.network?.label?.(side) || (side === "mine" ? "Мои" : "Противник")
+      this.network?.label?.(side) || (side === "mine" ? "My squad" : "Opponent")
     );
   }
   get rows() {
@@ -107,7 +107,7 @@ export class BattleStore {
           ),
         )
       )
-        throw Error("В партии указан неизвестный персонаж.");
+        throw Error("Unknown character in match.");
     }
     return value;
   }
@@ -127,7 +127,7 @@ export class BattleStore {
       this.readError = false;
       return true;
     } catch (error) {
-      this.error = error.message || "Не удалось сохранить партию.";
+      this.error = error.message || "Could not save match.";
       this.ui.notify(this.error);
       return false;
     }
@@ -140,14 +140,14 @@ export class BattleStore {
     } catch {
       this.readError = true;
       this.ui.notify(
-        "Сохранение партий не прочитано. Исходная запись сохранена.",
+        "Saved matches could not be read. Original data has been kept.",
       );
     }
   }
   write(match) {
     if (this.readError) {
       this.ui.notify(
-        "Восстановите данные партий из экспорта, прежде чем создавать новую.",
+        "Restore match data from an export before creating a new match.",
       );
       return false;
     }
@@ -208,7 +208,7 @@ export class BattleStore {
     this.rosters.requestLeave(() => {
       const r = this.library.snapshot.rosters.find((r) => r.id === rosterId);
       if (!r) {
-        this.ui.notify("Выберите сохранённый ростер.");
+        this.ui.notify("Select a saved roster.");
         return;
       }
       const at = now(),
@@ -224,14 +224,14 @@ export class BattleStore {
           score: { mine: 0, opponent: 0 },
           priority: "unknown",
           mine: {
-            name: "Я",
+            name: "Me",
             affiliation: r.affiliation,
             leader: null,
             fighters: [],
             tactics: [],
           },
           opponent: {
-            name: "Противник",
+            name: "Opponent",
             affiliation: "",
             leader: null,
             fighters: [],
@@ -264,10 +264,10 @@ export class BattleStore {
       return;
     }
     if (
-      this.edit("Бой начат", (next) => {
+      this.edit("Match started", (next) => {
         next.status = "active";
         next.startedAt = now();
-        next.log = [{ at: now(), round: 1, text: "Бой начат" }];
+        next.log = [{ at: now(), round: 1, text: "Match started" }];
         next.undo = [];
       })
     ) {
@@ -279,7 +279,7 @@ export class BattleStore {
     const f = this.fighter(id);
     if (f)
       this.edit(
-        `${f.name}: ${field === "hp" ? "HP" : field === "power" ? "энергия" : "цели"} ${delta > 0 ? "+1" : "−1"}`,
+        `${f.name}: ${field === "hp" ? "HP" : field === "power" ? "Power" : "Objectives"} ${delta > 0 ? "+1" : "−1"}`,
         (next) =>
           this.domain.Core.counter(
             this.domain.Core.allFighters(next).find((f) => f.id === id),
@@ -298,7 +298,7 @@ export class BattleStore {
     const f = this.fighter(id);
     if (f?.status === "ready")
       this.edit(
-        `${f.name}: ${f.acted ? "снята активация" : "походил"}`,
+        `${f.name}: ${f.acted ? "activation cleared" : "activated"}`,
         (next) => {
           const target = this.domain.Core.allFighters(next).find(
             (f) => f.id === id,
@@ -310,7 +310,7 @@ export class BattleStore {
   cycle(id) {
     const f = this.fighter(id);
     if (f)
-      this.edit(f.name + ": смена состояния ↻", (next) =>
+      this.edit(f.name + ": status cycled ↻", (next) =>
         this.domain.Core.cycleStatus(
           next,
           this.domain.Core.allFighters(next).find((f) => f.id === id),
@@ -320,7 +320,7 @@ export class BattleStore {
   changeForm(id, form = null, face = null) {
     const f = this.fighter(id);
     if (!f) return;
-    this.edit(f.name + ": изменена форма или сторона", (next) => {
+    this.edit(f.name + ": form or side changed", (next) => {
       const fighter = this.domain.Core.allFighters(next).find(
           (f) => f.id === id,
         ),
@@ -340,7 +340,7 @@ export class BattleStore {
     const f = this.fighter(id);
     if (f)
       this.edit(
-        `${f.name}: ${f.conditions.includes(name) ? "снято" : "добавлено"} ${name}`,
+        `${f.name}: ${f.conditions.includes(name) ? "removed" : "added"} ${name}`,
         (next) => {
           const target = this.domain.Core.allFighters(next).find(
             (f) => f.id === id,
@@ -362,41 +362,41 @@ export class BattleStore {
   }
   setPriority(value) {
     this.edit(
-      "Приоритет: " +
+      "Priority: " +
         (value === "mine"
-          ? "у меня"
+          ? "Mine"
           : value === "opponent"
-            ? "у противника"
-            : "не указан"),
+            ? "Opponent"
+            : "Unset"),
       (next) => (next.priority = value),
     );
   }
   setThreat(value) {
     const threat = Number(value);
     if (!Number.isInteger(threat) || threat < 1 || threat > 99) {
-      this.ui.notify("Threat должен быть целым числом от 1 до 99.");
+      this.ui.notify("Threat must be a whole number from 1 to 99.");
       return;
     }
     if (this.current?.threat !== threat)
-      this.edit("Лимит Threat изменён", (next) => (next.threat = threat));
+      this.edit("Threat limit updated", (next) => (next.threat = threat));
   }
   setName(value, opponent = false) {
     if (this.current?.status !== "preparing") return;
     const current = opponent ? this.current.opponent.name : this.current.name;
     if (current === value) return;
-    this.edit("Название партии изменено", (next) => {
+    this.edit("Match name updated", (next) => {
       if (opponent) next.opponent.name = value;
       else next.name = value;
     });
   }
   setAffiliation(side, value) {
-    this.edit("Аффилиация отряда изменена", (next) => {
+    this.edit("Squad affiliation updated", (next) => {
       next[side].affiliation = value;
       next[side].leader = null;
     });
   }
   setLeader(side, value) {
-    this.edit("Лидер выбран", (next) => (next[side].leader = value || null));
+    this.edit("Leader selected", (next) => (next[side].leader = value || null));
   }
   removeFighter(id, side, confirmed = false) {
     const f = this.fighter(id);
@@ -407,7 +407,7 @@ export class BattleStore {
       return;
     }
     if (
-      this.edit("Убран " + f.name, (next) => {
+      this.edit("Removed " + f.name, (next) => {
         next[side].fighters = next[side].fighters.filter((f) => f.id !== id);
         if (next[side].leader === id) next[side].leader = null;
       })
@@ -416,7 +416,7 @@ export class BattleStore {
   }
   removeTactic(side, slug) {
     this.edit(
-      "Убрана тактика",
+      "Tactic removed",
       (next) =>
         (next[side].tactics = next[side].tactics.filter(
           (t) => t.slug !== slug,
@@ -428,16 +428,16 @@ export class BattleStore {
     if (!tactic) return;
     const played = !tactic.played;
     this.edit(
-      `${tactic.name}: ${played ? "сыграна" : "возвращена в руку"}`,
+      `${tactic.name}: ${played ? "played" : "returned to hand"}`,
       (next) => {
         const t = next[side].tactics.find((t) => t.slug === slug);
-        if (!t) throw Error("Карта уже убрана из партии.");
+        if (!t) throw Error("Card has already been removed from the match.");
         t.played = played;
       },
     );
   }
   game(card, kind) {
-    if (card) this.cards.showGame(card, kind, "Снимок для партии");
+    if (card) this.cards.showGame(card, kind, "Match snapshot");
   }
   tactic(side, slug) {
     const t = this.current?.[side].tactics.find((t) => t.slug === slug);
@@ -451,7 +451,7 @@ export class BattleStore {
     this.game(this.current?.[kind], "crises");
   }
   clearMission(kind) {
-    this.edit("Убрана миссия " + kind, (next) => (next[kind] = null));
+    this.edit("Removed " + kind + " crisis", (next) => (next[kind] = null));
   }
   openPicker(side, kind = "characters", mission = null) {
     this.picker = {
@@ -539,7 +539,7 @@ export class BattleStore {
       }
       if (this.matchId !== id || this.current?.status === "finished") return;
       await (this.activeNetwork ? this.network.editAsync : this.edit)(
-        `${this.label(p.side)}: ${include ? "добавлено" : "убрано"} ${this.catalog.byId.get(slug)?.name || this.rosters.card(p.kind, slug)?.name || slug}`,
+        `${this.label(p.side)}: ${include ? "added" : "removed"} ${this.catalog.byId.get(slug)?.name || this.rosters.card(p.kind, slug)?.name || slug}`,
         (m) => {
           const team = m[p.side],
             Core = this.domain.Core;
@@ -648,7 +648,7 @@ export class BattleStore {
   undo() {
     if (this.activeNetwork) return this.network.undo();
     if (this.current && this.write(this.domain.Core.undo(this.current, now())))
-      this.ui.notify("Последнее изменение отменено");
+      this.ui.notify("Last change undone");
   }
   async advance() {
     const m = this.current;
@@ -658,7 +658,7 @@ export class BattleStore {
       return;
     }
     if (
-      this.edit(`Начат раунд ${m.round + 1}`, (next) => {
+      this.edit(`Started Round ${m.round + 1}`, (next) => {
         this.domain.Core.nextRound(next);
         next.priority = this.roundPriority;
         if (this.roundPower) this.domain.Phase.apply(next);
@@ -675,7 +675,7 @@ export class BattleStore {
     }
     if (
       this.edit(
-        "Power Phase: фиксированные начисления по картам и состояниям",
+        "Power Phase: fixed gains from cards and conditions",
         (next) => this.domain.Phase.apply(next),
       )
     )
@@ -685,7 +685,7 @@ export class BattleStore {
     try {
       if (this.activeNetwork) await this.network.finish();
       else if (
-        !this.edit("Партия завершена", (next) => {
+        !this.edit("Match finished", (next) => {
           next.status = "finished";
           next.finishedAt = now();
         })
@@ -696,7 +696,7 @@ export class BattleStore {
         this.view = "home";
         this.matchId = null;
       });
-      this.ui.notify("Партия сохранена в истории");
+      this.ui.notify("Match saved to history");
     } catch (e) {
       runInAction(() => (this.error = e.message));
     }
@@ -722,7 +722,7 @@ export class BattleStore {
               value: String(value),
               label:
                 c.frontSide?.nameOverride ||
-                (value === 0 ? "Основная" : "Другая"),
+                (value === 0 ? "Primary" : "Alternate"),
             }))
           : [],
         reverse:
@@ -732,7 +732,7 @@ export class BattleStore {
                 value,
                 label:
                   card[value + "Side"]?.nameOverride ||
-                  (value === "front" ? "Основная" : "Обратная"),
+                  (value === "front" ? "Front" : "Back"),
               }))
             : [],
         summary: this.domain.Summary.describe(m, f),

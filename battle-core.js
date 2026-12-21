@@ -11,7 +11,7 @@ const BattleCore = (() => {
   };
   function fighter(info, detail, id) {
     const stamina = Number(detail.statCard?.frontSide?.stamina);
-    if (!Number.isFinite(stamina) || stamina <= 0) throw new Error('Не удалось прочитать HP: ' + info.name);
+    if (!Number.isFinite(stamina) || stamina <= 0) throw new Error('Could not read HP: ' + info.name);
     return {id, slug:info.slug, name:info.name, alterEgo:info.alterEgo||'', threat:Number(info.threatLevel),
       affiliations:info.affiliations, face:'front', form:0, maxHp:stamina, hp:stamina,
       power:0, acted:false, status:'ready', conditions:[], objectives:0};
@@ -31,7 +31,7 @@ const BattleCore = (() => {
   function undo(match, now) {
     const last=match.undo?.at(-1); if (!last) return match;
     return {...clone(last.progress), references:match.references, undo:match.undo.slice(0,-1),
-      log:[...match.log,{at:now, round:last.progress.round, text:'Отмена: '+last.label}].slice(-200), updatedAt:now};
+      log:[...match.log,{at:now, round:last.progress.round, text:'Undo: '+last.label}].slice(-200), updatedAt:now};
   }
   function counter(fighter, field, delta) {
     const max = field === 'hp' ? fighter.maxHp : field === 'power' ? 10 : 20;
@@ -41,7 +41,7 @@ const BattleCore = (() => {
     const card=form===1?match.references[fighter.slug]?.secondStatCard:match.references[fighter.slug]?.statCard;
     const selected=which==='back'?card?.backSide:card?.frontSide;
     const hp=Number(selected?.stamina);
-    if (!selected || !Number.isFinite(hp) || hp<=0) throw new Error('У этой стороны не указано здоровье.');
+    if (!selected || !Number.isFinite(hp) || hp<=0) throw new Error('This side has no stamina value.');
     const damage=fighter.maxHp-fighter.hp;
     fighter.face=which;fighter.form=form;fighter.maxHp=hp;fighter.hp=Math.max(0,hp-damage);
   }
@@ -65,7 +65,7 @@ const BattleCore = (() => {
     if(!which&&plan.next==='healthy'){
       form=0;which=['front','back'].find(side=>match.references[fighter.slug]?.statCard?.[side+'Side']?.type==='healthy');
     }
-    if(!which)throw new Error('У персонажа нет подходящей стороны карты.');
+    if(!which)throw new Error('Character has no matching card side.');
     changeFace(match,fighter,which,form);
     fighter.status='ready';fighter.hp=fighter.maxHp;fighter.acted=false;fighter.conditions=[];
   }
@@ -89,18 +89,18 @@ const BattleCore = (() => {
   }
   function errors(match) {
     const errors=[];
-    if(!match.mine.fighters.length)errors.push('Выберите хотя бы одного своего бойца.');
-    for(const [side,label] of [['mine','Мой отряд'],['opponent','Противник']]){
+    if(!match.mine.fighters.length)errors.push('Select at least one fighter for your squad.');
+    for(const [side,label] of [['mine','My squad'],['opponent','Opponent']]){
       const team=match[side],sum=team.fighters.reduce((total,f)=>total+f.threat,0);
-      if(sum>match.threat)errors.push(`${label}: Threat ${sum} превышает лимит ${match.threat}.`);
+      if(sum>match.threat)errors.push(`${label}: Threat ${sum} exceeds limit ${match.threat}.`);
       const seen=new Set();
-      for(const f of team.fighters){const alter=f.alterEgo.toLowerCase().trim();if(alter&&seen.has(alter))errors.push(`${label}: повторяется alter ego ${f.alterEgo}.`);seen.add(alter);}
-      if(team.tactics.length>5)errors.push(`${label}: выбрано больше пяти тактик.`);
+      for(const f of team.fighters){const alter=f.alterEgo.toLowerCase().trim();if(alter&&seen.has(alter))errors.push(`${label}: duplicate alter ego ${f.alterEgo}.`);seen.add(alter);}
+      if(team.tactics.length>5)errors.push(`${label}: more than five tactics selected.`);
     }
     return errors;
   }
   function validate(store) {
-    const bad=()=>{throw new Error('Не удалось прочитать данные партий.');};
+    const bad=()=>{throw new Error('Could not read battle data.');};
     if(store?.version!==1||!Array.isArray(store.matches))bad();
     const ids=new Set();
     for(const m of store.matches){

@@ -50,11 +50,13 @@ export function enumerateSquads(characters, options = {}) {
     { min, from, to, required, excluded } = settings;
   const result = { groups: [], total: 0, errors: [], settings };
   if (from > to) {
-    result.errors.push("Начало диапазона Threat должно быть не больше конца.");
+    result.errors.push("Threat range start must not exceed the end.");
     return result;
   }
   if (characters.length > 10) {
-    result.errors.push("Для подбора оставь в ростере не больше 10 персонажей.");
+    result.errors.push(
+      "Keep at most 10 characters in the roster to plan squads.",
+    );
     return result;
   }
   const candidates = [],
@@ -68,13 +70,13 @@ export function enumerateSquads(characters, options = {}) {
       c.isGrunt
     ) {
       result.errors.push(
-        "В ростере есть персонаж без доступной стоимости Threat или вспомогательная модель.",
+        "The roster contains a character without a valid Threat value or a grunt model.",
       );
       return result;
     }
     if (seen.has(c.slug)) {
       result.errors.push(
-        "В ростере повторяется одна и та же версия персонажа.",
+        "The roster contains duplicate versions of the same character.",
       );
       return result;
     }
@@ -82,18 +84,16 @@ export function enumerateSquads(characters, options = {}) {
     seen.add(c.slug);
   }
   if (required.some((slug) => !seen.has(slug))) {
-    result.errors.push("Закреплённого персонажа больше нет в этом ростере.");
+    result.errors.push("A required character is no longer in this roster.");
     return result;
   }
   if (excluded.some((slug) => !seen.has(slug))) {
-    result.errors.push("Исключённого персонажа больше нет в этом ростере.");
+    result.errors.push("An excluded character is no longer in this roster.");
     return result;
   }
   const excludedSet = new Set(excluded);
   if (required.some((slug) => excludedSet.has(slug))) {
-    result.errors.push(
-      "Персонаж не может быть одновременно закреплён и исключён.",
-    );
+    result.errors.push("A character cannot be both required and excluded.");
     return result;
   }
   const requiredSet = new Set(required),
@@ -150,7 +150,7 @@ export function enumerateSquads(characters, options = {}) {
       fixedCounts.set(key, entries);
       if (entries.length > Math.min(...entries.map(copies))) {
         result.errors.push(
-          "У закреплённых персонажей совпадает alter ego: " + c.alterEgo + ".",
+          "Required characters share an alter ego: " + c.alterEgo + ".",
         );
         break;
       }
@@ -158,7 +158,7 @@ export function enumerateSquads(characters, options = {}) {
   }
   if (fixed.reduce((n, c) => n + c.threatLevel, 0) > to)
     result.errors.push(
-      "Закреплённые персонажи уже превышают максимальный Threat диапазона.",
+      "Required characters already exceed the maximum Threat in the range.",
     );
   return result;
 }

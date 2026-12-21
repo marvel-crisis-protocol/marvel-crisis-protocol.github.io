@@ -63,7 +63,7 @@ export class PurchaseStore {
     return (
       this.byCode.get(code) || {
         code,
-        name: "Набор " + code,
+        name: "Set " + code,
         characters: [],
         image: null,
         missing: true,

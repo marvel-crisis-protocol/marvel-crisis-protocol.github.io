@@ -70,17 +70,17 @@ export const RosterSquads = observer(function RosterSquads() {
       onToggle={(e) => rosters.setSquadField("open", e.currentTarget.open)}
     >
       <summary>
-        <span>Варианты отряда</span>
+        <span>Squad Planner</span>
         <small>
-          {options.threat} Threat · минимум {options.min} · обязательно{" "}
-          {required.size} · исключено {excluded.size}
+          {options.threat} Threat · min {options.min} · required{" "}
+          {required.size} · excluded {excluded.size}
         </small>
       </summary>
       {plan.open && (
         <div className="squad-planner-body squad-layout">
           <section
             className="squad-controls"
-            aria-label="Условия подбора отряда"
+            aria-label="Squad builder criteria"
           >
             <div className="squad-controls-head">
               <button
@@ -92,9 +92,9 @@ export const RosterSquads = observer(function RosterSquads() {
                 onClick={toggleControls}
               >
                 <span>
-                  <strong>Условия отряда</strong>
+                  <strong>Squad Criteria</strong>
                   <small>
-                    Минимум {options.min} · {options.from}–{options.to} Threat
+                    Min {options.min} · {options.from}–{options.to} Threat
                   </small>
                 </span>
                 <UIIcon name="chevron" />
@@ -104,24 +104,25 @@ export const RosterSquads = observer(function RosterSquads() {
                 className="quiet squad-reset"
                 onClick={rosters.resetSquadConditions}
               >
-                Сбросить условия
+                Reset Criteria
               </button>
             </div>
             <div id="squad-controls-body" hidden={!controlsOpen}>
               <div className="squad-settings">
                 <PlannerNumber
                   field="min"
-                  label="Минимум персонажей"
+                  label="Min characters"
                   max="10"
                 />
-                <PlannerNumber field="from" label="Threat: от" max="99" />
-                <PlannerNumber field="to" label="Threat: до" max="99" />
+                <PlannerNumber field="from" label="Threat: from" max="99" />
+                <PlannerNumber field="to" label="Threat: to" max="99" />
               </div>
               <fieldset className="squad-required">
-                <legend>Персонажи отряда</legend>
+                <legend>Squad Characters</legend>
                 <p>
-                  Галочка — обязательно в каждом составе. «Исключить» — не
-                  использовать в вариантах. Сам ростер не изменится.
+                  Check a character to require them in every squad. Click
+                  "Exclude" to leave them out of variants. Your roster won't be
+                  changed.
                 </p>
                 {candidates.length ? (
                   <div className="squad-required-options">
@@ -156,8 +157,8 @@ export const RosterSquads = observer(function RosterSquads() {
                           data-squad-exclude={c.slug}
                           aria-label={
                             (excluded.has(c.slug)
-                              ? "Вернуть в варианты: "
-                              : "Исключить из вариантов: ") + c.name
+                              ? "Include back in variants: "
+                              : "Exclude from variants: ") + c.name
                           }
                           aria-pressed={excluded.has(c.slug)}
                           onClick={() =>
@@ -167,14 +168,14 @@ export const RosterSquads = observer(function RosterSquads() {
                             )
                           }
                         >
-                          {excluded.has(c.slug) ? "Вернуть" : "Исключить"}
+                          {excluded.has(c.slug) ? "Include" : "Exclude"}
                         </button>
                       </div>
                     ))}
                   </div>
                 ) : (
                   <p className="muted">
-                    Добавь персонажей в ростер, чтобы увидеть варианты.
+                    Add characters to the roster to see squad variants.
                   </p>
                 )}
                 {required.size > 0 && (
@@ -183,7 +184,7 @@ export const RosterSquads = observer(function RosterSquads() {
                     className="quiet"
                     onClick={rosters.clearSquadRequired}
                   >
-                    Снять все закрепления
+                    Clear all required
                   </button>
                 )}
                 {excluded.size > 0 && (
@@ -192,32 +193,32 @@ export const RosterSquads = observer(function RosterSquads() {
                     className="quiet"
                     onClick={rosters.clearSquadExcluded}
                   >
-                    Снять все исключения
+                    Clear all excluded
                   </button>
                 )}
               </fieldset>
             </div>
           </section>
-          <section className="squad-results" aria-label="Подходящие составы">
+          <section className="squad-results" aria-label="Matching squads">
             <div className="squad-results-heading">
-              <h2>Подходящие составы</h2>
+              <h2>Matching Squads</h2>
               <button type="button" className="quiet" onClick={editConditions}>
-                Изменить условия
+                Edit Criteria
               </button>
             </div>
             {(required.size > 0 || excluded.size > 0) && (
               <div
                 className="squad-active-constraints"
-                aria-label="Действующие ограничения отряда"
+                aria-label="Active squad constraints"
               >
                 {[
                   [
-                    "На стол",
+                    "Required",
                     required,
                     (slug) => rosters.setSquadRequired(slug, false),
                   ],
                   [
-                    "Исключены",
+                    "Excluded",
                     excluded,
                     (slug) => rosters.setSquadExcluded(slug, false),
                   ],
@@ -232,9 +233,9 @@ export const RosterSquads = observer(function RosterSquads() {
                             type="button"
                             className="quiet"
                             aria-label={
-                              (label === "На стол"
-                                ? "Снять закрепление: "
-                                : "Вернуть в подбор: ") +
+                              (label === "Required"
+                                ? "Remove required: "
+                                : "Include back: ") +
                               catalog.byId.get(slug)?.name
                             }
                             onClick={() => clear(slug)}
@@ -249,8 +250,8 @@ export const RosterSquads = observer(function RosterSquads() {
               </div>
             )}
             <p className="squad-explanation">
-              Точная сумма Threat; минимум {options.min} персонажей.
-              Закреплённые входят в каждый вариант.
+              Exact Threat total; minimum {options.min} characters. Required
+              characters are included in every squad.
             </p>
             {result?.errors.length > 0 ? (
               <div className="squad-error" role="alert">
@@ -258,7 +259,7 @@ export const RosterSquads = observer(function RosterSquads() {
                   <p key={error}>{error}</p>
                 ))}
                 <button type="button" onClick={rosters.resetSquadConditions}>
-                  Вернуть исходные условия
+                  Reset to Defaults
                 </button>
               </div>
             ) : (
@@ -266,7 +267,7 @@ export const RosterSquads = observer(function RosterSquads() {
                 <div
                   className="squad-threats"
                   role="group"
-                  aria-label="Варианты по Threat"
+                  aria-label="Squad variants by Threat"
                 >
                   {result?.groups.map((g) => (
                     <button
@@ -278,12 +279,7 @@ export const RosterSquads = observer(function RosterSquads() {
                     >
                       <strong>{g.threat} Threat</strong>
                       <span>
-                        {count(
-                          g.squads.length,
-                          "вариант",
-                          "варианта",
-                          "вариантов",
-                        )}
+                        {count(g.squads.length, "squad", "squads")}
                       </span>
                     </button>
                   ))}
@@ -294,8 +290,8 @@ export const RosterSquads = observer(function RosterSquads() {
                   aria-live="polite"
                 >
                   {group
-                    ? `${group.threat} Threat: ${count(group.squads.length, "вариант", "варианта", "вариантов")}`
-                    : "Выбери значение Threat"}
+                    ? `${group.threat} Threat: ${count(group.squads.length, "squad", "squads")}`
+                    : "Select a Threat value"}
                 </p>
                 {group?.squads.length ? (
                   <>
@@ -313,12 +309,7 @@ export const RosterSquads = observer(function RosterSquads() {
                                 {index + 1}
                               </span>
                               <strong>
-                                {count(
-                                  squad.count,
-                                  "персонаж",
-                                  "персонажа",
-                                  "персонажей",
-                                )}
+                                {count(squad.count, "character", "characters")}
                               </strong>
                               <span>{squad.threat} Threat</span>
                             </div>
@@ -344,7 +335,7 @@ export const RosterSquads = observer(function RosterSquads() {
                                   >
                                     {required.has(slug) && (
                                       <span className="sr-only">
-                                        Обязательный:{" "}
+                                        Required:{" "}
                                       </span>
                                     )}
                                     {c.name}
@@ -362,20 +353,20 @@ export const RosterSquads = observer(function RosterSquads() {
                         className="squad-more"
                         onClick={rosters.moreSquads}
                       >
-                        Показать ещё{" "}
-                        {Math.min(30, group.squads.length - options.limit)}
+                        Show{" "}
+                        {Math.min(30, group.squads.length - options.limit)} more
                       </button>
                     )}
                   </>
                 ) : (
                   <div className="squad-empty">
-                    <h3>Нет подходящих составов</h3>
+                    <h3>No matching squads</h3>
                     <p>
                       {available < options.min
                         ? excluded.size
-                          ? `После исключений доступно ${available} персонажей, а нужно минимум ${options.min}.`
-                          : `В ростере ${candidates.length} персонажей, а нужно минимум ${options.min}.`
-                        : `На ${options.threat} Threat составов с этими условиями нет. Попробуй другой Threat, уменьши минимум или сними часть закреплений.`}
+                          ? `After exclusions, ${available} ${available === 1 ? "character is" : "characters are"} available, but the minimum is ${options.min}.`
+                          : `The roster has ${candidates.length} ${candidates.length === 1 ? "character" : "characters"}, but the minimum is ${options.min}.`
+                        : `No squads match these criteria at ${options.threat} Threat. Try a different Threat value, lower the minimum, or clear some required characters.`}
                     </p>
                     <div className="squad-empty-actions">
                       {!candidates.length && (
@@ -383,7 +374,7 @@ export const RosterSquads = observer(function RosterSquads() {
                           type="button"
                           onClick={() => rosters.openPicker("characters")}
                         >
-                          Добавить персонажей
+                          Add Characters
                         </button>
                       )}
                       {available > 0 && available < options.min && (
@@ -393,13 +384,7 @@ export const RosterSquads = observer(function RosterSquads() {
                             rosters.setSquadField("min", available)
                           }
                         >
-                          Минимум{" "}
-                          {count(
-                            available,
-                            "персонаж",
-                            "персонажа",
-                            "персонажей",
-                          )}
+                          Min {count(available, "character", "characters")}
                         </button>
                       )}
                       {nearest && (
@@ -409,13 +394,8 @@ export const RosterSquads = observer(function RosterSquads() {
                             rosters.setSquadField("threat", nearest.threat)
                           }
                         >
-                          Показать {nearest.threat} Threat ·{" "}
-                          {count(
-                            nearest.squads.length,
-                            "вариант",
-                            "варианта",
-                            "вариантов",
-                          )}
+                          Show {nearest.threat} Threat ·{" "}
+                          {count(nearest.squads.length, "squad", "squads")}
                         </button>
                       )}
                       {excluded.size > 0 && (
@@ -423,7 +403,7 @@ export const RosterSquads = observer(function RosterSquads() {
                           type="button"
                           onClick={rosters.clearSquadExcluded}
                         >
-                          Вернуть всех исключённых
+                          Include all excluded
                         </button>
                       )}
                       {required.size > 0 && (
@@ -431,7 +411,7 @@ export const RosterSquads = observer(function RosterSquads() {
                           type="button"
                           onClick={rosters.clearSquadRequired}
                         >
-                          Убрать обязательных персонажей
+                          Clear required characters
                         </button>
                       )}
                     </div>

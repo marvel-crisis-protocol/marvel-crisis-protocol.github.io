@@ -18,7 +18,7 @@ export const CatalogActiveFilters = observer(function CatalogActiveFilters() {
   const chips = [];
   const add = (id, label, remove) => chips.push({ id, label, remove });
   if (catalog.query)
-    add("query", `Поиск: ${catalog.query}`, () =>
+    add("query", `Search: ${catalog.query}`, () =>
       catalog.setFilter("query", ""),
     );
   if (catalog.affiliation)
@@ -30,31 +30,31 @@ export const CatalogActiveFilters = observer(function CatalogActiveFilters() {
       catalog.setFilter("threat", ""),
     );
   if (catalog.onlyOwned)
-    add("owned", "Есть у меня", () => {
+    add("owned", "Owned", () => {
       catalog.setFilter("onlyOwned", false);
       actions.catalogMode(false);
     });
   const labels = {
-    affiliations: "Аффилиация",
-    roles: "Роль",
-    tags: "Свойство",
-    hobbyStage: "Этап",
-    minThreat: "Threat от",
-    maxThreat: "Threat до",
-    minStamina: "Stamina от",
-    physicalDefense: "Physical от",
-    energyDefense: "Energy от",
-    mysticDefense: "Mystic от",
-    sizes: "Размер",
-    speeds: "Скорость",
-    baseSizes: "База, мм",
-    timeline: "Формат",
-    leaders: "Только лидеры",
-    hideUnreleased: "Только выпущенные",
-    missing: "Нет в коллекции",
-    allRoles: "Все выбранные роли",
-    allAffiliations: "Все выбранные аффилиации",
-    allAttacks: "Все блоки атак",
+    affiliations: "Affiliation",
+    roles: "Role",
+    tags: "Trait",
+    hobbyStage: "Model stage",
+    minThreat: "Threat min",
+    maxThreat: "Threat max",
+    minStamina: "Stamina min",
+    physicalDefense: "Physical min",
+    energyDefense: "Energy min",
+    mysticDefense: "Mystic min",
+    sizes: "Size",
+    speeds: "Speed",
+    baseSizes: "Base, mm",
+    timeline: "Timeline",
+    leaders: "Leaders only",
+    hideUnreleased: "Released only",
+    missing: "Not owned",
+    allRoles: "All selected roles",
+    allAffiliations: "All selected affiliations",
+    allAttacks: "All attack blocks",
   };
   const names = new Map([
     ...TRAITS,
@@ -66,7 +66,7 @@ export const CatalogActiveFilters = observer(function CatalogActiveFilters() {
   for (const [key, value] of Object.entries(compactFilters(catalog.filters))) {
     if (["sort", "descending"].includes(key)) continue;
     if (key === "attacks") {
-      add(key, `Атаки: ${value.length}`, () =>
+      add(key, `Attacks: ${value.length}`, () =>
         catalog.setAdvanced(key, defaults.attacks),
       );
     } else if (Array.isArray(value)) {
@@ -79,7 +79,7 @@ export const CatalogActiveFilters = observer(function CatalogActiveFilters() {
     } else {
       const text =
         key === "hobbyStage" && value === "unset"
-          ? "Без отметки"
+          ? "Unset"
           : names.get(value) || value;
       add(
         key,
@@ -92,14 +92,14 @@ export const CatalogActiveFilters = observer(function CatalogActiveFilters() {
     <div
       className="active-filters"
       role="group"
-      aria-label="Активные фильтры персонажей"
+      aria-label="Active character filters"
     >
       {chips.map(({ id, label, remove }) => (
         <button
           type="button"
           key={id}
           title={label}
-          aria-label={`Снять фильтр: ${label}`}
+          aria-label={`Remove filter: ${label}`}
           onClick={remove}
         >
           <span>{label}</span>
@@ -154,7 +154,7 @@ function NumberField({ label, value, onChange, max = 99 }) {
         type="number"
         min="0"
         max={max}
-        placeholder="Любое"
+        placeholder="Any"
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
@@ -176,7 +176,7 @@ function Group({ title, children, open = false }) {
 function ConditionChoices({ immune, selected, onToggle }) {
   return (
     <fieldset className="catalog-choice-field">
-      <legend>{immune ? "Иммунитет к" : "Накладывает состояния"}</legend>
+      <legend>{immune ? "Immune to" : "Inflicts conditions"}</legend>
       <div className="catalog-choices">
         {CONDITIONS.map((condition) => {
           const name = condition[0].toUpperCase() + condition.slice(1),
@@ -205,11 +205,11 @@ function ConditionChoices({ immune, selected, onToggle }) {
 function AttackFilter({ attack: a, index, update, remove }) {
   return (
     <fieldset className="catalog-attack-filter" data-attack-matcher={a.id}>
-      <legend>Атака {index + 1}</legend>
+      <legend>Attack {index + 1}</legend>
       <div className="catalog-attack-numbers">
         {[
-          ["range", "Дальность"],
-          ["strength", "Сила"],
+          ["range", "Range"],
+          ["strength", "Strength"],
         ].map(([key, label]) => (
           <div className="catalog-attack-number" key={key}>
             <NumberField
@@ -218,9 +218,9 @@ function AttackFilter({ attack: a, index, update, remove }) {
               onChange={(value) => update(key, value)}
             />
             <label>
-              <span className="sr-only">{label}: сравнение</span>
+              <span className="sr-only">{label}: comparison</span>
               <select
-                aria-label={`${label}: сравнение`}
+                aria-label={`${label}: comparison`}
                 value={a[key + "Op"]}
                 onChange={(e) => update(key + "Op", e.target.value)}
               >
@@ -235,7 +235,7 @@ function AttackFilter({ attack: a, index, update, remove }) {
         ))}
       </div>
       <Choices
-        label="Тип атаки"
+        label="Attack type"
         choices={[
           ["physical", "Physical"],
           ["energy", "Energy"],
@@ -252,7 +252,7 @@ function AttackFilter({ attack: a, index, update, remove }) {
         }
       />
       <Choices
-        label="Форма атаки"
+        label="Attack shape"
         choices={[
           ["area", "Area"],
           ["beam", "Beam"],
@@ -265,7 +265,7 @@ function AttackFilter({ attack: a, index, update, remove }) {
         className="quiet catalog-remove-attack"
         onClick={remove}
       >
-        Убрать блок {index + 1}
+        Remove block {index + 1}
       </button>
     </fieldset>
   );
@@ -292,7 +292,7 @@ export const CatalogFilters = observer(function CatalogFilters() {
       onToggle={(e) => catalog.setFilter("filtersOpen", e.currentTarget.open)}
     >
       <summary>
-        Фильтры персонажей{" "}
+        Character Filters{" "}
         {catalog.activeFilterCount > 0 && (
           <span className="catalog-filter-count">
             {catalog.activeFilterCount}
@@ -301,16 +301,16 @@ export const CatalogFilters = observer(function CatalogFilters() {
       </summary>
       <div className="catalog-filter-sections">
         <p className="muted">
-          Параметры разных разделов применяются вместе. Несколько значений в
-          одной строке — любой из выбранных.
+          Filters across different sections combine (AND). Multiple values in
+          one row match any selected option (OR).
         </p>
-        <Group title="Роли" open>
+        <Group title="Roles" open>
           <RoleFilterChoices
             selected={f.roles}
             onToggle={(id) => toggle("roles", id)}
           />
           <Check checked={f.allRoles} onChange={(v) => change("allRoles", v)}>
-            Все выбранные роли
+            Match all selected roles
           </Check>
           {f.roles.length > 0 && (
             <button
@@ -318,13 +318,13 @@ export const CatalogFilters = observer(function CatalogFilters() {
               className="quiet"
               onClick={() => change("roles", [])}
             >
-              Снять выбор ролей
+              Clear roles
             </button>
           )}
         </Group>
-        <Group title="Аффилиации">
+        <Group title="Affiliations">
           <Choices
-            label="Аффилиации персонажа"
+            label="Character affiliations"
             choices={catalog.affiliations}
             selected={selectedAffiliations}
             onToggle={catalog.toggleAffiliation}
@@ -333,53 +333,53 @@ export const CatalogFilters = observer(function CatalogFilters() {
             checked={f.allAffiliations}
             onChange={(v) => change("allAffiliations", v)}
           >
-            Состоит во всех выбранных аффилиациях
+            Belongs to all selected affiliations
           </Check>
           <Check checked={f.leaders} onChange={(v) => change("leaders", v)}>
-            Только лидеры, включая лидерство через тактики
+            Leaders only, including leadership via Team Tactics
           </Check>
         </Group>
-        <Group title="Характеристики">
+        <Group title="Stats">
           <div className="catalog-filter-numbers">
             <NumberField
-              label="Threat от"
+              label="Threat min"
               value={f.minThreat}
               max={20}
               onChange={(v) => change("minThreat", v)}
             />
             <NumberField
-              label="Threat до"
+              label="Threat max"
               value={f.maxThreat}
               max={20}
               onChange={(v) => change("maxThreat", v)}
             />
             <NumberField
-              label="Stamina от"
+              label="Stamina min"
               value={f.minStamina}
               onChange={(v) => change("minStamina", v)}
             />
           </div>
           <Choices
-            label="Размер персонажа"
+            label="Character Size"
             choices={[1, 2, 3, 4, 5]}
             selected={f.sizes}
             onToggle={(v) => toggle("sizes", v)}
           />
           <Choices
-            label="Скорость"
+            label="Speed"
             choices={["S", "M", "L"]}
             selected={f.speeds}
             onToggle={(v) => toggle("speeds", v)}
           />
           <p className="muted">
-            Защита не ниже указанного значения. Характеристики основной здоровой
-            формы.
+            Defense at least the specified value. Stats from the primary Healthy
+            side.
           </p>
           <div className="catalog-filter-numbers">
             {[
-              ["physicalDefense", "Physical от"],
-              ["energyDefense", "Energy от"],
-              ["mysticDefense", "Mystic от"],
+              ["physicalDefense", "Physical min"],
+              ["energyDefense", "Energy min"],
+              ["mysticDefense", "Mystic min"],
             ].map(([key, label]) => (
               <NumberField
                 key={key}
@@ -391,16 +391,16 @@ export const CatalogFilters = observer(function CatalogFilters() {
             ))}
           </div>
         </Group>
-        <Group title="Атаки">
+        <Group title="Attacks">
           <p className="muted">
-            Все условия одного блока должны совпасть у одной атаки. Учитываются
-            обе стороны и формы карты.
+            All conditions within a block must match a single attack. Includes
+            both sides and all forms of the card.
           </p>
           <Check
             checked={f.allAttacks}
             onChange={(v) => change("allAttacks", v)}
           >
-            Должен совпасть каждый блок атак
+            Must match every attack block
           </Check>
           <div className="catalog-attack-filters">
             {f.attacks.map((a, index) => (
@@ -418,42 +418,42 @@ export const CatalogFilters = observer(function CatalogFilters() {
             disabled={f.attacks.length >= 20}
             onClick={catalog.addAttack}
           >
-            Добавить блок атаки
+            Add attack block
           </button>
         </Group>
-        <Group title="Способности и врождённые свойства">
+        <Group title="Abilities & Innate Traits">
           <Choices
-            label="Должны быть все выбранные свойства"
+            label="Must have all selected traits"
             choices={TRAITS}
             selected={f.tags}
             onToggle={toggleTag}
           />
         </Group>
-        <Group title="Игровые механики и эффекты">
+        <Group title="Game Mechanics & Effects">
           <Choices
-            label="Должны быть все выбранные эффекты"
+            label="Must have all selected effects"
             choices={EFFECTS}
             selected={f.tags}
             onToggle={toggleTag}
           />
         </Group>
-        <Group title="Состояния и иммунитеты">
+        <Group title="Special Conditions & Immunities">
           <ConditionChoices selected={f.tags} onToggle={toggleTag} />
           <ConditionChoices immune selected={f.tags} onToggle={toggleTag} />
         </Group>
-        <Group title="Другие параметры">
+        <Group title="Other Filters">
           <Choices
-            label="Размер базы"
+            label="Base size"
             choices={[
-              [35, "35 мм"],
-              [50, "50 мм"],
-              [65, "65 мм"],
+              [35, "35 mm"],
+              [50, "50 mm"],
+              [65, "65 mm"],
             ]}
             selected={f.baseSizes}
             onToggle={(v) => toggle("baseSizes", v)}
           />
           <Choices
-            label="Формат / Timeline"
+            label="Format / Timeline"
             choices={[
               ["standard", "Standard"],
               ["extended", "Extended"],
@@ -468,16 +468,16 @@ export const CatalogFilters = observer(function CatalogFilters() {
             checked={f.hideUnreleased}
             onChange={(v) => change("hideUnreleased", v)}
           >
-            Скрыть ещё не выпущенных
+            Hide unreleased
           </Check>
           <Check checked={f.missing} onChange={(v) => change("missing", v)}>
-            Только отсутствующие в коллекции
+            Not in my collection
           </Check>
         </Group>
-        <Group title="Все теги">
+        <Group title="All Tags">
           <p className="muted">
-            Выбранные теги применяются одновременно. В строке поиска также можно
-            писать #flight или !#flight.
+            Selected tags are combined (AND). You can also type #flight or
+            !#flight in the search box.
           </p>
           <form
             className="catalog-tag-add"
@@ -489,10 +489,10 @@ export const CatalogFilters = observer(function CatalogFilters() {
             }}
           >
             <label>
-              <span className="sr-only">Найти тег</span>
+              <span className="sr-only">Find tag</span>
               <input
                 list="catalog-tag-options"
-                placeholder="Найти тег…"
+                placeholder="Find tag…"
                 value={tag}
                 onChange={(e) => setTag(e.target.value)}
               />
@@ -506,7 +506,7 @@ export const CatalogFilters = observer(function CatalogFilters() {
               type="submit"
               disabled={!knownTags.includes(tag) || f.tags.includes(tag)}
             >
-              Добавить тег
+              Add tag
             </button>
           </form>
           <div className="catalog-choices">
@@ -514,7 +514,7 @@ export const CatalogFilters = observer(function CatalogFilters() {
               <button
                 type="button"
                 key={t}
-                aria-label={`Убрать тег ${t}`}
+                aria-label={`Remove tag ${t}`}
                 onClick={() => toggleTag(t)}
               >
                 {t} ×
@@ -524,23 +524,23 @@ export const CatalogFilters = observer(function CatalogFilters() {
         </Group>
         <div className="catalog-sort-fields">
           <label>
-            Сортировка
+            Sort by
             <select
-              aria-label="Сортировка персонажей"
+              aria-label="Sort characters"
               value={f.sort}
               onChange={(e) => change("sort", e.target.value)}
             >
-              <option value="name">По алфавиту</option>
-              <option value="threat">По Threat</option>
-              <option value="releaseDate">По дате выпуска</option>
-              <option value="boxSet">По набору</option>
+              <option value="name">Alphabetical</option>
+              <option value="threat">Threat</option>
+              <option value="releaseDate">Release date</option>
+              <option value="boxSet">Box set</option>
             </select>
           </label>
           <Check
             checked={f.descending}
             onChange={(v) => change("descending", v)}
           >
-            По убыванию
+            Descending
           </Check>
         </div>
       </div>

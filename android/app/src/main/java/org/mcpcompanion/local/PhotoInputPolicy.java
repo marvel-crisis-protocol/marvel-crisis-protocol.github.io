@@ -8,13 +8,13 @@ public final class PhotoInputPolicy {
     private PhotoInputPolicy() {}
     public static int sampleSize(int width, int height) {
         if (width <= 0 || height <= 0 || (long) width * height > 200_000_000L)
-            throw new IllegalArgumentException("Файл не похож на фотографию или слишком большой.");
+            throw new IllegalArgumentException("File does not look like a photo or is too large.");
         int sample = 1;
         while ((Math.max(width, height) + sample - 1) / sample > MAX_EDGE) sample *= 2;
         return sample;
     }
     public static int rotation(int value) {
-        if (value % 90 != 0) throw new IllegalArgumentException("Поворот должен быть кратен 90 градусам.");
+        if (value % 90 != 0) throw new IllegalArgumentException("Rotation must be a multiple of 90 degrees.");
         return ((value % 360) + 360) % 360;
     }
     public static boolean validId(String value) {

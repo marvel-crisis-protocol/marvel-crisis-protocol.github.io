@@ -58,7 +58,7 @@ export class PeerSessionStore {
     this.form = {
       mode,
       existingId: existing?.id || "",
-      name: this.profile?.name || (mode === "create" ? "Игрок 1" : "Игрок 2"),
+      name: this.profile?.name || (mode === "create" ? "Player 1" : "Player 2"),
       rosterId: "",
       offer: "",
       answer: "",
@@ -101,11 +101,11 @@ export class PeerSessionStore {
       await navigator.clipboard.writeText(
         kind === "offer" ? this.offerText : this.answerText,
       );
-      this.ui.notify("Текст скопирован");
+      this.ui.notify("Text copied");
     } catch {
       field?.focus();
       field?.select();
-      this.ui.notify("Выделен весь текст — скопируйте его.");
+      this.ui.notify("All text selected — copy it manually.");
     }
   }
 }

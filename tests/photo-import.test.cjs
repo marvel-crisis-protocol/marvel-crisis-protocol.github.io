@@ -66,7 +66,7 @@ function fakeDeps(cards) {
       activeNetwork: false,
       ownSide: "mine",
       network: null,
-      label: (s) => (s === "mine" ? "Мои" : "Противник"),
+      label: (s) => (s === "mine" ? "Mine" : "Opponent"),
     },
     ui: {
       messages: [],
@@ -94,14 +94,14 @@ function battleMatch(deps, status = "active") {
       crises: [],
     },
     mine: {
-      name: "Я",
+      name: "Me",
       affiliation: "",
       fighters: [],
       tactics: [],
       leader: null,
     },
     opponent: {
-      name: "Противник",
+      name: "Opponent",
       affiliation: "",
       fighters: [],
       tactics: [],
@@ -324,7 +324,7 @@ test("roster import is additive, deduplicated and targets the current draft only
   d.rosters.draft.id = "other";
   await assert.rejects(
     m.applyPhotoSelection(d, target, ["wong"]),
-    /другой ростер/,
+    /different roster/,
   );
 });
 test("old card editions normalize to the current family without duplicate tactics", async () => {
@@ -353,7 +353,7 @@ test("unknown cards and grunts cannot be injected through the import API", async
     target = { type: "roster", id: "draft", kind: "characters" };
   await assert.rejects(
     m.applyPhotoSelection(d, target, ["../../private"]),
-    /неизвестная/,
+    /unknown/,
   );
   assert.deepEqual(d.rosters.draft.characters, []);
 });
@@ -429,7 +429,7 @@ test("changing the battle while references load cannot import into the new battl
       { type: "battle", id: "match", side: "opponent", kind: "characters" },
       ["hulk"],
     ),
-    /другая партия/,
+    /different battle/,
   );
 });
 test("own squad and peer imports enforce roster membership and preparation ownership", async () => {
@@ -442,7 +442,7 @@ test("own squad and peer imports enforce roster membership and preparation owner
       { type: "battle", id: "match", side: "mine", kind: "characters" },
       ["wong"],
     ),
-    /Нет в ростере/,
+    /Not in this side's roster/,
   );
   d.battle.activeNetwork = true;
   await assert.rejects(
@@ -451,7 +451,7 @@ test("own squad and peer imports enforce roster membership and preparation owner
       { type: "battle", id: "match", side: "opponent", kind: "characters" },
       ["hulk"],
     ),
-    /только свой отряд/,
+    /only edit your own squad/,
   );
 });
 test("finished battles and wrong crisis types are rejected before mutation", async () => {
@@ -464,7 +464,7 @@ test("finished battles and wrong crisis types are rejected before mutation", asy
       { type: "battle", id: "match", side: "opponent", kind: "tactics" },
       ["fall-back"],
     ),
-    /Завершённую/,
+    /finished battle/,
   );
   d.battle.current.status = "active";
   const extract = m.cards.crises.find((c) => c.type === "Extraction");
@@ -480,7 +480,7 @@ test("finished battles and wrong crisis types are rejected before mutation", asy
       },
       [extract.slug],
     ),
-    /Другой тип/,
+    /Different crisis type/,
   );
 });
 test("battle tactic count and one mission per type are explicit selection constraints", async () => {
@@ -496,7 +496,7 @@ test("battle tactic count and one mission per type are explicit selection constr
       { type: "battle", id: "match", side: "opponent", kind: "tactics" },
       ["fall-back"],
     ),
-    /ещё 0 тактик/,
+    /at most 0 more tactics/,
   );
   const sec = m.cards.crises
     .filter((c) => c.type === "Secure")
@@ -508,7 +508,7 @@ test("battle tactic count and one mission per type are explicit selection constr
       { type: "battle", id: "match", side: "opponent", kind: "crises" },
       sec,
     ),
-    /по одной/,
+    /one Secure card and one Extract/,
   );
 });
 test("store accumulates photos, deduplicates and applies only after confirmation", async () => {
@@ -606,7 +606,7 @@ test("photo limit is enforced without silently dropping files", async () => {
     Array.from({ length: 13 }, (_, i) => ({ id: String(i), text: "HULK" })),
   );
   assert.equal(s.photos.length, 0);
-  assert.match(s.error, /12 фото/);
+  assert.match(s.error, /12 photos/);
 });
 
 test("a corrected ambiguous detection and a later exact photo stay one row with one explicit choice", async () => {
@@ -641,7 +641,7 @@ test("cancel rejects an in-flight recognition wait instead of leaving an unresol
     await import("../frontend/src/photo-import/recognizer.js");
   const r = new PhotoRecognizer(),
     job = r.waitFor(new Promise(() => {}), r.generation);
-  const rejection = assert.rejects(job, /отменено/);
+  const rejection = assert.rejects(job, /cancelled/);
   await r.cancel();
   await rejection;
   assert.equal(r.pending.size, 0);
@@ -668,7 +668,7 @@ test("closing during worker parameter initialization terminates that late worker
   try {
     const r = new PhotoRecognizer(),
       job = r.getWorker();
-    const rejection = assert.rejects(job, /отменено/);
+    const rejection = assert.rejects(job, /cancelled/);
     await new Promise(setImmediate);
     await r.cancel();
     release();
@@ -689,7 +689,7 @@ test("a failed peer acknowledgement keeps the review and original battle for ret
   d.battle.activeNetwork = true;
   d.battle.network = {
     editAsync: async () => {
-      throw Error("Нет соединения");
+      throw Error("No connection");
     },
   };
   d.battle.domain = { Core: require("../battle-core.js") };
@@ -698,7 +698,7 @@ test("a failed peer acknowledgement keeps the review and original battle for ret
   await s.addFiles([{ id: "one", text: "CLONE SAGA" }]);
   await s.apply();
   assert(s.target);
-  assert.match(s.error, /Нет соединения/);
+  assert.match(s.error, /No connection/);
   assert.equal(s.photos.length, 1);
   assert.equal(d.battle.current.opponent.tactics.length, 0);
 });

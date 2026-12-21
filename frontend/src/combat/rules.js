@@ -71,7 +71,7 @@ export function powerRules(p, other, attack, role, distance) {
     ) {
       if (def)
         notes.push(
-          `${name}: ответный урон после атаки не прибавляется к атаке персонажа`,
+          `${name}: retaliatory damage after an attack is not added to the character's attack`,
         );
       continue;
     }
@@ -83,7 +83,7 @@ export function powerRules(p, other, attack, role, distance) {
     )
       continue;
     if (/^If this character Dazes or KO's/i.test(b)) {
-      if (atk) notes.push(`${name}: продолжение после Daze/KO не моделируется`);
+      if (atk) notes.push(`${name}: follow-up effects after Daze/KO are not modeled`);
       continue;
     }
     if (/Cloak of Shadows|Probability Manipulation/.test(name))
@@ -143,7 +143,7 @@ export function powerRules(p, other, attack, role, distance) {
     else if (["Chronokinesis", "Temporal Rewind"].includes(name)) {
       if (power.type !== "innate")
         warnings.push(
-          `${name}: совместный переброс обеих сторон пока не моделируется`,
+          `${name}: joint reroll for both sides is not modeled yet`,
         );
       handled = true;
     } else if (
@@ -209,7 +209,7 @@ export function powerRules(p, other, attack, role, distance) {
       handled = true;
       if (atk)
         warnings.push(
-          "Tippy-Toe Takedown!: перенос токена на врага не включён; параметр Tippy-Toe учитывает токен у Squirrel Girl",
+          "Tippy-Toe Takedown!: moving the token to an enemy is not included; the Tippy-Toe toggle tracks the token on Squirrel Girl",
         );
     } else if (name === "The Cards Always Be In My Favor") use("doubleWild");
     else if (name === "The Best At What I Do . . .") {
@@ -520,7 +520,7 @@ export function powerRules(p, other, attack, role, distance) {
     if (!handled && name === "Mental Monolith") handled = true;
     if (!handled && name === "Neurokinetic Chronal Armor") handled = true;
     if (!handled && relevant(b))
-      warnings.push(`${name}: правило пока не включено в расчёт`);
+      warnings.push(`${name}: rule is not included in the calculation yet`);
   }
   return {
     effects: effects.filter((e) => e.amount !== 0),
@@ -619,27 +619,27 @@ export function attackRules(p, other, attack, distance) {
       /Throw|Thrown/.test(step) &&
       !/another character|other characters|other enemy/.test(step)
     )
-      result.notes.push("Бросок цели и столкновения не включены в прямой урон");
+      result.notes.push("Throws and collisions are not included in direct damage");
     if (/additional.*attack|may make (?:a|an).*attack/.test(step))
       result.notes.push(
-        "Дополнительные атаки не суммируются: показан один бросок атаки",
+        "Additional attacks are not summed: showing a single attack roll",
       );
     if (/terrain feature/.test(step) && /Add.*dice|reroll/.test(step))
-      result.warnings.push("Бонус от уничтожаемого ландшафта не включён");
+      result.warnings.push("Bonus from destroyed terrain is not included");
     if (
       /allied.*(?:within|character)/.test(step) &&
       /add.*dice|reroll/i.test(step)
     )
-      result.notes.push("Бонус от союзных персонажей отсутствует в дуэли");
+      result.notes.push("Bonus from allied characters does not apply in a duel");
     if (/Sap Power:|Suppressive:/.test(step)) result.sap = true;
     if (/Clumsy Warrior:/.test(step))
       result.warnings.push(
-        "Clumsy Warrior: отдельные 3 урона после атаки не включены",
+        "Clumsy Warrior: separate 3 damage after the attack is not included",
       );
   }
   if (result.noDamage)
     result.notes.push(
-      "Эта атака снимает энергию вместо прямого урона; Devour Mind не переводится в урон",
+      "This attack removes Power instead of dealing direct damage; Devour Mind is not converted into damage",
     );
   return result;
 }

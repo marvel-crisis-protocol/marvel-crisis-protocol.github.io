@@ -6,15 +6,15 @@ export const ratingNumber = (value) =>
   value == null
     ? "—"
     : (value > 0.05 ? "+" : "") +
-      (Math.abs(value) < 0.05 ? 0 : value).toLocaleString("ru-RU", {
+      (Math.abs(value) < 0.05 ? 0 : value).toLocaleString("en-US", {
         minimumFractionDigits: 1,
         maximumFractionDigits: 1,
       });
 
 export function RatingValue({ rating, compact = false }) {
   const title = !rating?.appearances
-    ? "Нет подходящих выступлений для нового рейтинга"
-    : `Экспериментальный рейтинг: ${ratingNumber(rating.value)} п.п. · ${rating.players} игроков, ${rating.switchers} меняли включение персонажа`;
+    ? "No qualifying performances for the new rating"
+    : `Experimental rating: ${ratingNumber(rating.value)} pp · ${rating.players} players, ${rating.switchers} switched this character in/out`;
   return (
     <span
       className={
@@ -24,7 +24,7 @@ export function RatingValue({ rating, compact = false }) {
     >
       {compact ? "R " : ""}
       {ratingNumber(rating?.value)}
-      {!compact && " п.п."}
+      {!compact && " pp"}
     </span>
   );
 }
@@ -41,24 +41,24 @@ export const CharacterRatingPanel = observer(function CharacterRatingPanel() {
   return (
     <section
       className="at-adjusted-rating"
-      aria-label="Рейтинг с поправкой на игрока"
+      aria-label="Player-adjusted rating"
       aria-busy={!model && !failed}
     >
       <div className="at-adjusted-heading">
-        <strong>Рейтинг с поправкой на игрока</strong>
-        <span>Эксперимент</span>
+        <strong>Player-adjusted rating</strong>
+        <span>Experimental</span>
       </div>
       <p className="at-rating-status" role="status">
         {failed
           ? t.ratingError
           : !model
-            ? "Считаем в фоне…"
-            : `${model.diagnostics.performances} выступлений · ${model.diagnostics.players} игроков · ${model.diagnostics.events} событий в расчёте`}
+            ? "Calculating in background…"
+            : `${model.diagnostics.performances} performances · ${model.diagnostics.players} players · ${model.diagnostics.events} events included`}
         {failed && (
           <>
             {" "}
             <button type="button" onClick={() => t.loadRating()}>
-              Повторить
+              Retry
             </button>
           </>
         )}
@@ -78,47 +78,48 @@ export const CharacterRatingPanel = observer(function CharacterRatingPanel() {
           <span>
             {rating?.appearances ? (
               <>
-                {rating.players} игроков · {rating.switchers} с персонажем и без
-                него
-                {rating.switchers < 10 && <em>Мало игроков со сравнением</em>}
+                {rating.players} players · {rating.switchers} with &amp; without
+                {rating.switchers < 10 && <em>Low switcher count</em>}
               </>
             ) : (
-              "Нет подходящих выступлений"
+              "No qualifying performances"
             )}
           </span>
         </div>
       )}
       <p className="at-rating-scope">
-        В выбранных странах и аффилиациях, по всем игрокам.
+        Across selected countries and affiliations, for all players.
         {t.selectedPlayer &&
-          " Выбор игрока сужает ростеры и старые баллы; рейтинг остаётся сравнением всех игроков."}
+          " Selecting a player filters rosters and legacy points; this rating remains an all-player comparison."}
       </p>
       <details data-ui-disclosure>
-        <summary>Как читать новый рейтинг</summary>
+        <summary>How to read the new rating</summary>
         <p>
-          0 — нейтральная оценка включения в ростер; плюс и минус —
-          относительный вклад в долю побед в процентных пунктах. Это оценка
-          модели, а не измеренная прибавка к шансу победить.
+          0 is a neutral estimate for including the character in a roster;
+          positive and negative values show the relative contribution to win
+          rate in percentage points. This is a model estimate, not a measured
+          boost to win probability.
         </p>
         <p>
-          Сравнения одного игрока с персонажем и без него имеют вес 1. Различия
-          между игроками — 0,15: постоянный выбор получает небольшой бонус или
-          штраф. Сила игрока, контекст события и все 10 персонажей оцениваются
-          совместно; вклад одного игрока ограничен, редкие персонажи сильнее
-          тянутся к нулю. Вес 0,15 относится к данным, а не к доле итогового
-          рейтинга.
+          Within-player comparisons (same player with and without the character)
+          carry weight 1. Between-player differences carry weight 0.15, so
+          always-picked characters still receive a small bonus or penalty.
+          Player skill, event context, and all 10 characters are estimated
+          jointly; each player&apos;s influence is capped, and rare characters
+          are shrunk more strongly toward zero. The 0.15 weight applies to the
+          data, not the share of the final rating.
         </p>
         <p>
-          Учитываем завершённые индивидуальные результаты, полные ростеры из 10
-          моделей и однозначный список на событие. Ничьи, варианты списков,
-          парные результаты и неполные ростеры не входят в расчёт. Старые баллы
-          и бонус побед +5% здесь не используются.
+          Includes completed individual results, full 10-character rosters, and
+          unambiguous event lists. Draws, list variants, team/pair results, and
+          incomplete rosters are excluded. Legacy points and the +5% win bonus
+          are not used here.
         </p>
         <p>
-          Состав ростера не говорит, кого выставляли на стол. Неразделимые
-          связки, выбор сильных игроков и сила соперников могут искажать оценку.
-          Число игроков, менявших включение персонажа, показывает объём
-          сравнений, а не доверительный интервал.
+          Roster inclusion does not show who actually hit the table. Inseparable
+          packages, top-player preferences, and opponent strength can bias the
+          estimate. The number of players who switched the character in and out
+          shows comparison volume, not a confidence interval.
         </p>
       </details>
     </section>

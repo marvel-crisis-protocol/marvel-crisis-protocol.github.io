@@ -72,7 +72,7 @@ test("dialog names, contrast and scrollable journal remain accessible in interac
   await seed(page);
   await page.setViewportSize({ width: 820, height: 1180 });
   await open(page, "screen=rosters", ".roster-tile");
-  await page.getByRole("button", { name: "Группы", exact: true }).click();
+  await page.getByRole("button", { name: "Groups", exact: true }).click();
   await accessible(page, "groups");
   await page.keyboard.press("Escape");
   await page.locator('nav [data-action="data"]').click();
@@ -93,7 +93,7 @@ test("dialog names, contrast and scrollable journal remain accessible in interac
     ".battle-dashboard",
   );
   await page
-    .getByRole("button", { name: "Состояния +", exact: true })
+    .getByRole("button", { name: "Conditions +", exact: true })
     .first()
     .click();
   for (const item of await page.locator(".condition-grid button").all())
@@ -101,7 +101,7 @@ test("dialog names, contrast and scrollable journal remain accessible in interac
       await item.click();
   await accessible(page, "conditions");
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Журнал", exact: true }).click();
+  await page.getByRole("button", { name: "Log", exact: true }).click();
   await accessible(page, "log");
   await page.locator(".battle-log-list").focus();
   await page.keyboard.press("End");
@@ -111,10 +111,10 @@ test("dialog names, contrast and scrollable journal remain accessible in interac
   await page.keyboard.press("Escape");
   await open(page, "screen=battle", ".network-home");
   await page
-    .getByRole("button", { name: "Создать совместный бой", exact: true })
+    .getByRole("button", { name: "Create peer battle", exact: true })
     .click();
   await expect(
-    page.getByRole("dialog", { name: "Создать совместный бой", exact: true }),
+    page.getByRole("dialog", { name: "Create peer battle", exact: true }),
   ).toBeVisible();
   await accessible(page, "peer");
   await page.keyboard.press("Escape");
@@ -132,47 +132,47 @@ test("tabs support arrows, Home and End while keeping one Tab stop and labelled 
   await seed(page);
   await open(page, "screen=rosters&roster=audit-r0", "#editor-name");
   const tabs = page.getByRole("tablist", {
-    name: "Состав ростера",
+    name: "Roster sections",
     exact: true,
   });
-  await tabs.getByRole("tab", { name: /Персонажи/ }).focus();
+  await tabs.getByRole("tab", { name: /Characters/ }).focus();
   await page.keyboard.press("ArrowRight");
-  await expect(tabs.getByRole("tab", { name: /Тактики/ })).toBeFocused();
-  await expect(tabs.getByRole("tab", { name: /Тактики/ })).toHaveAttribute(
+  await expect(tabs.getByRole("tab", { name: /Tactics/ })).toBeFocused();
+  await expect(tabs.getByRole("tab", { name: /Tactics/ })).toHaveAttribute(
     "aria-selected",
     "true",
   );
-  await expect(page.getByRole("tabpanel", { name: /Тактики/ })).toBeVisible();
+  await expect(page.getByRole("tabpanel", { name: /Tactics/ })).toBeVisible();
   expect(await tabs.locator('[tabindex="0"]').count()).toBe(1);
   await page.keyboard.press("End");
-  await expect(tabs.getByRole("tab", { name: /Кризисы/ })).toBeFocused();
+  await expect(tabs.getByRole("tab", { name: /Crises/ })).toBeFocused();
   await page.keyboard.press("Home");
-  await expect(tabs.getByRole("tab", { name: /Персонажи/ })).toBeFocused();
+  await expect(tabs.getByRole("tab", { name: /Characters/ })).toBeFocused();
   await open(
     page,
     "screen=battle&match=audit-match&view=play",
     ".battle-dashboard",
   );
-  const sides = page.getByRole("tablist", { name: "Сторона боя", exact: true });
-  await sides.getByRole("tab", { name: /Мои/ }).focus();
+  const sides = page.getByRole("tablist", { name: "Battle side", exact: true });
+  await sides.getByRole("tab", { name: /My squad/ }).focus();
   await page.keyboard.press("ArrowRight");
-  await expect(sides.getByRole("tab", { name: /Противник/ })).toBeFocused();
-  await expect(page.getByRole("tabpanel", { name: /Противник/ })).toBeVisible();
+  await expect(sides.getByRole("tab", { name: /Opponent/ })).toBeFocused();
+  await expect(page.getByRole("tabpanel", { name: /Opponent/ })).toBeVisible();
   await page
-    .getByRole("button", { name: "Карта и расстояния", exact: true })
+    .getByRole("button", { name: "Map & distances", exact: true })
     .click();
   const modes = page.getByRole("tablist", {
-    name: "Режим расстояний",
+    name: "Distance mode",
     exact: true,
   });
-  await modes.getByRole("tab", { name: "До объектов", exact: true }).focus();
+  await modes.getByRole("tab", { name: "To objects", exact: true }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(
-    modes.getByRole("tab", { name: "До краёв и стартовых зон", exact: true }),
+    modes.getByRole("tab", { name: "To edges & deployment zones", exact: true }),
   ).toBeFocused();
   await expect(
     page.getByRole("tabpanel", {
-      name: "До краёв и стартовых зон",
+      name: "To edges & deployment zones",
       exact: true,
     }),
   ).toBeVisible();
@@ -186,7 +186,7 @@ test("keyboard skips chrome, stays inside nested dialogs and returns to its open
   await open(page, "screen=catalog&q=Wong", "#characters .character-row");
   await page.keyboard.press("Tab");
   await expect(
-    page.getByRole("link", { name: "Перейти к содержимому", exact: true }),
+    page.getByRole("link", { name: "Skip to content", exact: true }),
   ).toBeFocused();
   const url = page.url();
   await page.keyboard.press("Enter");
@@ -196,7 +196,7 @@ test("keyboard skips chrome, stays inside nested dialogs and returns to its open
   await row.focus();
   await page.keyboard.press("Enter");
   await expect(
-    page.getByRole("button", { name: "Закрыть карточку", exact: true }),
+    page.getByRole("button", { name: "Close stat card", exact: true }),
   ).toBeFocused();
   const box = page.locator("#character-dialog [data-box-code]").first();
   await box.focus();
@@ -215,7 +215,7 @@ test("keyboard skips chrome, stays inside nested dialogs and returns to its open
   await data.focus();
   await page.keyboard.press("Enter");
   await expect(
-    page.getByRole("button", { name: "Закрыть данные", exact: true }),
+    page.getByRole("button", { name: "Close Data & Export", exact: true }),
   ).toBeFocused();
   await page.locator("#import-file").setInputFiles({
     name: "acceptance.json",
@@ -223,7 +223,7 @@ test("keyboard skips chrome, stays inside nested dialogs and returns to its open
     buffer: Buffer.from(JSON.stringify(fixture())),
   });
   await expect(
-    page.getByRole("button", { name: "Закрыть восстановление", exact: true }),
+    page.getByRole("button", { name: "Close restore dialog", exact: true }),
   ).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(data).toBeFocused();
@@ -283,10 +283,10 @@ for (const [name, hash, ready] of scenes)
       );
       if (name === "editor") {
         await page
-          .getByRole("button", { name: "Сохранить ростер", exact: true })
+          .getByRole("button", { name: "Save Roster", exact: true })
           .focus();
         const r = await page
-          .getByRole("button", { name: "Сохранить ростер", exact: true })
+          .getByRole("button", { name: "Save Roster", exact: true })
           .boundingBox();
         expect(r.y + r.height).toBeLessThanOrEqual(590);
       }
@@ -302,15 +302,15 @@ test("group editor stays usable when available tablet height shrinks", async ({
   await seed(page);
   await page.setViewportSize({ width: 820, height: 1180 });
   await open(page, "screen=rosters", ".roster-tile");
-  await page.getByRole("button", { name: "Группы", exact: true }).click();
+  await page.getByRole("button", { name: "Groups", exact: true }).click();
   await page
-    .getByRole("button", { name: "+ Новая группа", exact: true })
+    .getByRole("button", { name: "+ New Group", exact: true })
     .click();
   const input = page.getByRole("textbox", {
-    name: "Название группы",
+    name: "Group Name",
     exact: true,
   });
-  await input.fill("Клавиатура");
+  await input.fill("Keyboard");
   await page.setViewportSize({ width: 820, height: 600 });
   await input.focus();
   const r = await input.boundingBox();
@@ -326,27 +326,27 @@ test("first-time roster and local battle can be completed through visible labels
   await page.setViewportSize({ width: 820, height: 1180 });
   await open(page, "screen=rosters");
   await page
-    .getByRole("button", { name: "Новый ростер +", exact: true })
+    .getByRole("button", { name: "New Roster +", exact: true })
     .click();
   await page
-    .getByRole("textbox", { name: "Название ростера", exact: true })
-    .fill("Первый ростер");
-  await page.getByRole("button", { name: "+ Добавить", exact: true }).click();
+    .getByRole("textbox", { name: "Roster Name", exact: true })
+    .fill("First Roster");
+  await page.getByRole("button", { name: "+ Add", exact: true }).click();
   await page
-    .getByRole("searchbox", { name: "Поиск для добавления", exact: true })
+    .getByRole("searchbox", { name: "Search items to add", exact: true })
     .fill("Wong");
-  await page.getByRole("checkbox", { name: /Портрет Wong/ }).check();
-  await page.getByRole("button", { name: "Готово", exact: true }).click();
+  await page.getByRole("checkbox", { name: /Portrait of Wong/ }).check();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await page
-    .getByRole("button", { name: "Сохранить ростер", exact: true })
+    .getByRole("button", { name: "Save Roster", exact: true })
     .click();
-  await page.getByRole("button", { name: "Бой →", exact: true }).click();
+  await page.getByRole("button", { name: "Battle →", exact: true }).click();
   await page
-    .getByRole("button", { name: "Выбрать из моего ростера +", exact: true })
+    .getByRole("button", { name: "Choose from my roster +", exact: true })
     .click();
   await page.getByRole("checkbox", { name: /Wong/ }).check();
-  await page.getByRole("button", { name: "Готово", exact: true }).click();
-  await page.getByRole("button", { name: "Начать бой →", exact: true }).click();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await page.getByRole("button", { name: "Start battle →", exact: true }).click();
   await expect(page.locator(".battle-dashboard")).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Wong", exact: true }),
@@ -420,28 +420,28 @@ test("keyboard entry into a new editor announces its heading without resetting t
   await page.setViewportSize({ width: 820, height: 1180 });
   await open(page, "screen=rosters");
   const create = page.getByRole("button", {
-    name: "Новый ростер +",
+    name: "New Roster +",
     exact: true,
   });
   await create.focus();
   await create.press("Enter");
   await expect(
-    page.getByRole("heading", { name: "Новый ростер", exact: true }),
+    page.getByRole("heading", { name: "New Roster", exact: true }),
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
-    page.getByRole("button", { name: "Код ростера", exact: true }),
+    page.getByRole("button", { name: "Roster Code", exact: true }),
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
-    page.getByRole("button", { name: "Ростер по коду", exact: true }),
+    page.getByRole("button", { name: "Import by Code", exact: true }),
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
-    page.getByRole("button", { name: "← К ростерам", exact: true }),
+    page.getByRole("button", { name: "← Back to Rosters", exact: true }),
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
-    page.getByRole("textbox", { name: "Название ростера", exact: true }),
+    page.getByRole("textbox", { name: "Roster Name", exact: true }),
   ).toBeFocused();
 });

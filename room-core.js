@@ -9,7 +9,7 @@ const fail = (message, status = 400) => {
 };
 const text = (v, max) => typeof v === "string" && v.length <= max;
 function detail(slug) {
-  if (!characters.has(slug)) fail("Неизвестный персонаж.");
+  if (!characters.has(slug)) fail("Unknown character.");
   return getDetail(slug);
 }
 function references(slugs) {
@@ -46,11 +46,11 @@ function validateLibrary(value) {
     c.rosters.length > 2000 ||
     c.groups.length > 200
   )
-    fail("Некорректная коллекция.");
+    fail("Invalid collection.");
   const groupIds = new Set();
   for (const g of c.groups) {
     if (!g || !text(g.id, 100) || groupIds.has(g.id) || !text(g.name, 100))
-      fail("Некорректная группа ростеров.");
+      fail("Invalid roster group.");
     groupIds.add(g.id);
   }
   const ids = new Set();
@@ -62,7 +62,7 @@ function validateLibrary(value) {
       !text(r.name, 100) ||
       !text(r.affiliation || "", 100)
     )
-      fail("Некорректный ростер.");
+      fail("Invalid roster.");
     ids.add(r.id);
     for (const k of ["characters", "tactics", "crises", "groups"]) {
       if (
@@ -70,22 +70,22 @@ function validateLibrary(value) {
         r[k].length > 100 ||
         r[k].some((s) => !text(s, 150))
       )
-        fail("Некорректный состав ростера.");
+        fail("Invalid roster contents.");
     }
     if (r.groups.some((id) => !groupIds.has(id)))
-      fail("В ростере указана неизвестная группа.");
+      fail("Roster references an unknown group.");
     if (
       r.characters.some((s) => !characters.has(s)) ||
       r.tactics.some((s) => !tacticCards.has(s)) ||
       r.crises.some((s) => !crisisCards.has(s))
     )
-      fail("Неизвестные карты ростера.");
+      fail("Unknown roster cards.");
   }
   try {
     Core.validate(b);
     for (const m of b.matches) Geometry.validate(m.map);
   } catch {
-    fail("Некорректные локальные партии.");
+    fail("Invalid local battles.");
   }
   return value;
 }
@@ -93,7 +93,7 @@ function rosterFor(store, userId, id) {
   const roster = store
     .library(userId)
     .data.collection.rosters.find((r) => r.id === id);
-  if (!roster) fail("Сначала сохраните ростер в своём аккаунте.", 404);
+  if (!roster) fail("Save the roster to your account first.", 404);
   return Core.clone(roster);
 }
 const team = (name, roster) => ({
@@ -130,7 +130,7 @@ function createRoom(user, roster) {
       score: { mine: 0, opponent: 0 },
       priority: "unknown",
       mine: team(user.name, roster),
-      opponent: team("Ждём второго игрока"),
+      opponent: team("Waiting for second player"),
       secure: null,
       extract: null,
       references: {},
@@ -141,7 +141,7 @@ function createRoom(user, roster) {
 }
 function member(room, userId) {
   const m = room?.members.find((m) => m.userId === userId);
-  if (!m) fail("Партия недоступна.", 404);
+  if (!m) fail("Battle unavailable.", 404);
   return m;
 }
 function packet(room, userId, { live = false, knownReferences } = {}) {
@@ -172,7 +172,7 @@ function packet(room, userId, { live = false, knownReferences } = {}) {
 function joinRoom(room, user, roster) {
   if (room.members.some((m) => m.userId === user.id)) return false;
   if (room.members.length >= 2 || room.match.status !== "preparing")
-    fail("К этой партии уже нельзя присоединиться.", 409);
+    fail("Cannot join this battle anymore.", 409);
   room.members.push({ userId: user.id, name: user.name, side: "opponent" });
   room.rosters.opponent = roster;
   room.match.opponent = team(user.name, roster);
@@ -189,7 +189,7 @@ function safeTeam(input, roster, preparing) {
     !Array.isArray(input.tactics) ||
     input.tactics.length > 10
   )
-    fail("Некорректный отряд.");
+    fail("Invalid squad.");
   const result = {
     name: input.name,
     affiliation: input.affiliation,
@@ -207,7 +207,7 @@ function safeTeam(input, roster, preparing) {
       !text(f.id, 100) ||
       (preparing && !roster.characters.includes(f.slug))
     )
-      fail("Выбирайте бойцов своего ростера.");
+      fail("Select fighters from your roster.");
     slugs.add(f.slug);
     const base = Core.fighter(info, detail(f.slug), f.id);
     if (!preparing) {
@@ -221,7 +221,7 @@ function safeTeam(input, roster, preparing) {
         "conditions",
         "objectives",
       ]) {
-        if (f[k] === undefined) fail("Неполные данные бойца.");
+        if (f[k] === undefined) fail("Incomplete fighter data.");
         base[k] = Core.clone(f[k]);
       }
       const d = detail(f.slug),
@@ -234,7 +234,7 @@ function safeTeam(input, roster, preparing) {
       base.conditions.length > 40 ||
       base.conditions.some((c) => !text(c, 80))
     )
-      fail("Некорректные состояния.");
+      fail("Invalid conditions.");
     result.fighters.push(base);
   }
   const tactics = new Set();
@@ -248,7 +248,7 @@ function safeTeam(input, roster, preparing) {
           (slug) => tacticCards.get(slug)?.cardFamily === c.cardFamily,
         ))
     )
-      fail("Выбирайте тактики своего ростера.");
+      fail("Select tactics from your roster.");
     tactics.add(t.slug);
     result.tactics.push({
       slug: c.slug,
@@ -258,13 +258,13 @@ function safeTeam(input, roster, preparing) {
     });
   }
   if (result.leader && !result.fighters.some((f) => f.id === result.leader))
-    fail("Лидер отсутствует в отряде.");
+    fail("Leader is not in the squad.");
   return result;
 }
 function mission(input, type) {
   if (input === null) return null;
   const c = crisisCards.get(input?.slug);
-  if (!c || c.type !== type) fail("Неизвестный кризис.");
+  if (!c || c.type !== type) fail("Unknown crisis.");
   return Core.clone(c);
 }
 function validateMatch(m) {
@@ -272,7 +272,7 @@ function validateMatch(m) {
     Core.validate({ version: 1, matches: [m] });
     Geometry.validate(m.map);
   } catch {
-    fail("Некорректное состояние партии.");
+    fail("Invalid battle state.");
   }
   if (
     m.threat > 99 ||
@@ -280,23 +280,23 @@ function validateMatch(m) {
     m.score.mine > 10000 ||
     m.score.opponent > 10000
   )
-    fail("Недопустимое значение счётчика.");
+    fail("Invalid counter value.");
 }
 function advanceRoom(room, userId, { round, priority, power }) {
   member(room, userId);
   const m = room.match;
-  if (m.status !== "active") fail("Переход раунда доступен во время боя.", 409);
+  if (m.status !== "active") fail("Round advancement is only available during battle.", 409);
   if (round !== m.round)
-    fail("Этот раунд уже закончился. Откройте переход заново.", 409);
+    fail("This round has already ended. Reopen the round transition.", 409);
   if (
     !["mine", "opponent", "unknown"].includes(priority) ||
     typeof power !== "boolean"
   )
-    fail("Проверьте параметры нового раунда.");
+    fail("Check the new round settings.");
   const now = new Date().toISOString(),
     next = Core.update(
       m,
-      "Начат раунд " + (m.round + 1),
+      "Started round " + (m.round + 1),
       (n) => {
         Core.nextRound(n);
         n.priority = priority;
@@ -310,19 +310,19 @@ function advanceRoom(room, userId, { round, priority, power }) {
 function powerRoom(room, userId, { round, repeat }) {
   member(room, userId);
   const m = room.match;
-  if (m.status !== "active") fail("Power Phase доступна во время боя.", 409);
+  if (m.status !== "active") fail("Power Phase is only available during battle.", 409);
   if (round !== m.round)
-    fail("Раунд изменился. Откройте Power Phase заново.", 409);
+    fail("Round has changed. Reopen Power Phase.", 409);
   if (typeof repeat !== "boolean")
-    fail("Проверьте подтверждение повторного начисления.");
+    fail("Check the repeat power confirmation.");
   if (
     (m.powerPhaseRound === m.round || m.basePowerRound === m.round) &&
     !repeat
   )
-    fail("В этом раунде энергия уже начислена.", 409);
+    fail("Power was already granted in this round.", 409);
   const next = Core.update(
     m,
-    "Power Phase: фиксированные начисления по картам и состояниям",
+    "Power Phase: fixed gains from cards and conditions",
     (n) => Power.apply(n),
     new Date().toISOString(),
   );
@@ -333,14 +333,14 @@ function editRoom(room, userId, input, label) {
   const side = member(room, userId).side,
     old = room.match,
     preparing = old.status === "preparing";
-  if (old.status === "finished") fail("Бой завершён.", 409);
-  if (!input || !text(label, 180)) fail("Некорректное изменение.");
+  if (old.status === "finished") fail("Battle has ended.", 409);
+  if (!input || !text(label, 180)) fail("Invalid edit.");
   if (preparing) {
     const other = side === "mine" ? "opponent" : "mine";
     if (!eq(input[other], old[other]))
-      fail("В подготовке можно менять только свой отряд.", 403);
+      fail("You can only edit your own squad during setup.", 403);
     if (input.status !== "preparing")
-      fail("Бой начинается после готовности обоих.", 403);
+      fail("Battle starts once both players are ready.", 403);
   }
   const next = Core.clone(old);
   for (const key of ["name", "threat", "priority", "map"])
@@ -351,7 +351,7 @@ function editRoom(room, userId, input, label) {
     next.threat < 1 ||
     next.threat > 99
   )
-    fail("Проверьте название и Threat.");
+    fail("Check the name and Threat.");
   next.secure = mission(input.secure, "Secure");
   next.extract = mission(input.extract, "Extraction");
   for (const s of ["mine", "opponent"])
@@ -370,11 +370,11 @@ function editRoom(room, userId, input, label) {
       input.basePowerRound !== old.basePowerRound
     )
       fail(
-        "Обновите страницу: раунд и Power Phase выполняются отдельными командами.",
+        "Refresh the page: round and Power Phase use separate actions.",
         409,
       );
     if (!["active", "finished"].includes(input.status))
-      fail("Нельзя вернуться к подготовке.");
+      fail("Cannot return to setup.");
     next.status = input.status;
     next.score = Core.clone(input.score);
     next.round = input.round;
@@ -406,12 +406,12 @@ function editRoom(room, userId, input, label) {
 }
 function readyRoom(room, userId, ready) {
   const side = member(room, userId).side;
-  if (room.match.status !== "preparing") fail("Подготовка уже закончена.", 409);
-  if (typeof ready !== "boolean") fail("Некорректная готовность.");
+  if (room.match.status !== "preparing") fail("Setup has already finished.", 409);
+  if (typeof ready !== "boolean") fail("Invalid ready state.");
   if (ready) {
     const m = room.match,
       t = m[side];
-    if (!t.fighters.length) fail("Выберите хотя бы одного бойца.");
+    if (!t.fighters.length) fail("Select at least one fighter.");
     const view = Core.clone(m);
     if (side === "opponent")
       [view.mine, view.opponent] = [view.opponent, view.mine];
@@ -424,7 +424,7 @@ function readyRoom(room, userId, ready) {
     room.match.status = "active";
     room.match.startedAt = now;
     room.match.log = [
-      { at: now, round: 1, text: "Оба игрока готовы. Бой начат." },
+      { at: now, round: 1, text: "Both players are ready. Battle started." },
     ];
     room.match.undo = [];
   }

@@ -148,8 +148,8 @@ export class PhotoImportStore {
     return card
       ? photoCardProblem(this.state, this.target, card)
       : row.slug
-        ? "Карта больше не доступна"
-        : "Выберите подходящую карту";
+        ? "Card is no longer available"
+        : "Select a matching card";
   }
   existing(row) {
     return !!row.slug && !!this.state.existing?.has(row.slug);
@@ -278,12 +278,12 @@ export class PhotoImportStore {
   async chooseNative(source) {
     if (this.busy || this.applying || !this.target) return;
     if (this.photos.length >= PHOTO_LIMIT) {
-      this.error = "За один раз можно обработать до 12 фото.";
+      this.error = "Up to 12 photos can be processed at once.";
       return;
     }
     const session = this.session;
     this.busy = true;
-    this.stage = "Выберите фотографию";
+    this.stage = "Select a photo";
     this.error = "";
     try {
       const photos = await this.recognizer.choose(
@@ -298,7 +298,7 @@ export class PhotoImportStore {
     } catch (e) {
       if (session === this.session && e.code !== "SCAN_CANCELLED")
         runInAction(() => {
-          this.error = e.message || "Не удалось открыть фото.";
+          this.error = e.message || "Failed to open photo.";
         });
     } finally {
       if (session === this.session)
@@ -316,14 +316,14 @@ export class PhotoImportStore {
       const room = PHOTO_LIMIT - this.photos.length;
       if (files.length > room)
         throw Error(
-          `За один раз можно обработать до ${PHOTO_LIMIT} фото. Осталось мест: ${room}.`,
+          `Up to ${PHOTO_LIMIT} photos can be processed at once. Remaining slots: ${room}.`,
         );
       const photos = this.recognizer.fromFiles(files);
       await this.readPhotos(photos, session);
     } catch (e) {
       if (session === this.session)
         runInAction(() => {
-          this.error = e.message || "Не удалось открыть фото.";
+          this.error = e.message || "Failed to open photo.";
         });
     }
   }
@@ -340,7 +340,7 @@ export class PhotoImportStore {
         runInAction(() => {
           this.activePhoto = photo.id;
           this.progress = i / photos.length;
-          this.stage = `Распознаю фото ${i + 1} из ${photos.length}`;
+          this.stage = `Scanning photo ${i + 1} of ${photos.length}`;
         });
         try {
           const result = await this.recognizer.recognize(photo, (p) => {
@@ -361,7 +361,7 @@ export class PhotoImportStore {
           runInAction(() => {
             this.photos = this.photos.map((p) =>
               p.id === photo.id
-                ? { ...p, error: e.message || "Не удалось прочитать фото." }
+                ? { ...p, error: e.message || "Failed to read photo." }
                 : p,
             );
           });
@@ -402,7 +402,7 @@ export class PhotoImportStore {
   recognizeText() {
     if (!this.manualText.trim() || this.busy || this.applying) return;
     if (this.photos.length >= PHOTO_LIMIT) {
-      this.error = "Уберите один из снимков, чтобы добавить текст.";
+      this.error = "Remove one of the photos to add text.";
       return;
     }
     const id = crypto.randomUUID();
@@ -410,7 +410,7 @@ export class PhotoImportStore {
       ...this.photos,
       {
         id,
-        name: "Вставленный текст",
+        name: "Pasted text",
         rotation: 0,
         result: { text: this.manualText },
         textOnly: true,
@@ -440,14 +440,14 @@ export class PhotoImportStore {
         this.close();
         this.deps.ui.notify(
           result.count
-            ? `Добавлено по фото: ${result.count}`
-            : "Все выбранные карты уже добавлены.",
+            ? `Added from photo: ${result.count}`
+            : "All selected cards are already added.",
         );
       });
     } catch (e) {
       runInAction(() => {
         this.applying = false;
-        this.error = e.message || "Не удалось добавить карты.";
+        this.error = e.message || "Failed to add cards.";
       });
     }
   }

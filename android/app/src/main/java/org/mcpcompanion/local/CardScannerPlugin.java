@@ -68,17 +68,17 @@ public class CardScannerPlugin extends Plugin {
         result.put("path", Uri.fromFile(photos.get(id)).toString());result.put("name", name);return result;
     }
     @PluginMethod public void choosePhotos(PluginCall call) {
-        if (choosing) { call.reject("Выбор фотографии уже открыт.", "SCANNER_BUSY");return; }
-        if (photos.size() >= PhotoInputPolicy.MAX_PHOTOS) { call.reject("Можно обработать до 12 фотографий. Уберите лишние снимки.", "PHOTO_LIMIT");return; }
+        if (choosing) { call.reject("Photo picker is already open.", "SCANNER_BUSY");return; }
+        if (photos.size() >= PhotoInputPolicy.MAX_PHOTOS) { call.reject("You can process up to 12 photos. Remove extra photos first.", "PHOTO_LIMIT");return; }
         int max = call.getInt("maxPhotos", PhotoInputPolicy.MAX_PHOTOS);
-        if (max < 1 || max > PhotoInputPolicy.MAX_PHOTOS) { call.reject("Можно выбрать до 12 фотографий.", "PHOTO_LIMIT");return; }
+        if (max < 1 || max > PhotoInputPolicy.MAX_PHOTOS) { call.reject("You can select up to 12 photos.", "PHOTO_LIMIT");return; }
         choosing = true;
         try {
             String source = call.getString("source", "gallery");
             Intent intent;
             if ("camera".equals(source)) {
                 String id = UUID.randomUUID().toString();File file = photoFile(id);
-                if (!file.createNewFile()) throw new IllegalStateException("Не удалось подготовить снимок.");
+                if (!file.createNewFile()) throw new IllegalStateException("Could not prepare photo file.");
                 photos.put(id, file);call.getData().put("cameraPhotoId", id);
                 Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", file);
                 intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
@@ -89,15 +89,15 @@ public class CardScannerPlugin extends Plugin {
                 intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("image/*");intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, max > 1);
                 intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            } else throw new IllegalArgumentException("Неизвестный источник фотографии.");
+            } else throw new IllegalArgumentException("Unknown photo source.");
             final Intent choiceIntent = intent;
             getActivity().runOnUiThread(() -> {
                 try { startActivityForResult(call, choiceIntent, "photosChosen"); }
-                catch (Exception error) { choosing = false;deleteCamera(call);call.reject("Не удалось открыть камеру или выбор фото.", "PHOTO_PICK_FAILED", error); }
+                catch (Exception error) { choosing = false;deleteCamera(call);call.reject("Could not open camera or photo picker.", "PHOTO_PICK_FAILED", error); }
             });
         } catch (Exception error) {
             choosing = false;deleteCamera(call);
-            call.reject("Не удалось открыть камеру или выбор фото. Попробуйте другой способ.", "PHOTO_PICK_FAILED", error);
+            call.reject("Could not open camera or photo picker. Try another option.", "PHOTO_PICK_FAILED", error);
         }
     }
     private void deleteCamera(PluginCall call) {
@@ -107,32 +107,32 @@ public class CardScannerPlugin extends Plugin {
     @ActivityCallback private void photosChosen(PluginCall call, ActivityResult result) {
         choosing = false;
         if (call == null) return;
-        if (result.getResultCode() != Activity.RESULT_OK) { deleteCamera(call);call.reject("Выбор фотографии отменён.", "SCAN_CANCELLED");return; }
+        if (result.getResultCode() != Activity.RESULT_OK) { deleteCamera(call);call.reject("Photo selection cancelled.", "SCAN_CANCELLED");return; }
         worker.execute(() -> {
             List<String> added = new ArrayList<>();
             try {
-                if (destroyed) throw new IllegalStateException("Экран закрыт. Откройте распознавание снова.");
+                if (destroyed) throw new IllegalStateException("Screen was closed. Reopen card recognition.");
                 JSArray output = new JSArray();String cameraId = call.getString("cameraPhotoId");
                 if (PhotoInputPolicy.validId(cameraId)) {
                     File file = photoFile(cameraId);
-                    if (!file.isFile() || file.length() <= 0 || file.length() > PhotoInputPolicy.MAX_BYTES) throw new IllegalArgumentException("Снимок пустой или больше 35 МБ. Выберите фото меньшего размера.");
-                    photos.put(cameraId, file);added.add(cameraId);output.put(description(cameraId, "Снимок камеры"));
+                    if (!file.isFile() || file.length() <= 0 || file.length() > PhotoInputPolicy.MAX_BYTES) throw new IllegalArgumentException("Photo is empty or larger than 35 MB. Choose a smaller photo.");
+                    photos.put(cameraId, file);added.add(cameraId);output.put(description(cameraId, "Camera photo"));
                 } else {
                     Intent data = result.getData();LinkedHashSet<Uri> uris = new LinkedHashSet<>();
                     if (data != null && data.getClipData() != null) for (int i = 0; i < data.getClipData().getItemCount(); i++) uris.add(data.getClipData().getItemAt(i).getUri());
                     else if (data != null && data.getData() != null) uris.add(data.getData());
                     int max = call.getInt("maxPhotos", PhotoInputPolicy.MAX_PHOTOS);
-                    if (uris.isEmpty()) throw new IllegalArgumentException("Фотографии не выбраны.");
-                    if (uris.size() > max) throw new IllegalArgumentException("Выбрано слишком много фото. Можно ещё: " + max + ".");
-                    if (uris.size() + photos.size() > PhotoInputPolicy.MAX_PHOTOS) throw new IllegalArgumentException("Сначала уберите лишние снимки: предел — 12 фото.");
+                    if (uris.isEmpty()) throw new IllegalArgumentException("No photos selected.");
+                    if (uris.size() > max) throw new IllegalArgumentException("Too many photos selected. Remaining slots: " + max + ".");
+                    if (uris.size() + photos.size() > PhotoInputPolicy.MAX_PHOTOS) throw new IllegalArgumentException("Remove extra photos first: limit is 12 photos.");
                     for (Uri uri : uris) {
-                        if (!"content".equals(uri.getScheme())) throw new IllegalArgumentException("Источник фотографии не поддерживается.");
+                        if (!"content".equals(uri.getScheme())) throw new IllegalArgumentException("Photo source is not supported.");
                         String id = UUID.randomUUID().toString();File file = photoFile(id);added.add(id);
                         try (InputStream in = getContext().getContentResolver().openInputStream(uri);FileOutputStream out = new FileOutputStream(file)) {
-                            if (in == null) throw new IllegalArgumentException("Нет доступа к фотографии.");
+                            if (in == null) throw new IllegalArgumentException("Cannot access photo.");
                             byte[] buffer = new byte[32768];long size = 0;int read;
-                            while ((read = in.read(buffer)) != -1) { size += read;if (size > PhotoInputPolicy.MAX_BYTES) throw new IllegalArgumentException("Фотография больше 35 МБ. Выберите меньший файл.");out.write(buffer, 0, read); }
-                            if (size == 0) throw new IllegalArgumentException("Фотография пустая.");
+                            while ((read = in.read(buffer)) != -1) { size += read;if (size > PhotoInputPolicy.MAX_BYTES) throw new IllegalArgumentException("Photo is larger than 35 MB. Choose a smaller file.");out.write(buffer, 0, read); }
+                            if (size == 0) throw new IllegalArgumentException("Photo is empty.");
                         }
                         photos.put(id, file);output.put(description(id, displayName(uri)));
                     }
@@ -140,7 +140,7 @@ public class CardScannerPlugin extends Plugin {
                 JSObject response = new JSObject();response.put("photos", output);call.resolve(response);
             } catch (Exception error) {
                 for (String id : added) { photos.remove(id);photoFile(id).delete(); }
-                deleteCamera(call);call.reject(error.getMessage() == null ? "Не удалось открыть фото." : error.getMessage(), "PHOTO_READ_FAILED", error);
+                deleteCamera(call);call.reject(error.getMessage() == null ? "Could not open photo." : error.getMessage(), "PHOTO_READ_FAILED", error);
             }
         });
     }
@@ -148,7 +148,7 @@ public class CardScannerPlugin extends Plugin {
         try (Cursor cursor = getContext().getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
             if (cursor != null && cursor.moveToFirst()) return cursor.getString(0);
         } catch (Exception ignored) { }
-        return "Фотография";
+        return "Photo";
     }
     private Bitmap decode(File file, int extraRotation) throws Exception {
         BitmapFactory.Options options = new BitmapFactory.Options();options.inJustDecodeBounds = true;
@@ -156,7 +156,7 @@ public class CardScannerPlugin extends Plugin {
         options.inSampleSize = PhotoInputPolicy.sampleSize(options.outWidth, options.outHeight);options.inJustDecodeBounds = false;
         options.inPreferredConfig = Bitmap.Config.ARGB_8888;
         Bitmap bitmap = BitmapFactory.decodeFile(file.getAbsolutePath(), options);
-        if (bitmap == null) throw new IllegalArgumentException("Не удалось прочитать изображение. Попробуйте JPEG или PNG.");
+        if (bitmap == null) throw new IllegalArgumentException("Could not read image. Try JPEG or PNG.");
         Matrix exif = new Matrix();
         try {
             int orientation = new ExifInterface(file).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
@@ -177,14 +177,14 @@ public class CardScannerPlugin extends Plugin {
     }
     @PluginMethod public void recognizePhoto(PluginCall call) {
         String id = call.getString("id");
-        if (!PhotoInputPolicy.validId(id) || !photos.containsKey(id)) { call.reject("Фотография больше не доступна. Выберите её снова.", "PHOTO_NOT_FOUND");return; }
+        if (!PhotoInputPolicy.validId(id) || !photos.containsKey(id)) { call.reject("Photo is no longer available. Select it again.", "PHOTO_NOT_FOUND");return; }
         final int rotation;
         try { rotation = PhotoInputPolicy.rotation(call.getInt("rotation", 0)); }
         catch (IllegalArgumentException error) { call.reject(error.getMessage(), "INVALID_ROTATION");return; }
         worker.execute(() -> {
             Bitmap bitmap = null;Task<Text> task = null;
             try {
-                File file = photos.get(id);if (destroyed || file == null || !file.isFile()) throw new IllegalArgumentException("Фотография больше не доступна.");
+                File file = photos.get(id);if (destroyed || file == null || !file.isFile()) throw new IllegalArgumentException("Photo is no longer available.");
                 bitmap = decode(file, rotation);
                 final int width = bitmap.getWidth(), height = bitmap.getHeight();
                 task = recognizer.process(InputImage.fromBitmap(bitmap, 0));
@@ -200,8 +200,8 @@ public class CardScannerPlugin extends Plugin {
                     blockIndex++;
                 }
                 JSObject response = new JSObject();response.put("text", recognized.getText());response.put("lines", lines);response.put("width", width);response.put("height", height);response.put("engine", "mlkit-latin");call.resolve(response);
-            } catch (OutOfMemoryError error) { call.reject("Недостаточно памяти для этого фото. Снимите меньше карт за раз.", "PHOTO_MEMORY"); }
-            catch (Exception error) { call.reject("Не удалось распознать фото. Попробуйте повернуть его или снять карты ближе.", "OCR_FAILED", error); }
+            } catch (OutOfMemoryError error) { call.reject("Not enough memory for this photo. Photograph fewer cards at once.", "PHOTO_MEMORY"); }
+            catch (Exception error) { call.reject("Could not recognize photo. Try rotating it or photographing the cards closer.", "OCR_FAILED", error); }
             finally {
                 if (bitmap != null) {
                     final Bitmap image = bitmap;

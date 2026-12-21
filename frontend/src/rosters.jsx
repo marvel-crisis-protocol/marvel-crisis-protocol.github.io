@@ -43,7 +43,7 @@ const RosterTile = memo(function RosterTile({
     <article className="roster-tile">
       <div className="roster-tile-top">
         <span className="eyebrow">
-          {r.affiliation || "Без основной аффилиации"}
+          {r.affiliation || "No primary affiliation"}
         </span>
         <span className="tag">{status}</span>
       </div>
@@ -66,7 +66,7 @@ const RosterTile = memo(function RosterTile({
           <span className="portrait-overflow">+{r.characters.length - 6}</span>
         )}
         {!r.characters.length && (
-          <span className="muted">Персонажи ещё не выбраны</span>
+          <span className="muted">No characters selected yet</span>
         )}
       </div>
       <RoleIcons
@@ -84,10 +84,10 @@ const RosterTile = memo(function RosterTile({
         ))}
         <span className={"tag" + (missing ? " missing-tag" : "")}>
           {!r.characters.length
-            ? "Пустой состав"
+            ? "Empty roster"
             : missing
-              ? "Нет " + count(missing, "модели", "моделей", "моделей")
-              : "Все модели есть"}
+              ? "Missing " + count(missing, "model", "models")
+              : "All models owned"}
         </span>
       </div>
       <div className="actions roster-tile-actions">
@@ -100,14 +100,14 @@ const RosterTile = memo(function RosterTile({
             rosters.open(r.id);
           }}
         >
-          Открыть ростер →
+          Open Roster →
         </button>
         <button
           data-bt="prepare"
           data-roster={r.id}
           onClick={() => battle.prepare(r.id)}
         >
-          Бой →
+          Battle →
         </button>
         <button
           data-rs="duplicate"
@@ -117,16 +117,16 @@ const RosterTile = memo(function RosterTile({
             rosters.duplicate(r.id);
           }}
         >
-          Копия
+          Duplicate
         </button>
         <button data-rs="export-code" onClick={() => rosters.showCode(r.id)}>
-          Код ростера
+          Roster Code
         </button>
         <button
           className="quiet"
           data-rs="delete"
           data-id={r.id}
-          aria-label={"Удалить ростер " + r.name}
+          aria-label={"Delete roster " + r.name}
           onClick={(event) => {
             event.stopPropagation();
             rosters.remove(r.id);
@@ -149,13 +149,13 @@ export const RosterList = observer(function RosterList({
     <>
       <div className="heading">
         <div>
-          <span className="eyebrow">04 / Ростеры</span>
-          <h1>Мои ростеры</h1>
-          <p>Сохранённые составы, карты и группы для разных планов игры.</p>
+          <span className="eyebrow">04 / Rosters</span>
+          <h1>My Rosters</h1>
+          <p>Saved rosters, cards, and groups for different game plans.</p>
         </div>
         <div className="actions">
           <button data-rs="import-code" onClick={rosters.showCodeImport}>
-            Ростер по коду
+            Import by Code
           </button>
           <button
             className="photo-add-button"
@@ -164,7 +164,7 @@ export const RosterList = observer(function RosterList({
               photoImport.openRoster("characters");
             }}
           >
-            <UIIcon name="camera" /> Ростер по фото
+            <UIIcon name="camera" /> Photo Import
           </button>
           <button
             data-rs="groups"
@@ -173,7 +173,7 @@ export const RosterList = observer(function RosterList({
               rosters.showGroups();
             }}
           >
-            Группы
+            Groups
           </button>
           <button
             className="primary"
@@ -183,18 +183,18 @@ export const RosterList = observer(function RosterList({
               rosters.open();
             }}
           >
-            Новый ростер +
+            New Roster +
           </button>
         </div>
       </div>
       <div className="catalog-tools">
         <label className="search-label">
-          <span className="sr-only">Найти ростер</span>
+          <span className="sr-only">Search rosters</span>
           <Control
             id="roster-search"
             type="search"
             value={filters.query}
-            placeholder="Найти ростер по названию…"
+            placeholder="Search rosters by name…"
             autoComplete="off"
             onChange={(event) => {
               event.stopPropagation();
@@ -204,34 +204,34 @@ export const RosterList = observer(function RosterList({
         </label>
         <div className="filter-row roster-filters">
           <label>
-            Аффилиация
+            Affiliation
             <Control
               as="select"
               id="roster-affiliation"
-              aria-label="Аффилиация ростера"
+              aria-label="Roster affiliation"
               value={filters.affiliation}
               onChange={(event) => {
                 event.stopPropagation();
                 rosters.setFilter("affiliation", event.target.value);
               }}
             >
-              <Options names={affiliations} empty="Все аффилиации" />
+              <Options names={affiliations} empty="All affiliations" />
             </Control>
           </label>
           <label>
-            Группа
+            Group
             <Control
               as="select"
               id="roster-group"
-              aria-label="Группа ростера"
+              aria-label="Roster group"
               value={filters.group}
               onChange={(event) => {
                 event.stopPropagation();
                 rosters.setFilter("group", event.target.value);
               }}
             >
-              <option value="">Все группы</option>
-              <option value="__none">Без группы</option>
+              <option value="">All groups</option>
+              <option value="__none">No group</option>
               {groups.map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.name}
@@ -249,7 +249,7 @@ export const RosterList = observer(function RosterList({
                 rosters.setFilter("owned", event.target.checked);
               }}
             />
-            Все модели есть
+            All models owned
           </label>
           <button
             className="quiet"
@@ -259,15 +259,15 @@ export const RosterList = observer(function RosterList({
               rosters.resetFilters();
             }}
           >
-            Сбросить
+            Reset
           </button>
         </div>
       </div>
       <div className="list-heading">
         <span role="status" aria-live="polite">
-          {count(items.length, "ростер", "ростера", "ростеров")}
+          {count(items.length, "roster", "rosters")}
         </span>
-        <span>Последние изменения сверху</span>
+        <span>Recently updated first</span>
       </div>
       {items.length ? (
         <div className="roster-grid">
@@ -278,11 +278,11 @@ export const RosterList = observer(function RosterList({
       ) : (
         <div className="empty roster-empty">
           <EmptyIllustration name="roster" />
-          <h2>{total ? "Ничего не найдено" : "Создайте первый ростер"}</h2>
+          <h2>{total ? "Nothing found" : "Create your first roster"}</h2>
           <p>
             {total
-              ? "Измените запрос или снимите фильтры."
-              : "Выберите персонажей и карты, дайте составу название и сохраните его."}
+              ? "Try changing your search query or clearing filters."
+              : "Select characters and cards, name your roster, and save it."}
           </p>
           <button
             className="primary"
@@ -292,7 +292,7 @@ export const RosterList = observer(function RosterList({
               total ? rosters.resetFilters() : rosters.open();
             }}
           >
-            {total ? "Сбросить фильтры" : "Создать ростер +"}
+            {total ? "Reset Filters" : "Create Roster +"}
           </button>
         </div>
       )}
@@ -318,7 +318,7 @@ const SelectedItem = memo(function SelectedItem({ item, kind }) {
                 <small>{c.alterEgo}</small>
                 <span className="selected-meta">
                   Threat {c.threatLevel} · <CollectionStatus status={status} />
-                  {affiliated ? " · Аффилирован" : ""}
+                  {affiliated ? " · Affiliated" : ""}
                 </span>
               </span>
             </button>
@@ -329,26 +329,26 @@ const SelectedItem = memo(function SelectedItem({ item, kind }) {
               className="quiet character-card-picker"
               data-rs="character-cards"
               data-slug={slug}
-              aria-label={"Добавить карты " + c.name}
+              aria-label={"Add cards for " + c.name}
               onClick={(event) => {
                 event.stopPropagation();
                 rosters.openPicker("tactics", slug);
               }}
             >
-              Добавить карты
+              Add Cards
             </button>
             <button
               className="quiet"
               data-rs="remove-item"
               data-kind={kind}
               data-slug={slug}
-              aria-label={"Убрать " + c.name + " из ростера"}
+              aria-label={"Remove " + c.name + " from roster"}
               onClick={(event) => {
                 event.stopPropagation();
                 rosters.removeItem(kind, slug);
               }}
             >
-              Убрать ×
+              Remove ×
             </button>
           </div>
         </>
@@ -378,8 +378,8 @@ const SelectedItem = memo(function SelectedItem({ item, kind }) {
               </strong>
               <small>
                 {kind === "crises"
-                  ? `${card?.type === "Secure" ? "Secure" : "Extract"} · Threat ${card?.threatLevel ?? "—"} · карта ${card?.setup || "—"}`
-                  : card?.affiliation?.name || "Без аффилиации"}{" "}
+                  ? `${card?.type === "Secure" ? "Secure" : "Extract"} · Threat ${card?.threatLevel ?? "—"} · Map ${card?.setup || "—"}`
+                  : card?.affiliation?.name || "Unaffiliated"}{" "}
                 · {status}
               </small>
             </span>
@@ -394,7 +394,7 @@ const SelectedItem = memo(function SelectedItem({ item, kind }) {
               rosters.removeItem(kind, slug);
             }}
           >
-            Убрать ×
+            Remove ×
           </button>
         </>
       )}
@@ -429,18 +429,18 @@ export const RosterEditor = observer(function RosterEditor({
     <>
       <div className="heading">
         <div>
-          <span className="eyebrow">05 / Редактор ростера</span>
+          <span className="eyebrow">05 / Roster Editor</span>
           <h1 ref={entryHeading} tabIndex={-1}>
-            {saved ? "Редактировать ростер" : "Новый ростер"}
+            {saved ? "Edit Roster" : "New Roster"}
           </h1>
-          <p>Правки применятся после нажатия «Сохранить ростер».</p>
+          <p>Changes are applied when you click "Save Roster".</p>
         </div>
         <div className="actions">
           <button data-rs="export-code" onClick={() => rosters.showCode()}>
-            Код ростера
+            Roster Code
           </button>
           <button data-rs="import-code" onClick={rosters.showCodeImport}>
-            Ростер по коду
+            Import by Code
           </button>
           <button
             data-rs="back"
@@ -449,14 +449,14 @@ export const RosterEditor = observer(function RosterEditor({
               rosters.navigate();
             }}
           >
-            ← К ростерам
+            ← Back to Rosters
           </button>
         </div>
       </div>
       {source && (
         <div className="notice roster-origin">
-          <b>Из турнирного архива</b> · {source.player} · {source.record} ·
-          место {source.place} / {source.fieldSize}
+          <b>From tournament archive</b> · {source.player} · {source.record} ·
+          place {source.place} / {source.fieldSize}
           <br />
           <a href={source.url} target="_blank" rel="noopener">
             {source.event} ↗
@@ -465,14 +465,14 @@ export const RosterEditor = observer(function RosterEditor({
       )}
       {conflict && (
         <div className="notice">
-          Сохранённый ростер изменился в другой вкладке. Проверьте актуальную
-          версию перед сохранением.
+          The saved roster was modified in another tab. Review the latest
+          version before saving.
         </div>
       )}
       <div className="editor-info">
         <div className="editor-fields">
           <label className="field">
-            Название ростера
+            Roster Name
             <Control
               id="editor-name"
               ref={nameInput}
@@ -480,7 +480,7 @@ export const RosterEditor = observer(function RosterEditor({
               aria-describedby={nameError ? "editor-name-error" : undefined}
               value={r.name}
               maxLength={100}
-              placeholder="Например: Web Warriors · контроль"
+              placeholder="e.g. Web Warriors · Control"
               onChange={(event) => {
                 event.stopPropagation();
                 rosters.setField("name", event.target.value);
@@ -488,23 +488,23 @@ export const RosterEditor = observer(function RosterEditor({
             />
             {nameError && (
               <span id="editor-name-error" className="field-error" role="alert">
-                Введите название ростера.
+                Enter a roster name.
               </span>
             )}
           </label>
           <label className="field">
-            Основная аффилиация
+            Primary Affiliation
             <Control
               as="select"
               id="editor-affiliation"
-              aria-label="Основная аффилиация"
+              aria-label="Primary affiliation"
               value={r.affiliation}
               onChange={(event) => {
                 event.stopPropagation();
                 rosters.setField("affiliation", event.target.value);
               }}
             >
-              <Options names={affiliations} empty="Без основной аффилиации" />
+              <Options names={affiliations} empty="No primary affiliation" />
             </Control>
           </label>
         </div>
@@ -512,7 +512,7 @@ export const RosterEditor = observer(function RosterEditor({
           {!nameError && rosters.error}
         </div>
         <div className="editor-groups">
-          <span className="field-label">Группы</span>
+          <span className="field-label">Groups</span>
           <div className="group-checks">
             {groups.map((g) => (
               <label key={g.id} className="check">
@@ -528,7 +528,7 @@ export const RosterEditor = observer(function RosterEditor({
                 {g.name}
               </label>
             ))}
-            {!groups.length && <span className="muted">Групп пока нет</span>}
+            {!groups.length && <span className="muted">No groups yet</span>}
             <button
               className="quiet"
               data-rs="new-group"
@@ -537,17 +537,17 @@ export const RosterEditor = observer(function RosterEditor({
                 rosters.groupForm();
               }}
             >
-              + Новая группа
+              + New Group
             </button>
           </div>
         </div>
       </div>
       <div className="roster-summary">
         <span>
-          <b>{r.characters.length}</b> / 10 персонажей
+          <b>{r.characters.length}</b> / 10 characters
         </span>
         <span>
-          <b>{r.tactics.length}</b> / 10 тактик
+          <b>{r.tactics.length}</b> / 10 tactics
         </span>
         <span>
           Secure <b>{secure}</b> / 5
@@ -567,12 +567,12 @@ export const RosterEditor = observer(function RosterEditor({
         className="editor-tabs"
         onKeyDown={navigateTabs}
         role="tablist"
-        aria-label="Состав ростера"
+        aria-label="Roster sections"
       >
         {[
-          ["characters", "Персонажи"],
-          ["tactics", "Тактики"],
-          ["crises", "Кризисы"],
+          ["characters", "Characters"],
+          ["tactics", "Tactics"],
+          ["crises", "Crises"],
         ].map(([id, label]) => (
           <button
             key={id}
@@ -602,10 +602,10 @@ export const RosterEditor = observer(function RosterEditor({
         <div className="section-title roster-section-title">
           <h2>
             {tab === "characters"
-              ? "Состав персонажей"
+              ? "Characters"
               : tab === "tactics"
-                ? "Team Tactics"
-                : "Secure и Extract"}
+                ? "Team Tactics Cards"
+                : "Secure & Extract"}
           </h2>
           <div className="actions photo-section-actions">
             <PhotoButton kind={tab} />
@@ -618,7 +618,7 @@ export const RosterEditor = observer(function RosterEditor({
                   rosters.openPicker();
                 }}
               >
-                + Добавить
+                + Add
               </button>
             )}
           </div>
@@ -638,11 +638,11 @@ export const RosterEditor = observer(function RosterEditor({
                     data-roster-album-numbers
                   >
                     <span className="roster-album-label">
-                      Номера в альбоме:
+                      Album numbers:
                     </span>
                     <ol
                       className="roster-album-list"
-                      aria-label="Номера тактик в альбоме по порядку"
+                      aria-label="Tactics album numbers in order"
                     >
                       {numbered.map((item) => (
                         <li
@@ -657,7 +657,7 @@ export const RosterEditor = observer(function RosterEditor({
                     </ol>
                     {missingAlbum > 0 && (
                       <span className="roster-album-missing">
-                        вне альбома: {missingAlbum}
+                        not in album: {missingAlbum}
                       </span>
                     )}
                   </div>
@@ -678,14 +678,13 @@ export const RosterEditor = observer(function RosterEditor({
             <EmptyIllustration name="roster" />
             <h3>
               {tab === "characters"
-                ? "Персонажи не выбраны"
+                ? "No characters selected"
                 : tab === "tactics"
-                  ? "Тактики не выбраны"
-                  : "Кризисы не выбраны"}
+                  ? "No tactics selected"
+                  : "No crises selected"}
             </h3>
             <p>
-              Добавьте позиции из каталога. Неполный ростер тоже можно
-              сохранить.
+              Add items from the catalog. Incomplete rosters can still be saved.
             </p>
             <button
               data-rs="pick"
@@ -695,7 +694,7 @@ export const RosterEditor = observer(function RosterEditor({
                 rosters.openPicker();
               }}
             >
-              + Добавить
+              + Add
             </button>
           </div>
         )}
@@ -708,15 +707,15 @@ export const RosterEditor = observer(function RosterEditor({
         </div>
       )}
       <p className="roster-footnote">
-        Счётчики — ориентир обычного ростера. Статусы карт взяты из Jarvis; это
-        не полная проверка правил и турнирной легальности.
+        Counters are a guide for a standard roster. Card statuses are taken from
+        Jarvis; this is not a full rules or tournament legality check.
       </p>
       <div className="editor-footer">
         <div className="actions">
           {saved && (
             <>
               <button data-bt="prepare-editor" onClick={battle.prepareEditor}>
-                Начать бой →
+                Start Battle →
               </button>
               <button
                 className="quiet"
@@ -727,7 +726,7 @@ export const RosterEditor = observer(function RosterEditor({
                   rosters.duplicate(r.id);
                 }}
               >
-                Копия
+                Duplicate
               </button>
               <button
                 className="quiet"
@@ -738,7 +737,7 @@ export const RosterEditor = observer(function RosterEditor({
                   rosters.remove(r.id);
                 }}
               >
-                Удалить
+                Delete
               </button>
             </>
           )}
@@ -751,7 +750,7 @@ export const RosterEditor = observer(function RosterEditor({
               rosters.navigate();
             }}
           >
-            Отмена
+            Cancel
           </button>
           <button
             className="primary"
@@ -762,7 +761,7 @@ export const RosterEditor = observer(function RosterEditor({
               else if (!r.name.trim()) focusName();
             }}
           >
-            Сохранить ростер
+            Save Roster
           </button>
         </div>
       </div>
@@ -773,23 +772,23 @@ const CardStats = memo(function CardStats({ stats, covered }) {
   if (!stats || !covered)
     return (
       <span className="picker-card-stats muted">
-        Нет полных данных в этом контексте
+        No complete data in this context
       </span>
     );
   return (
     <span className="picker-card-stats">
       <span
         className="card-pick-rate"
-        title="Доля полностью распознанных списков в выбранном контексте; варианты выступления учтены с весом 1/M"
+        title="Share of fully parsed lists in the selected context; list variants for a single run are weighted 1/M"
       >
-        <b>{number(stats.share)}%</b> популярность
+        <b>{number(stats.share)}%</b> pick rate
       </span>
-      <span>{count(stats.count, "ростер", "ростера", "ростеров")}</span>
-      <span title="Сумма баллов выступлений с этой картой">
+      <span>{count(stats.count, "roster", "rosters")}</span>
+      <span title="Total performance points for runs with this card">
         Σ {number(stats.points)}
       </span>
-      <span title="Сглаженное среднее баллов; при менее 4 оценённых выступлениях — 0">
-        ср. {number(stats.average)}
+      <span title="Smoothed average points; 0 when fewer than 4 scored runs">
+        avg {number(stats.average)}
       </span>
     </span>
   );
@@ -811,47 +810,47 @@ function CardInsights({
   return (
     <section
       className="card-insight-tools"
-      aria-label="Контекст популярности и баллов"
+      aria-label="Popularity and points context"
     >
-      <strong>Популярность и баллы</strong>
+      <strong>Popularity &amp; Points</strong>
       <div className="card-insight-controls">
         <label>
-          Аффилиация ростеров
+          Roster affiliation
           <Control
             as="select"
             id="roster-picker-stats-affiliation"
-            aria-label="Аффилиация для статистики карт"
+            aria-label="Affiliation for card statistics"
             value={p.statsAffiliation}
             onChange={(event) => {
               event.stopPropagation();
               rosters.setPicker("statsAffiliation", event.target.value);
             }}
           >
-            <Options names={affiliations} empty="Все аффилиации" />
+            <Options names={affiliations} empty="All affiliations" />
           </Control>
         </label>
         <label>
-          Персонаж в ростере
+          Character in roster
           <Control
             as="select"
             id="roster-picker-stats-character"
-            aria-label="Персонаж для статистики карт"
+            aria-label="Character for card statistics"
             value={p.statsCharacter}
             onChange={(event) => {
               event.stopPropagation();
               rosters.setPicker("statsCharacter", event.target.value);
             }}
           >
-            <option value="">Любой персонаж</option>
+            <option value="">Any character</option>
             <CharacterOptions characters={characters} />
           </Control>
         </label>
         <label>
-          Сортировка
+          Sort by
           <Control
             as="select"
             id="roster-picker-sort"
-            aria-label="Сортировка карт"
+            aria-label="Sort cards"
             value={p.sort}
             onChange={(event) => {
               event.stopPropagation();
@@ -859,10 +858,10 @@ function CardInsights({
             }}
           >
             {[
-              ["popularity", "По популярности"],
-              ["points", "По сумме баллов"],
-              ["average", "По среднему баллу"],
-              ["name", "По алфавиту"],
+              ["popularity", "By pick rate"],
+              ["points", "By total points"],
+              ["average", "By average points"],
+              ["name", "Alphabetically"],
             ].map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -882,24 +881,23 @@ function CardInsights({
               rosters.setPicker("relatedOnly", event.target.checked);
             }}
           />
-          Только связанные карты: {relatedName || "персонажа"}
+          Related cards only: {relatedName || "character"}
         </label>
       )}
       <p className="card-insight-coverage" role="status">
-        Статистика по {coverage.covered} из {coverage.total} списков в контексте
-        {coverage.excluded ? ` · ${coverage.excluded} без полного разбора` : ""}
-        .
+        Stats from {coverage.covered} of {coverage.total} lists in context
+        {coverage.excluded ? ` · ${coverage.excluded} not fully parsed` : ""}.
       </p>
       <details data-ui-disclosure className="card-insight-method">
-        <summary>Как считаются показатели</summary>
+        <summary>How metrics are calculated</summary>
         <p>
-          Популярность — доля списков с картой. Варианты одного выступления
-          учитываются с весом 1/M; разные печатные версии карты объединены. В
-          знаменатель входят только полностью разобранные списки
-          соответствующего типа карт. Сумма и среднее — по оценённым завершённым
-          выступлениям и прежней турнирной формуле, включая отрицательные
-          результаты; среднее сглажено и равно 0 до 4 оценённых выступлений.
-          Фильтры аффилиации и персонажа применяются вместе.
+          Pick rate is the share of lists including the card. Variants of a
+          single run are weighted 1/M; different printings of a card are
+          combined. Only fully parsed lists for the card type are counted in the
+          denominator. Total and average points use scored completed runs and
+          the standard tournament formula, including negative results; the
+          average is smoothed and set to 0 below 4 scored runs. Affiliation and
+          character filters apply together.
         </p>
       </details>
     </section>
@@ -950,14 +948,14 @@ const PickerRow = memo(
                   <CollectionStatus status={status} />
                 </>
               ) : kind === "tactics" ? (
-                `${c.affiliation?.name || "Без аффилиации"} · ${status}`
+                `${c.affiliation?.name || "Unaffiliated"} · ${status}`
               ) : (
-                `${c.type === "Secure" ? "Secure" : "Extract"} · Threat ${c.threatLevel} · ${status} · ${c.challengerStatus === "legal" ? "Challenger" : "Вне Challenger"}`
+                `${c.type === "Secure" ? "Secure" : "Extract"} · Threat ${c.threatLevel} · ${status} · ${c.challengerStatus === "legal" ? "Challenger" : "Non-Challenger"}`
               )}
             </small>
             {owners?.length > 0 && (
               <span className="picker-card-owners">
-                {owners.length === 1 ? "Персонаж" : "Персонажи"}:{" "}
+                {owners.length === 1 ? "Character" : "Characters"}:{" "}
                 {owners.join(", ")}
               </span>
             )}
@@ -971,7 +969,7 @@ const PickerRow = memo(
           data-rs={isCard ? "card" : undefined}
           data-kind={isCard ? kind : undefined}
           data-slug={c.slug}
-          aria-label={"Посмотреть " + c.name}
+          aria-label={"View " + c.name}
           onClick={(event) => {
             event.stopPropagation();
             isCard
@@ -1025,12 +1023,12 @@ export const RosterPicker = observer(function RosterPicker({
       <div className="dialog-heading">
         <div>
           <h2>{title}</h2>
-          <p>Отметьте несколько позиций. Они попадут в редактируемый состав.</p>
+          <p>Select items to include in the current roster.</p>
         </div>
         <button
           className="quiet close"
           data-rs="close-picker"
-          aria-label="Закрыть добавление"
+          aria-label="Close picker"
           onClick={(event) => {
             event.stopPropagation();
             rosters.closePicker();
@@ -1045,8 +1043,8 @@ export const RosterPicker = observer(function RosterPicker({
           id="roster-picker-search"
           type="search"
           value={p.query}
-          placeholder="Поиск по началу слова…"
-          aria-label="Поиск для добавления"
+          placeholder="Search by word prefix…"
+          aria-label="Search items to add"
           onChange={(event) => {
             event.stopPropagation();
             rosters.setPicker("query", event.target.value);
@@ -1058,7 +1056,7 @@ export const RosterPicker = observer(function RosterPicker({
               as="select"
               id="roster-picker-affiliation"
               aria-label={
-                isCard ? "Аффилиация карты" : "Аффилиация для добавления"
+                isCard ? "Card affiliation" : "Character affiliation"
               }
               value={p.affiliation}
               onChange={(event) => {
@@ -1068,21 +1066,21 @@ export const RosterPicker = observer(function RosterPicker({
             >
               <Options
                 names={affiliations}
-                empty={isCard ? "Любая аффилиация карты" : "Все аффилиации"}
+                empty={isCard ? "Any card affiliation" : "All affiliations"}
               />
             </Control>
           ) : (
             <Control
               as="select"
               id="roster-picker-type"
-              aria-label="Тип кризиса"
+              aria-label="Crisis type"
               value={p.type}
               onChange={(event) => {
                 event.stopPropagation();
                 rosters.setPicker("type", event.target.value);
               }}
             >
-              <option value="">Secure и Extract</option>
+              <option value="">Secure &amp; Extract</option>
               <option value="Secure">Secure</option>
               <option value="Extraction">Extract</option>
             </Control>
@@ -1091,14 +1089,14 @@ export const RosterPicker = observer(function RosterPicker({
             <Control
               as="select"
               id="roster-picker-character"
-              aria-label="Персонаж карты"
+              aria-label="Card character"
               value={p.relatedOnly ? p.relatedTo : ""}
               onChange={(event) => {
                 event.stopPropagation();
                 rosters.setPicker("relatedTo", event.target.value);
               }}
             >
-              <option value="">Персонаж карты: любой</option>
+              <option value="">Card character: any</option>
               <CharacterOptions characters={characters} />
             </Control>
           )}
@@ -1113,7 +1111,7 @@ export const RosterPicker = observer(function RosterPicker({
                   rosters.setPicker("challenger", event.target.checked);
                 }}
               />
-              Только Challenger
+              Challenger only
             </label>
           )}
           {kind === "characters" ? (
@@ -1127,7 +1125,7 @@ export const RosterPicker = observer(function RosterPicker({
                   rosters.setPicker("owned", event.target.checked);
                 }}
               />
-              Есть у меня
+              Owned
             </label>
           ) : (
             <label className="check">
@@ -1140,7 +1138,7 @@ export const RosterPicker = observer(function RosterPicker({
                   rosters.setPicker("available", event.target.checked);
                 }}
               />
-              Доступные в Standard
+              Legal in Standard
             </label>
           )}
         </div>
@@ -1155,7 +1153,7 @@ export const RosterPicker = observer(function RosterPicker({
         )}
       </div>
       <div className="picker-summary">
-        <span>{items.length} найдено</span>
+        <span>{items.length} found</span>
         {filtered && (
           <button
             className="quiet picker-reset"
@@ -1164,10 +1162,10 @@ export const RosterPicker = observer(function RosterPicker({
               rosters.resetPickerFilters();
             }}
           >
-            Сбросить поиск и фильтры
+            Reset search &amp; filters
           </button>
         )}
-        <span>В составе: {selectedCount}</span>
+        <span>Selected: {selectedCount}</span>
       </div>
       <div className="picker-results">
         {error && isCard && <div className="notice">{error}</div>}
@@ -1185,11 +1183,11 @@ export const RosterPicker = observer(function RosterPicker({
           ))
         ) : (
           <div className="empty">
-            <h3>Ничего не найдено</h3>
+            <h3>Nothing found</h3>
             <p>
               {p.relatedOnly
-                ? "Нет связанных карт, подходящих под поиск и выбранные фильтры. Сброс откроет все карты, сохранив контекст статистики."
-                : "Нет позиций, подходящих под поиск и выбранные фильтры."}
+                ? "No related cards match your search and filters. Resetting will show all cards while keeping the stats context."
+                : "No items match your search and filters."}
             </p>
             {filtered && (
               <button
@@ -1198,15 +1196,14 @@ export const RosterPicker = observer(function RosterPicker({
                   rosters.resetPickerFilters();
                 }}
               >
-                Показать{" "}
-                {kind === "crises" ? "кризисы Challenger" : "все позиции"}
+                Show {kind === "crises" ? "Challenger crises" : "all items"}
               </button>
             )}
           </div>
         )}
       </div>
       <div className="picker-footer">
-        <span>Правки сохранятся вместе с ростером.</span>
+        <span>Changes will be saved with the roster.</span>
         <button
           className="primary"
           data-rs="close-picker"
@@ -1215,7 +1212,7 @@ export const RosterPicker = observer(function RosterPicker({
             rosters.closePicker();
           }}
         >
-          Готово
+          Done
         </button>
       </div>
     </>
@@ -1223,7 +1220,7 @@ export const RosterPicker = observer(function RosterPicker({
 });
 
 const countText = (r) =>
-  `${count(r.characters.length, "персонаж", "персонажа", "персонажей")} · ${count(r.tactics.length, "тактика", "тактики", "тактик")} · Secure ${rosters.crisisCount(r, "Secure")} / Extract ${rosters.crisisCount(r, "Extraction")}`;
+  `${count(r.characters.length, "character", "characters")} · ${count(r.tactics.length, "tactic", "tactics")} · Secure ${rosters.crisisCount(r, "Secure")} / Extract ${rosters.crisisCount(r, "Extraction")}`;
 export const RosterWorkspace = observer(function RosterWorkspace() {
   if (rosters.draft) {
     const r = rosters.draft,
@@ -1247,7 +1244,7 @@ export const RosterWorkspace = observer(function RosterWorkspace() {
         status: cardStatus(card),
         albumNumbers,
         albumNumber: albumNumbers.length
-          ? "№ " + formatAlbumNumbers(albumNumbers)
+          ? "#" + formatAlbumNumbers(albumNumbers)
           : "",
       };
     });
@@ -1280,8 +1277,8 @@ export const RosterWorkspace = observer(function RosterWorkspace() {
           r.tactics.length === 10 &&
           rosters.crisisCount(r, "Secure") === 5 &&
           rosters.crisisCount(r, "Extraction") === 5
-            ? "Укомплектован"
-            : "Черновик",
+            ? "Complete"
+            : "Draft",
         subtitle: countText(r),
         missing: rosters.missing(r),
         portraits: r.characters
@@ -1289,7 +1286,7 @@ export const RosterWorkspace = observer(function RosterWorkspace() {
           .map((slug) => catalog.byId.get(slug)),
         groups: r.groups.map(
           (id) =>
-            rosters.groups.find((g) => g.id === id) || { id, name: "Группа" },
+            rosters.groups.find((g) => g.id === id) || { id, name: "Group" },
         ),
       }))}
       filters={rosters.filters}
@@ -1327,12 +1324,12 @@ export const RosterPickerModal = observer(function RosterPickerModal() {
     kind = p?.kind,
     coverage = rosters.coverage;
   const title = p?.relatedOnly
-    ? `Карты персонажа · ${catalog.byId.get(p.relatedTo)?.name || ""}`
+    ? `Character Cards · ${catalog.byId.get(p.relatedTo)?.name || ""}`
     : kind === "characters"
-      ? "Добавить персонажей"
+      ? "Add Characters"
       : kind === "tactics"
-        ? "Добавить тактики"
-        : "Добавить кризисы";
+        ? "Add Tactics"
+        : "Add Crises";
   return (
     <Modal
       id="roster-picker-dialog"
@@ -1340,7 +1337,7 @@ export const RosterPickerModal = observer(function RosterPickerModal() {
         "roster-picker-dialog" +
         (p && kind !== "characters" ? " card-insights-dialog" : "")
       }
-      label="Добавление в ростер"
+      label="Add to roster"
       open={!!p}
       onClose={rosters.closePicker}
     >
@@ -1388,7 +1385,7 @@ export const RosterActionModal = observer(function RosterActionModal() {
     <Modal
       id="roster-action-dialog"
       className="small-dialog"
-      label="Действия с ростерами"
+      label="Roster actions"
       open={!!d}
       onClose={() => {
         if (!rosters.dialog) return;
@@ -1406,7 +1403,7 @@ export const RosterActionModal = observer(function RosterActionModal() {
               <button
                 className="quiet close"
                 data-rs="close-action"
-                aria-label="Закрыть окно"
+                aria-label="Close dialog"
                 onClick={rosters.closeDialog}
               >
                 <UIIcon name="close" />
@@ -1422,64 +1419,64 @@ export const RosterActionModal = observer(function RosterActionModal() {
                   data-rs="save-leave"
                   onClick={() => rosters.leaveWith(true)}
                 >
-                  Сохранить и выйти
+                  Save &amp; Leave
                 </button>
                 <button
                   data-rs="discard-leave"
                   onClick={() => rosters.leaveWith(false)}
                 >
-                  Выйти без сохранения
+                  Leave Without Saving
                 </button>
                 <button
                   className="quiet"
                   data-rs="close-action"
                   onClick={rosters.closeDialog}
                 >
-                  Продолжить редактирование
+                  Continue Editing
                 </button>
               </div>
             )}
             {d.type === "conflict" && (
               <div className="actions">
                 <button data-rs="reload-editor" onClick={rosters.reloadDraft}>
-                  Открыть актуальный
+                  Load Latest
                 </button>
                 <button
                   className="primary"
                   data-rs="force-save"
                   onClick={rosters.forceSave}
                 >
-                  Сохранить мои правки
+                  Save My Changes
                 </button>
                 <button data-rs="close-action" onClick={rosters.closeDialog}>
-                  Отмена
+                  Cancel
                 </button>
               </div>
             )}
             {d.type === "delete" && (
               <div className="actions">
                 <button data-rs="close-action" onClick={rosters.closeDialog}>
-                  Отмена
+                  Cancel
                 </button>
                 <button
                   className="primary"
                   data-rs="confirm-delete"
                   onClick={() => rosters.confirmRemove(d.id)}
                 >
-                  Удалить ростер
+                  Delete Roster
                 </button>
               </div>
             )}
             {d.type === "groups" && (
               <section
                 className="group-manager"
-                aria-label="Список групп ростеров"
+                aria-label="Roster groups list"
               >
                 <div className="group-tools">
                   <input
                     type="search"
-                    aria-label="Найти группу"
-                    placeholder="Найти группу…"
+                    aria-label="Search groups"
+                    placeholder="Search groups…"
                     value={groupQuery}
                     onChange={(e) => {
                       groupScroll.current = 0;
@@ -1491,11 +1488,11 @@ export const RosterActionModal = observer(function RosterActionModal() {
                     data-rs="new-group"
                     onClick={() => rosters.groupForm()}
                   >
-                    + Новая группа
+                    + New Group
                   </button>
                 </div>
                 <p role="status">
-                  Найдено {filteredGroups.length} из {rosters.groups.length}
+                  Found {filteredGroups.length} of {rosters.groups.length}
                 </p>
                 <div
                   className="group-list"
@@ -1515,24 +1512,23 @@ export const RosterActionModal = observer(function RosterActionModal() {
                             rosters.records.filter((r) =>
                               r.groups.includes(g.id),
                             ).length,
-                            "ростер",
-                            "ростера",
-                            "ростеров",
+                            "roster",
+                            "rosters",
                           )}
                         </small>
                       </span>
                       <div className="actions">
                         <button
                           data-rs="rename-group"
-                          aria-label={"Переименовать группу " + g.name}
+                          aria-label={"Rename group " + g.name}
                           onClick={() => rosters.groupForm(g.id)}
                         >
-                          Переименовать
+                          Rename
                         </button>
                         <button
                           className="quiet group-delete"
                           data-rs="delete-group"
-                          aria-label={"Удалить группу " + g.name}
+                          aria-label={"Delete group " + g.name}
                           onClick={() => rosters.removeGroup(g.id)}
                         >
                           <UIIcon name="close" />
@@ -1544,8 +1540,8 @@ export const RosterActionModal = observer(function RosterActionModal() {
                     <div className="empty">
                       <p>
                         {rosters.groups.length
-                          ? "Ничего не найдено"
-                          : "Групп ещё нет"}
+                          ? "Nothing found"
+                          : "No groups yet"}
                       </p>
                       {groupQuery && (
                         <button
@@ -1554,7 +1550,7 @@ export const RosterActionModal = observer(function RosterActionModal() {
                             setGroupQuery("");
                           }}
                         >
-                          Сбросить поиск
+                          Clear Search
                         </button>
                       )}
                     </div>
@@ -1571,26 +1567,26 @@ export const RosterActionModal = observer(function RosterActionModal() {
                 }}
               >
                 <label className="field">
-                  Название группы
+                  Group Name
                   <input
                     name="name"
                     maxLength={60}
                     required
                     value={d.name}
                     onChange={(e) => rosters.editGroupName(e.target.value)}
-                    placeholder="Название группы"
+                    placeholder="Group name"
                   />
                 </label>
                 <div className="actions">
                   <button className="primary" type="submit">
-                    {d.id ? "Сохранить название" : "Создать группу"}
+                    {d.id ? "Save Name" : "Create Group"}
                   </button>
                   <button
                     type="button"
                     data-rs="close-action"
                     onClick={rosters.cancelGroup}
                   >
-                    Отмена
+                    Cancel
                   </button>
                 </div>
               </form>
@@ -1598,14 +1594,14 @@ export const RosterActionModal = observer(function RosterActionModal() {
             {d.type === "delete-group" && (
               <div className="actions">
                 <button data-rs="groups" onClick={rosters.showGroups}>
-                  Отмена
+                  Cancel
                 </button>
                 <button
                   className="primary"
                   data-rs="confirm-delete-group"
                   onClick={() => rosters.confirmRemoveGroup(d.id)}
                 >
-                  Удалить группу
+                  Delete Group
                 </button>
               </div>
             )}

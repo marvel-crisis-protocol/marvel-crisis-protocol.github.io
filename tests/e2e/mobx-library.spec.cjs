@@ -30,14 +30,14 @@ test("roster/group CRUD and two-tab conflict resolution retain local draft and s
   try {
     await page.goto(origin + "#screen=rosters");
     await page
-      .getByRole("button", { name: "Новый ростер +", exact: true })
+      .getByRole("button", { name: "New Roster +", exact: true })
       .click();
     await page.locator("#editor-name").fill("Native roster");
     await page.locator('[data-rs="new-group"]').click();
     let modal = page.locator("#roster-action-dialog");
     await modal.locator('input[name="name"]').fill("Tournament");
     await modal
-      .getByRole("button", { name: "Создать группу", exact: true })
+      .getByRole("button", { name: "Create Group", exact: true })
       .click();
     await expect(page.locator("[data-editor-group]")).toBeChecked();
     await page.locator('[data-rs="save"]').click();
@@ -60,11 +60,11 @@ test("roster/group CRUD and two-tab conflict resolution retain local draft and s
     await other.locator("#editor-name").fill("Other tab");
     await other.locator('[data-rs="save"]').click();
     await expect(page.locator("#rosters-screen .notice")).toContainText(
-      "другой вкладке",
+      "another tab",
     );
     await expect(page.locator("#editor-name")).toHaveValue("Local draft");
     await page.locator('[data-rs="save"]').click();
-    await expect(modal).toContainText("Ростер изменён в другой вкладке");
+    await expect(modal).toContainText("Roster Modified in Another Tab");
     await modal.locator('[data-rs="force-save"]').click();
     await expect(page.locator(".roster-tile")).toContainText([
       "Local draft",
@@ -75,11 +75,11 @@ test("roster/group CRUD and two-tab conflict resolution retain local draft and s
       "Copy",
     ]);
     await other.close();
-    await page.getByRole("button", { name: "Группы", exact: true }).click();
+    await page.getByRole("button", { name: "Groups", exact: true }).click();
     await modal.locator('[data-rs="rename-group"]').click();
     await modal.locator('input[name="name"]').fill("League");
     await modal
-      .getByRole("button", { name: "Сохранить название", exact: true })
+      .getByRole("button", { name: "Save Name", exact: true })
       .click();
     await expect(page.locator(".roster-tile")).toContainText([
       "League",
@@ -152,11 +152,11 @@ test("affiliation and player country/scope/sort controls update the actual tourn
   await page.locator("#at-player-options input").first().check();
   await page.locator("#at-player-done").click();
   await expect(page.locator("#at-character-overview")).toContainText(
-    "Все ростеры игрока",
+    "All rosters by this player",
   );
-  await expect(page.locator("#at-player-label")).not.toHaveText("Все игроки");
+  await expect(page.locator("#at-player-label")).not.toHaveText("All players");
   await page.locator("#at-player-clear").click();
-  await expect(page.locator("#at-player-label")).toHaveText("Все игроки");
+  await expect(page.locator("#at-player-label")).toHaveText("All players");
   expect(errors).toEqual([]);
 });
 test("failed collection writes roll back controls and preserve storage; malformed saves are not overwritten", async ({

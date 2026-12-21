@@ -76,10 +76,10 @@ export class AlbumStore {
     ]);
     return [...found].sort((a, b) => a - b);
   }
-  /** "№ 12" (or "№ 12, 40" / "№ 185–189" for several artworks) for a Team Tactics card, "" when not in the album. */
+  /** "#12" (or "#12, 40" / "#185–189" for several artworks) for a Team Tactics card, "" when not in the album. */
   numbersOf(card) {
     const list = this.numberListOf(card);
-    return list.length ? "№ " + formatAlbumNumbers(list) : "";
+    return list.length ? "#" + formatAlbumNumbers(list) : "";
   }
   get pageSlots() {
     return this.slots.filter((s) => s.page === this.page);

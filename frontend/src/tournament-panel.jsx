@@ -41,28 +41,28 @@ const ArchiveSection0 = observer(function ArchiveSection0() {
   return (
     <section className={"at-intro"}>
       <div>
-        <p className={"at-eyebrow"}>{"ТУРНИРНЫЙ АРХИВ / 2026"}</p>
-        <h1>{"Турнирные ростеры"}</h1>
+        <p className={"at-eyebrow"}>{"TOURNAMENT ARCHIVE / 2026"}</p>
+        <h1>{"Tournament Rosters"}</h1>
         <p className={"at-intro-copy"}>
-          {"Составы и все результаты по персонажам, игрокам и аффилиациям."}
+          {"Rosters and all results by characters, players, and affiliations."}
         </p>
       </div>
       <div
         className={"at-snapshot-counts"}
         role="group"
-        aria-label={"Состав архива"}
+        aria-label={"Archive summary"}
       >
         <div>
           <strong id={"at-total-rosters"}>{t.data.meta.rosters}</strong>
-          <span>{"ростеров"}</span>
+          <span>{"rosters"}</span>
         </div>
         <div>
           <strong id={"at-total-events"}>{t.data.meta.events}</strong>
-          <span>{"событий"}</span>
+          <span>{"events"}</span>
         </div>
         <div>
           <strong id={"at-total-characters"}>{t.data.characters.length}</strong>
-          <span>{"персонажей"}</span>
+          <span>{"characters"}</span>
         </div>
       </div>
     </section>
@@ -72,11 +72,11 @@ const ArchiveSection1 = observer(function ArchiveSection1() {
   return (
     <section
       className={"at-affiliation-bar"}
-      aria-label={"Фильтр турниров по аффилиациям"}
+      aria-label={"Filter tournaments by affiliation"}
     >
       <div className={"at-affiliation-heading"}>
-        <strong>{"Аффилиации турнира"}</strong>
-        <small>{"Можно выбрать несколько"}</small>
+        <strong>{"Affiliations"}</strong>
+        <small>{"Select one or more"}</small>
       </div>
       <button
         id={"at-affiliation-picker"}
@@ -91,7 +91,7 @@ const ArchiveSection1 = observer(function ArchiveSection1() {
         <span id={"at-affiliation-label"}>
           {t.selectedAffiliations.length
             ? t.selectedAffiliations.join(" · ")
-            : "Все аффилиации"}
+            : "All affiliations"}
         </span>
         <UIIcon name="chevron" className="ui-chevron" />
       </button>
@@ -103,13 +103,13 @@ const ArchiveSection1 = observer(function ArchiveSection1() {
       >
         <div className={"at-affiliation-dialog-head"}>
           <div>
-            <p className={"at-eyebrow"}>{"ВСЕ ВЫСТУПЛЕНИЯ"}</p>
-            <h2 id={"at-affiliation-title"}>{"Аффилиации"}</h2>
+            <p className={"at-eyebrow"}>{"ALL RESULTS"}</p>
+            <h2 id={"at-affiliation-title"}>{"Affiliations"}</h2>
           </div>
           <button
             id={"at-affiliation-close"}
             type={"button"}
-            aria-label={"Закрыть выбор аффилиаций"}
+            aria-label={"Close affiliation picker"}
             onClick={() => {
               t.closeDialog();
             }}
@@ -119,21 +119,21 @@ const ArchiveSection1 = observer(function ArchiveSection1() {
         </div>
         <p className={"at-affiliation-description"}>
           {
-            "Баллы по оценённым выступлениям с учётом выбранных стран, включая неудачные результаты. Среднее сглажено одним нулевым выступлением; при менее четырёх выступлениях — 0. Выбери одну или несколько аффилиаций: баллы персонажей и ростеры будут показаны для любой из выбранных."
+            "Points across scored results for the selected countries, including negative finishes. The average is smoothed with one zero result; fewer than four results give 0. Select one or more affiliations to view character points and rosters matching any of them."
           }
         </p>
         <div className={"at-affiliation-tools"}>
           <label>
-            {"Сортировка "}
+            {"Sort "}
             <select
               id={"at-affiliation-sort"}
-              aria-label={"Сортировка аффилиаций"}
+              aria-label={"Sort affiliations"}
               value={t.affiliationSort}
               onChange={(e) => t.setField("affiliationSort", e.target.value)}
             >
-              <option value={"points"}>{"По общим баллам"}</option>
-              <option value={"average"}>{"По средним баллам"}</option>
-              <option value={"name"}>{"По алфавиту"}</option>
+              <option value={"points"}>{"By total points"}</option>
+              <option value={"average"}>{"By average points"}</option>
+              <option value={"name"}>{"Alphabetical"}</option>
             </select>
           </label>
           <button
@@ -144,20 +144,20 @@ const ArchiveSection1 = observer(function ArchiveSection1() {
             }}
             disabled={!t.affiliations.size}
           >
-            {"Сбросить"}
+            {"Clear"}
           </button>
         </div>
         <div className={"at-affiliation-columns"} aria-hidden={"true"}>
-          <span>{"№"}</span>
-          <span>{"Аффилиация / выступления"}</span>
-          <span>{"Всего"}</span>
-          <span>{"Ср. сглаж."}</span>
+          <span>{"#"}</span>
+          <span>{"Affiliation / results"}</span>
+          <span>{"Total"}</span>
+          <span>{"Smoothed avg"}</span>
         </div>
         <div
           id={"at-affiliation-options"}
           className={"at-affiliation-options"}
           role={"group"}
-          aria-label={"Аффилиации ростеров"}
+          aria-label={"Roster affiliations"}
         >
           <TournamentAffiliations
             rows={t.affiliationRows}
@@ -171,8 +171,8 @@ const ArchiveSection1 = observer(function ArchiveSection1() {
             aria-live={"polite"}
           >
             {t.affiliations.size
-              ? "Выбрано: " + t.affiliations.size
-              : "Все аффилиации"}
+              ? "Selected: " + t.affiliations.size
+              : "All affiliations"}
           </span>
           <button
             id={"at-affiliation-done"}
@@ -181,14 +181,14 @@ const ArchiveSection1 = observer(function ArchiveSection1() {
               t.closeDialog();
             }}
           >
-            {"Готово"}
+            {"Done"}
           </button>
         </div>
       </ArchiveDialog>
       <div
         id={"at-affiliation-chips"}
         className={"at-affiliation-chips"}
-        aria-label={"Выбранные аффилиации"}
+        aria-label={"Selected affiliations"}
         hidden={!t.affiliations.size}
       >
         {t.selectedAffiliations.map((name) => (
@@ -196,7 +196,7 @@ const ArchiveSection1 = observer(function ArchiveSection1() {
             key={name}
             className="at-affiliation-chip"
             data-remove-affiliation={name}
-            aria-label={"Убрать аффилиацию " + name}
+            aria-label={"Remove affiliation " + name}
             onClick={() => t.toggleAffiliation(name, false)}
           >
             {name} ×
@@ -210,48 +210,48 @@ const TournamentCountries = observer(function TournamentCountries() {
   return (
     <section
       className="at-affiliation-bar at-country-bar"
-      aria-label="Фильтр турниров по странам"
+      aria-label="Filter tournaments by country"
     >
       <div className="at-affiliation-heading">
-        <strong>Страны</strong>
-        <small>Турниры и игроки</small>
+        <strong>Countries</strong>
+        <small>Events and players</small>
       </div>
       <label className="at-country-field">
-        Страна турнира
+        Event Country
         <select
           id="at-event-country"
-          aria-label="Страна проведения турнира"
+          aria-label="Event country"
           value={t.eventCountry}
           onChange={(e) => t.setField("eventCountry", e.target.value)}
         >
-          <option value="">Все страны турниров</option>
+          <option value="">All event countries</option>
           {t.geography.options.map((c) => (
             <option key={c.code} value={c.code}>
-              {c.name} · {c.count} турниров
+              {c.name} · {c.count} events
             </option>
           ))}
           <option value="__unknown__">
-            Страна не указана · {t.geography.unknownEvents} турниров
+            Country not listed · {t.geography.unknownEvents} events
           </option>
         </select>
       </label>
       <label className="at-country-field">
-        Страна игрока
+        Player Country
         <select
           id="at-roster-country"
-          aria-label="Страна игрока в турнирах"
+          aria-label="Player country in tournaments"
           value={t.rosterCountry}
           onChange={(e) => t.setField("rosterCountry", e.target.value)}
         >
-          <option value="">Все страны игроков</option>
+          <option value="">All player countries</option>
           {t.countries.map(([code, c]) => (
             <option key={code} value={code}>
-              {c.name} · {c.count} игроков
+              {c.name} · {c.count} players
             </option>
           ))}
           <option value="__unknown__">
-            Страна не указана ·{" "}
-            {t.allPlayers.filter((p) => !p.countryCode).length} игроков
+            Country not listed ·{" "}
+            {t.allPlayers.filter((p) => !p.countryCode).length} players
           </option>
         </select>
       </label>
@@ -262,18 +262,18 @@ const TournamentCountries = observer(function TournamentCountries() {
           disabled={!t.eventCountry && !t.rosterCountry}
           onClick={t.clearCountries}
         >
-          Сбросить страны
+          Clear Countries
         </button>
         <details data-ui-disclosure className="at-country-help">
           <summary
-            aria-label="Как применяются страны"
-            title="Как применяются страны"
+            aria-label="How country filters apply"
+            title="How country filters apply"
           >
             <UIIcon name="info" />
           </summary>
           <p className="at-country-description">
-            Оба фильтра применяются вместе к ростерам, баллам персонажей и
-            аффилиаций, а также результатам в выборе игрока.
+            Both filters apply together to rosters, character and affiliation
+            points, and results in the player picker.
           </p>
         </details>
       </div>
@@ -284,11 +284,11 @@ const ArchiveSection2 = observer(function ArchiveSection2() {
   return (
     <section
       className={"at-affiliation-bar at-player-bar"}
-      aria-label={"Фильтр турниров по игроку"}
+      aria-label={"Filter tournaments by player"}
     >
       <div className={"at-affiliation-heading"}>
-        <strong>{"Игрок турнира"}</strong>
-        <small>{"Выбери игрока или смотри всех"}</small>
+        <strong>{"Tournament Player"}</strong>
+        <small>{"Choose a player or view all"}</small>
       </div>
       <button
         id={"at-player-picker"}
@@ -303,7 +303,7 @@ const ArchiveSection2 = observer(function ArchiveSection2() {
         <span id={"at-player-label"}>
           {t.selectedPlayer
             ? t.playersById.get(t.selectedPlayer).name
-            : "Все игроки"}
+            : "All players"}
         </span>
         <UIIcon name="chevron" className="ui-chevron" />
       </button>
@@ -320,7 +320,7 @@ const ArchiveSection2 = observer(function ArchiveSection2() {
           }}
           hidden={!t.selectedPlayer}
         >
-          {"Все ростеры игрока"}
+          {"All Player Rosters"}
         </button>
         <button
           id={"at-player-clear"}
@@ -330,7 +330,7 @@ const ArchiveSection2 = observer(function ArchiveSection2() {
           }}
           disabled={!t.selectedPlayer}
         >
-          {"Сбросить игрока"}
+          {"Clear Player"}
         </button>
       </div>
       <ArchiveDialog
@@ -341,13 +341,13 @@ const ArchiveSection2 = observer(function ArchiveSection2() {
       >
         <div className={"at-affiliation-dialog-head"}>
           <div>
-            <p className={"at-eyebrow"}>{"ИГРОКИ / ТУРНИРНЫЙ АРХИВ"}</p>
-            <h2 id={"at-player-title"}>{"Выбрать игрока"}</h2>
+            <p className={"at-eyebrow"}>{"PLAYERS / TOURNAMENT ARCHIVE"}</p>
+            <h2 id={"at-player-title"}>{"Choose Player"}</h2>
           </div>
           <button
             id={"at-player-close"}
             type={"button"}
-            aria-label={"Закрыть выбор игрока"}
+            aria-label={"Close player picker"}
             onClick={() => {
               t.closeDialog();
             }}
@@ -358,13 +358,13 @@ const ArchiveSection2 = observer(function ArchiveSection2() {
         <p
           id={"at-player-score-scope"}
           className={"at-affiliation-description"}
-        >{`Баллы и выступления: ${t.playerAffiliation ? (t.playerAffiliation === "__none__" ? "без указанной аффилиации" : t.playerAffiliation) : "все аффилиации игрока"}. Учитываются выбранные страны турниров и игроков. Среднее сглажено; до 2 оценённых выступлений в этой выборке — 0.`}</p>
+        >{`Points and results: ${t.playerAffiliation ? (t.playerAffiliation === "__none__" ? "no affiliation listed" : t.playerAffiliation) : "all player affiliations"}. Selected event and player countries apply. Average is smoothed; fewer than 2 scored results in this selection give 0.`}</p>
         <label className={"at-search-box at-player-search"}>
           <input
             id={"at-player-search"}
             type={"search"}
-            placeholder={"Имя, ID, страна или аффилиация…"}
-            aria-label={"Поиск игрока"}
+            placeholder={"Name, ID, country, or affiliation…"}
+            aria-label={"Search players"}
             autoComplete={"off"}
             value={t.playerQuery}
             onChange={(e) => t.setField("playerQuery", e.target.value)}
@@ -372,73 +372,73 @@ const ArchiveSection2 = observer(function ArchiveSection2() {
         </label>
         <div className={"at-affiliation-tools at-player-tools"}>
           <label>
-            {"Аффилиация "}
+            {"Affiliation "}
             <select
               id={"at-player-affiliation"}
-              aria-label={"Аффилиация игроков"}
+              aria-label={"Player affiliation"}
               value={t.playerAffiliation}
               onChange={(e) => t.setField("playerAffiliation", e.target.value)}
             >
-              <option value={""}>{"Все аффилиации"}</option>
+              <option value={""}>{"All affiliations"}</option>
               {t.affiliationNames.map((a) => (
                 <option key={a} value={a}>
                   {a}
                 </option>
               ))}
-              <option value="__none__">Без указанной аффилиации</option>
+              <option value="__none__">No affiliation listed</option>
             </select>
           </label>
           <label>
-            {"Страна "}
+            {"Country "}
             <select
               id={"at-player-country"}
-              aria-label={"Страна игрока"}
+              aria-label={"Player country"}
               value={t.playerCountry}
               onChange={(e) => t.setField("playerCountry", e.target.value)}
             >
-              <option value={""}>{"Все страны"}</option>
+              <option value={""}>{"All countries"}</option>
               {t.countries.map(([code, c]) => (
                 <option key={code} value={code}>
                   {c.name} · {c.count}
                 </option>
               ))}
               <option value="__unknown__">
-                Страна не указана ·{" "}
+                Country not listed ·{" "}
                 {t.allPlayers.filter((p) => !p.countryCode).length}
               </option>
             </select>
           </label>
           <label>
-            {"Сортировка "}
+            {"Sort "}
             <select
               id={"at-player-sort"}
-              aria-label={"Сортировка игроков"}
+              aria-label={"Sort players"}
               value={t.playerSort}
               onChange={(e) => t.setField("playerSort", e.target.value)}
             >
-              <option value={"points"}>{"По общим баллам"}</option>
-              <option value={"average"}>{"По средним баллам"}</option>
-              <option value={"name"}>{"По имени"}</option>
-              <option value={"affiliation"}>{"По аффилиациям"}</option>
+              <option value={"points"}>{"By total points"}</option>
+              <option value={"average"}>{"By average points"}</option>
+              <option value={"name"}>{"By name"}</option>
+              <option value={"affiliation"}>{"By affiliations"}</option>
             </select>
           </label>
         </div>
         <p className={"at-player-sort-note"}>
           {
-            "Страна — из флага игрока в Longshanks. Метки показывают аффилиации за весь архив. При выборе аффилиации баллы, среднее и число выступлений считаются только по ней; сортировка по баллам использует эти же значения."
+            "Country comes from the player's Longshanks flag. Tags show affiliations across the entire archive. When filtering by affiliation, points, average, and result count reflect only that affiliation; sorting by points uses those same values."
           }
         </p>
         <div className={"at-player-columns"} aria-hidden={"true"}>
-          <span>{"№"}</span>
-          <span>{"Игрок / аффилиации"}</span>
-          <span>{"Всего"}</span>
-          <span>{"Ср. сглаж."}</span>
+          <span>{"#"}</span>
+          <span>{"Player / affiliations"}</span>
+          <span>{"Total"}</span>
+          <span>{"Smoothed avg"}</span>
         </div>
         <div
           id={"at-player-options"}
           className={"at-player-options"}
           role={"group"}
-          aria-label={"Игроки турниров"}
+          aria-label={"Tournament players"}
         >
           <TournamentPlayers
             rows={t.playerRows.slice(0, t.playerLimit)}
@@ -453,13 +453,13 @@ const ArchiveSection2 = observer(function ArchiveSection2() {
             t.morePlayers();
           }}
           hidden={t.playerRows.length <= t.playerLimit}
-        >{`Показать ещё ${Math.min(60, t.playerRows.length - t.playerLimit)} игроков`}</button>
+        >{`Show ${Math.min(60, t.playerRows.length - t.playerLimit)} more players`}</button>
         <div className={"at-affiliation-dialog-foot"}>
           <span
             id={"at-player-status"}
             role={"status"}
             aria-live={"polite"}
-          >{`${t.playerRows.length} / ${t.allPlayers.length} игроков${t.selectedPlayer ? " · выбран: " + t.playersById.get(t.selectedPlayer).name : ""}`}</span>
+          >{`${t.playerRows.length} / ${t.allPlayers.length} players${t.selectedPlayer ? " · selected: " + t.playersById.get(t.selectedPlayer).name : ""}`}</span>
           <button
             id={"at-player-done"}
             type={"button"}
@@ -467,7 +467,7 @@ const ArchiveSection2 = observer(function ArchiveSection2() {
               t.closeDialog();
             }}
           >
-            {"Готово"}
+            {"Done"}
           </button>
         </div>
       </ArchiveDialog>
@@ -478,11 +478,11 @@ const ArchiveSection3 = observer(function ArchiveSection3() {
   return (
     <section className={"at-collection-bar"}>
       <div>
-        <strong>{"Общая коллекция"}</strong>
+        <strong>{"Shared Collection"}</strong>
         <p
           id={"at-collection-status"}
           role={"status"}
-        >{`Моя коллекция · ${t.readyRows.length} доступных ростеров`}</p>
+        >{`My collection · ${t.readyRows.length} available rosters`}</p>
       </div>
       <div className={"at-collection-actions"}>
         <button
@@ -493,19 +493,19 @@ const ArchiveSection3 = observer(function ArchiveSection3() {
           }}
           disabled={!ui.ready}
         >
-          {"Ростеры из моих персонажей"}
+          {"Rosters From My Characters"}
         </button>
         <button
           type="button"
           data-action="mine"
           onClick={() => actions.navigate("mine")}
         >
-          {"Изменить коллекцию"}
+          {"Edit Collection"}
         </button>
       </div>
       <small hidden={!t.collectionMode}>
         {
-          "Сравниваются версии персонажей. Тактики и кризисы в проверку наличия не входят."
+          "Matches character versions. Tactics and Crises are not checked for ownership."
         }
       </small>
     </section>
@@ -523,7 +523,7 @@ const RatingDisclosure = observer(function RatingDisclosure() {
       className="at-rating-disclosure"
       ref={ratingDisclosure}
     >
-      <summary>Рейтинг с поправкой на игрока · подробности</summary>
+      <summary>Player-Adjusted Rating · details</summary>
       <CharacterRatingPanel />
     </details>
   );
@@ -532,10 +532,10 @@ const ArchiveSection4 = observer(function ArchiveSection4() {
   return (
     <>
       <div className={"at-archive-layout"}>
-        <aside className={"at-character-panel"} aria-label={"Выбор персонажа"}>
+        <aside className={"at-character-panel"} aria-label={"Choose character"}>
           <div className={"at-panel-top"}>
             <h2>
-              {"Персонажи "}
+              {"Characters "}
               <span
                 id={"at-character-total"}
               >{`${t.characterRows.length} / ${t.data.characters.length}`}</span>
@@ -548,9 +548,9 @@ const ArchiveSection4 = observer(function ArchiveSection4() {
               <input
                 id={"at-character-search"}
                 type={"search"}
-                placeholder={"Имя или alter ego…"}
+                placeholder={"Name or alter ego…"}
                 autoComplete={"off"}
-                aria-label={"Поиск персонажа"}
+                aria-label={"Search characters"}
                 value={t.characterQuery}
                 onChange={(e) => t.setField("characterQuery", e.target.value)}
               />
@@ -563,19 +563,19 @@ const ArchiveSection4 = observer(function ArchiveSection4() {
                   checked={t.onlyUsed}
                   onChange={(e) => t.setField("onlyUsed", e.target.checked)}
                 />
-                {" Только с ростерами"}
+                {" With rosters only"}
               </label>
               <select
                 id={"at-character-sort"}
-                aria-label={"Сортировка персонажей"}
+                aria-label={"Sort characters"}
                 value={t.characterSort}
                 onChange={(e) => t.setField("characterSort", e.target.value)}
               >
-                <option value={"points"}>{"По общим баллам"}</option>
-                <option value={"average"}>{"По средним баллам"}</option>
-                <option value={"rating"}>{"По рейтингу R"}</option>
-                <option value={"frequency"}>{"Частые сначала"}</option>
-                <option value={"name"}>{"По имени"}</option>
+                <option value={"points"}>{"By total points"}</option>
+                <option value={"average"}>{"By average points"}</option>
+                <option value={"rating"}>{"By Rating R"}</option>
+                <option value={"frequency"}>{"Most played first"}</option>
+                <option value={"name"}>{"By name"}</option>
               </select>
             </div>
           </div>
@@ -583,7 +583,7 @@ const ArchiveSection4 = observer(function ArchiveSection4() {
             id={"at-character-list"}
             role="region"
             className={"at-character-list"}
-            aria-label={"Персонажи"}
+            aria-label={"Characters"}
           >
             <TournamentCharacters
               rows={t.characterRows}
@@ -594,13 +594,13 @@ const ArchiveSection4 = observer(function ArchiveSection4() {
           </div>
           <div className={"at-sidebar-foot"}>
             <span className={"at-tiny-square"} />
-            <span>{"Справа — сумма, среднее и новый рейтинг R"}</span>
+            <span>{"Right side — total, average, and new Rating R"}</span>
           </div>
         </aside>
         <section
           className={"at-results-panel"}
           aria-label={
-            t.purchaseBox ? "Ростеры покупки" : "Ростеры выбранного персонажа"
+            t.purchaseBox ? "Purchase rosters" : "Rosters for selected character"
           }
         >
           <div id={"at-character-overview"} className={"at-character-overview"}>
@@ -615,23 +615,23 @@ const ArchiveSection4 = observer(function ArchiveSection4() {
               <input
                 id={"at-result-search"}
                 type={"search"}
-                placeholder={"Игрок, турнир, affiliation…"}
-                aria-label={"Поиск среди ростеров"}
+                placeholder={"Player, event, affiliation…"}
+                aria-label={"Search rosters"}
                 value={t.resultQuery}
                 onChange={(e) => t.setField("resultQuery", e.target.value)}
               />
             </label>
             <label className={"at-select-box"}>
-              <span>{"Сортировка"}</span>
+              <span>{"Sort"}</span>
               <select
                 id={"at-result-sort"}
-                aria-label={"Сортировка ростеров"}
+                aria-label={"Sort rosters"}
                 value={t.resultSort}
                 onChange={(e) => t.setField("resultSort", e.target.value)}
               >
-                <option value={"recent"}>{"Новые сначала"}</option>
-                <option value={"wins"}>{"Больше побед"}</option>
-                <option value={"player"}>{"По игроку"}</option>
+                <option value={"recent"}>{"Most recent"}</option>
+                <option value={"wins"}>{"Most wins"}</option>
+                <option value={"player"}>{"By player"}</option>
               </select>
             </label>
           </div>
@@ -639,7 +639,7 @@ const ArchiveSection4 = observer(function ArchiveSection4() {
             <p
               id={"at-result-count"}
               aria-live={"polite"}
-            >{`${t.rosterRows.length} ростеров${t.resultQuery || t.affiliations.size ? " из " + t.total : ""}`}</p>
+            >{`${t.rosterRows.length} rosters${t.resultQuery || t.affiliations.size ? " of " + t.total : ""}`}</p>
             <span>{"W / L / D"}</span>
           </div>
           <div id={"at-roster-list"} className={"at-roster-list"}>
@@ -659,7 +659,7 @@ const ArchiveSection4 = observer(function ArchiveSection4() {
               t.moreRosters();
             }}
             hidden={t.rosterRows.length <= t.limit}
-          >{`Показать ещё ${Math.min(20, t.rosterRows.length - t.limit)} · осталось ${t.rosterRows.length - t.limit}`}</button>
+          >{`Show ${Math.min(20, t.rosterRows.length - t.limit)} more · ${t.rosterRows.length - t.limit} left`}</button>
         </section>
       </div>
     </>
@@ -669,62 +669,62 @@ const ArchiveSection5 = observer(function ArchiveSection5() {
   return (
     <details data-ui-disclosure className={"at-about-data at-score-method"}>
       <summary>
-        {"Как считаются баллы "}
-        <span>{"Победы +5% · поражения в минус"}</span>
+        {"How points are calculated "}
+        <span>{"Wins +5% · losses negative"}</span>
       </summary>
       <div>
         <p>
           {
-            "Баллы за завершённое выступление зависят от W/L/D, размера поля и места. При большем числе поражений, чем побед, балл всегда отрицательный. Ничьи дают 0. При равных победах и поражениях есть небольшой плюс за победы."
+            "Points for a completed result depend on W/L/D, field size, and placement. Having more losses than wins always produces a negative score. Draws give 0. Equal wins and losses get a small bonus for wins."
           }
         </p>
         <p>
-          <b>{"R = W − L + min(0,05 × W; 0,5)"}</b>
+          <b>{"R = W − L + min(0.05 × W, 0.5)"}</b>
           {
-            ". Пока побед не больше 10, это 1,05 × W − L. Ограничение бонуса половиной победы сохраняет минус и в длинных лигах. Например: 2/3 → −0,90; 3/3 → +0,15; 4/2 → +2,20 до турнирных множителей."
+            ". Up to 10 wins, this is 1.05 × W − L. Capping the bonus at half a win keeps losing records negative even in long leagues. For example: 2/3 → −0.90; 3/3 → +0.15; 4/2 → +2.20 before tournament multipliers."
           }
         </p>
         <p>
           <b>{"F = √(log₂(max(N, 2)) / log₂(16))"}</b>
           {
-            " — положительный вес размера поля. При 16 участниках F = 1; рост плавный. Для doubles N — число пар."
+            " — positive field-size weight. At 16 players F = 1, scaling smoothly. For doubles, N is the number of pairs."
           }
         </p>
         <p>
           <b>{"k̄ = k + (t − 1)/2; z = (N + 1 − 2k̄)/(N − 1)"}</b>
           {
-            ", где k — место, t — число игроков с этим местом. При N = 1 принимаем z = 0. "
+            ", where k is placement and t is the number of players tied at that placement. When N = 1, z = 0. "
           }
-          <b>{"P = 1 + 0,25 × sign(R) × z"}</b>
+          <b>{"P = 1 + 0.25 × sign(R) × z"}</b>
           {
-            ". Множитель места лежит между 0,75 и 1,25: более высокое место улучшает и положительный, и отрицательный балл."
+            ". The placement multiplier lies between 0.75 and 1.25: finishing higher improves both positive and negative scores."
           }
         </p>
         <p>
           <b>{"B = 100 × R × F × P"}</b>
           {
-            ". Множители положительные, поэтому они сохраняют знак R. Это пробная система; размеры поля и места не заменяют рейтинг конкретных соперников."
+            ". Both multipliers are positive, so they preserve the sign of R. This is an experimental metric; field size and placement do not replace opponent strength ratings."
           }
         </p>
         <p>
           {
-            "Если у одного игрока за событие M вариантов списка, каждый получает вклад B/M и вес 1/M. Сумма персонажа или аффилиации — сумма подходящих вкладов. Один ростер учитывается в объединении выбранных аффилиаций один раз."
+            "If a single player submitted M list variants at an event, each receives a contribution of B/M and weight 1/M. A character's or affiliation's total is the sum of matching contributions. Each roster is counted once across the union of selected affiliations."
           }
         </p>
         <p>
-          <b>{"Сглаженное среднее = Σ(B/M) / (Σ(1/M) + 1)"}</b>
+          <b>{"Smoothed average = Σ(B/M) / (Σ(1/M) + 1)"}</b>
           {
-            ". Единица — условное нулевое выступление: при одинаковом положительном качестве большая выборка получает чуть более высокую оценку. Среднее игрока считается от 2 разных оценённых выступлений; у персонажей и аффилиаций — от 4. Ниже своего порога среднее равно 0. Продолжающиеся события не увеличивают ни сумму, ни вес."
+            ". The +1 acts as one zero-point result: for the same positive performance, a larger sample scores slightly higher. Player averages require at least 2 distinct scored results; characters and affiliations require at least 4. Below the threshold, the average is 0. Ongoing events do not add to the sum or weight."
           }
         </p>
         <p>
           {
-            "Сумма и среднее персонажа считаются внутри выбранных аффилиаций ростеров. В командных событиях используются индивидуальные результаты; doubles явно отмечены как результаты пары. Основной этап и плейофф показаны отдельно. Среднее баллов не является винрейтом."
+            "Character totals and averages are calculated within the selected roster affiliations. Team events use individual results; doubles are clearly labeled as pair results. Main stage and Top Cut are shown separately. Average points is not a win rate."
           }
         </p>
         <p
           id={"at-scoring-coverage"}
-        >{`Места сопоставлены для ${t.data.meta.placesMatched} результатов. Баллы рассчитаны для ${t.data.meta.scoredResults} завершённых выступлений. ${t.data.meta.unrankedResults || 0} результатов без опубликованного места не получают баллов; ${t.data.meta.provisionalResults} — продолжающиеся события.`}</p>
+        >{`Placements matched for ${t.data.meta.placesMatched} results. Points calculated for ${t.data.meta.scoredResults} completed results. ${t.data.meta.unrankedResults || 0} results without published placement receive no points; ${t.data.meta.provisionalResults} are ongoing events.`}</p>
       </div>
     </details>
   );
@@ -733,21 +733,21 @@ const ArchiveSection6 = observer(function ArchiveSection6() {
   return (
     <details data-ui-disclosure className={"at-about-data"}>
       <summary>
-        {"Что входит в архив "}
-        <span>{"Рейтинговые · офлайн · все результаты"}</span>
+        {"What's in the archive "}
+        <span>{"Ranked · in-person · all results"}</span>
       </summary>
       <div>
         <p
           id={"at-archive-summary"}
-        >{`${t.data.meta.results} сыгранных результатов со submitted list без ограничений по победам и поражениям. Рейтинговые офлайн-события; singles, doubles и team. ${t.data.meta.rosters} вариантов ростеров. Несколько списков игрока за событие остаются одним выступлением.`}</p>
+        >{`${t.data.meta.results} played results with a submitted list, with no win/loss cutoff. Ranked in-person events; singles, doubles, and team formats. ${t.data.meta.rosters} roster variants. Multiple lists from the same player at one event remain a single result.`}</p>
         <p
           id={"at-coverage-note"}
-        >{`В архиве ${t.data.meta.encoded} кодированных и ${t.data.meta.text} текстовых листов. Текстовые листы отмечены в выдаче; оригинал доступен при раскрытии. ${t.data.meta.unindexed} лист содержит только название без состава. Prime Sentinel объединён в один пункт.`}</p>
+        >{`The archive contains ${t.data.meta.encoded} encoded and ${t.data.meta.text} text lists. Text lists are marked in the results; the original text is shown when expanded. ${t.data.meta.unindexed} list contains only a title with no roster. Prime Sentinel is merged into a single entry.`}</p>
         <p
           id={"at-data-period"}
-        >{`Период: ${t.data.meta.start} — ${t.data.meta.end} включительно. Начальная дата округлена Longshanks до 5 августа. Снимок: ${new Date(t.data.meta.snapshot).toLocaleString("ru-RU")}.`}</p>
+        >{`Period: ${t.data.meta.start} – ${t.data.meta.end} inclusive. Start date is rounded by Longshanks to August 5. Snapshot: ${new Date(t.data.meta.snapshot).toLocaleString("en-US")}.`}</p>
         <details data-ui-disclosure id={"at-unindexed-lists"}>
-          <summary>{"Листы без распознанного состава"}</summary>
+          <summary>{"Lists without a recognized roster"}</summary>
           <div id={"at-unindexed-content"}>
             {t.data.rosters
               .filter((r) => !r.characterIds.length)
@@ -762,7 +762,7 @@ const ArchiveSection6 = observer(function ArchiveSection6() {
                     {r.event} ↗
                   </a>
                   <br />
-                  Лист #{r.listId}: {r.rawText}
+                  List #{r.listId}: {r.rawText}
                 </p>
               ))}
           </div>
@@ -773,7 +773,7 @@ const ArchiveSection6 = observer(function ArchiveSection6() {
           target={"_blank"}
           rel={"noopener noreferrer"}
         >
-          {"События на Longshanks ↗"}
+          {"Events on Longshanks ↗"}
         </a>
       </div>
     </details>
@@ -783,7 +783,7 @@ const ArchiveSection7 = observer(function ArchiveSection7() {
   return (
     <footer>
       <span>{"MCP ROSTER ATLAS"}</span>
-      <span>{"Выбор персонажа → турнирные составы"}</span>
+      <span>{"Select a character → tournament rosters"}</span>
     </footer>
   );
 });
@@ -805,16 +805,16 @@ const ArchiveFilters = observer(function ArchiveFilters() {
   if (t.eventCountry)
     selected.push(
       t.geography.options.find((c) => c.code === t.eventCountry)?.name ||
-        "Страна турнира не указана",
+        "Event country not listed",
     );
   if (t.rosterCountry)
     selected.push(
       t.countries.find(([code]) => code === t.rosterCountry)?.[1].name ||
-        "Страна игрока не указана",
+        "Player country not listed",
     );
   if (t.selectedPlayer)
     selected.push(t.playersById.get(t.selectedPlayer)?.name);
-  if (t.collectionMode) selected.push("Из моей коллекции");
+  if (t.collectionMode) selected.push("From my collection");
   return (
     <details
       data-ui-disclosure
@@ -823,10 +823,10 @@ const ArchiveFilters = observer(function ArchiveFilters() {
       onToggle={(e) => setOpen(e.currentTarget.open)}
     >
       <summary>
-        <strong>Фильтры турниров</strong>
+        <strong>Tournament Filters</strong>
         <span>
           {selected.filter(Boolean).join(" · ") ||
-            "Страны, аффилиации, игроки и коллекция"}
+            "Countries, affiliations, players, and collection"}
         </span>
       </summary>
       <div className="at-filter-grid">

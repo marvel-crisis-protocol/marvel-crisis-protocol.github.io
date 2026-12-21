@@ -46,13 +46,13 @@ export const StaticShell = memo(function StaticShell() {
           main?.scrollIntoView({ block: "start" });
         }}
       >
-        Перейти к содержимому
+        Skip to content
       </a>
       <header className={"review"}>
         <SidebarToggle />
         <span>
           <strong>{"MCP COMPANION"}</strong>
-          <small>{"Турниры · коллекция · ростеры"}</small>
+          <small>{"Tournaments · collection · rosters"}</small>
         </span>
         <ThemeToggle />
       </header>
@@ -62,21 +62,21 @@ export const StaticShell = memo(function StaticShell() {
             <span className={"brand-mark"}>{"MCP"}</span>
             <span>
               {"COMPANION"}
-              <small>{"За столом и между играми"}</small>
+              <small>{"At the table and between games"}</small>
             </span>
           </a>
           <Navigation />
           <div className={"sidebar-bottom"}>
-            <small>{"Локальная версия · данные на этом устройстве"}</small>
+            <small>{"Local version · data stays on this device"}</small>
             <button data-action="data" onClick={() => actions.showData()}>
-              {"Данные и экспорт"}
+              {"Data & Export"}
             </button>
             <a
               href={"https://www.jarvis-protocol.com/characters"}
               target={"_blank"}
               rel={"noopener"}
             >
-              {"Данные · Jarvis Protocol ↗"}
+              {"Data · Jarvis Protocol ↗"}
             </a>
             <SourceDate />
           </div>

@@ -35,7 +35,7 @@ for (const size of [
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(size.width);
-    const nav = await page.locator("nav").boundingBox();
+    const nav = await page.locator("#app-sidebar nav").boundingBox();
     expect(nav.height).toBeLessThanOrEqual(70);
     const layout = await page.locator(".at-archive-layout").boundingBox();
     expect(layout.y).toBeLessThan(size.height - 180);
@@ -59,7 +59,7 @@ for (const size of [
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(size.width);
     await page
-      .getByRole("button", { name: "Сбросить страны", exact: true })
+      .getByRole("button", { name: "Clear Countries", exact: true })
       .click();
     await expect(page.locator("#at-event-country")).toHaveValue("");
     await page.goBack();
@@ -76,9 +76,9 @@ test("catalog restrictions are removable individually and preserve the other cri
   await page.locator("#affiliation").selectOption("Web Warriors");
   await page.locator("#search").fill("Spider");
   await page.locator("#only-owned").check();
-  await expect(page.locator("#result")).toContainText("0 записей");
+  await expect(page.locator("#result")).toContainText("0 entries");
   await page
-    .getByRole("button", { name: "Снять фильтр: Есть у меня", exact: true })
+    .getByRole("button", { name: "Remove filter: Owned", exact: true })
     .click();
   await expect(page.locator("#affiliation")).toHaveValue("Web Warriors");
   await expect(page.locator("#search")).toHaveValue("Spider");
@@ -86,7 +86,7 @@ test("catalog restrictions are removable individually and preserve the other cri
     page.locator("#characters .character-row").first(),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Снять фильтр: Поиск: Spider", exact: true })
+    .getByRole("button", { name: "Remove filter: Search: Spider", exact: true })
     .click();
   await expect(page.locator("#search")).toHaveValue("");
   await expect(page.locator("#affiliation")).toHaveValue("Web Warriors");
@@ -103,7 +103,7 @@ test("tablet card opens fitted without an unsolicited role tooltip and can enlar
   await page.locator('#characters [data-slug="wong"]').click();
   await expect(page.locator("#character-dialog .sc-card")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Закрыть карточку", exact: true }),
+    page.getByRole("button", { name: "Close stat card", exact: true }),
   ).toBeFocused();
   await expect(page.locator(".character-role-tooltip")).not.toBeVisible();
   const surface = page.locator("#character-dialog .stat-card-surface");
@@ -111,19 +111,19 @@ test("tablet card opens fitted without an unsolicited role tooltip and can enlar
     .poll(() => surface.evaluate((e) => e.scrollWidth <= e.clientWidth + 1))
     .toBe(true);
   await page
-    .getByRole("button", { name: "Увеличить карту", exact: true })
+    .getByRole("button", { name: "Zoom card", exact: true })
     .click();
   await expect
     .poll(() => surface.evaluate((e) => e.scrollWidth > e.clientWidth + 50))
     .toBe(true);
   await page
-    .getByRole("button", { name: "Вписать карту", exact: true })
+    .getByRole("button", { name: "Fit card", exact: true })
     .click();
   await expect
     .poll(() => surface.evaluate((e) => e.scrollWidth <= e.clientWidth + 1))
     .toBe(true);
   await page
-    .getByRole("button", { name: "Закрыть карточку", exact: true })
+    .getByRole("button", { name: "Close stat card", exact: true })
     .click();
   await expect(page.locator("#character-dialog")).not.toBeVisible();
   await expect(page.locator("#search")).toHaveValue("Wong");
@@ -135,15 +135,15 @@ test("roster picker keeps the Done action visible after scrolling on a landscape
   await page.setViewportSize({ width: 1194, height: 834 });
   await page.goto(origin + "#screen=rosters");
   await page
-    .getByRole("button", { name: "Новый ростер +", exact: true })
+    .getByRole("button", { name: "New Roster +", exact: true })
     .click();
   await page
-    .getByRole("button", { name: "+ Добавить", exact: true })
+    .getByRole("button", { name: "+ Add", exact: true })
     .first()
     .click();
   const dialog = page.locator("dialog[open]");
   await expect(
-    dialog.getByRole("button", { name: "Готово", exact: true }),
+    dialog.getByRole("button", { name: "Done", exact: true }),
   ).toBeVisible();
   await dialog.locator(".picker-result").last().scrollIntoViewIfNeeded();
   const footer = await dialog.locator(".picker-footer").boundingBox();
@@ -152,10 +152,10 @@ test("roster picker keeps the Done action visible after scrolling on a landscape
   expect(footer.y + footer.height).toBeLessThanOrEqual(
     bounds.y + bounds.height + 1,
   );
-  await dialog.getByRole("button", { name: "Готово", exact: true }).click();
+  await dialog.getByRole("button", { name: "Done", exact: true }).click();
   await expect(dialog).not.toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Новый ростер", exact: true }),
+    page.getByRole("heading", { name: "New Roster", exact: true }),
   ).toBeVisible();
 });
 
@@ -170,7 +170,7 @@ test("tournament roster opens the populated builder through the bundled applicat
   await expect(page.locator("#editor-name")).toBeVisible();
   await expect(page.locator("#rosters-screen .selected-row")).toHaveCount(10);
   await expect(
-    page.getByRole("button", { name: "Сохранить ростер", exact: true }),
+    page.getByRole("button", { name: "Save Roster", exact: true }),
   ).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -185,7 +185,7 @@ test("form controls share readable geometry across catalog, calculator and tourn
       await expect(page.locator("#search")).toBeEnabled();
     if (screen === "calculator")
       await expect(
-        page.getByRole("combobox", { name: "Первый персонаж", exact: true }),
+        page.getByRole("combobox", { name: "First character", exact: true }),
       ).toBeVisible();
     if (screen === "tournaments") {
       await expect(page.locator("#at-character-list")).toBeVisible();
@@ -294,17 +294,17 @@ test("long set keeps its close action reachable; backdrop dismisses only the top
   await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto(origin + "#screen=purchases");
   await page
-    .getByRole("button", { name: "Выбрать наборы →", exact: true })
+    .getByRole("button", { name: "Browse Box Sets →", exact: true })
     .click();
   await page.locator("#purchase-search").fill("CP143");
   await page
-    .getByRole("button", { name: "Посмотреть набор CP143", exact: true })
+    .getByRole("button", { name: "View box set CP143", exact: true })
     .click();
   const box = page.locator("#box-set-dialog");
   await box.locator(".box-set-member").last().scrollIntoViewIfNeeded();
   const bounds = await box.boundingBox();
   const close = await box
-    .getByRole("button", { name: "Закрыть набор", exact: true })
+    .getByRole("button", { name: "Close box set", exact: true })
     .boundingBox();
   expect(close.y).toBeGreaterThanOrEqual(bounds.y);
   expect(close.y + close.height).toBeLessThan(bounds.y + 150);
@@ -335,26 +335,26 @@ test("picker recovers from empty filters without losing selections or card stati
   await page.setViewportSize({ width: 1194, height: 834 });
   await page.goto(origin + "#screen=rosters");
   await page
-    .getByRole("button", { name: "Новый ростер +", exact: true })
+    .getByRole("button", { name: "New Roster +", exact: true })
     .click();
   await page.locator('[data-rs="pick"]').first().click();
   await page.locator("#roster-picker-search").fill("Hulk");
   await page.locator('.picker-result input[value="hulk"]').check();
   await page.locator("#roster-picker-owned").check();
   await expect(page.locator(".picker-results")).toContainText(
-    "Ничего не найдено",
+    "Nothing found",
   );
   await page
-    .getByRole("button", { name: "Показать все позиции", exact: true })
+    .getByRole("button", { name: "Show all items", exact: true })
     .click();
   await expect(page.locator("#roster-picker-owned")).not.toBeChecked();
   await expect(page.locator("#roster-picker-search")).toHaveValue("");
   await expect(
     page.locator('.picker-result input[value="hulk"]'),
   ).toBeChecked();
-  await page.getByRole("button", { name: "Готово", exact: true }).click();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await page
-    .getByRole("button", { name: "Добавить карты Hulk", exact: true })
+    .getByRole("button", { name: "Add cards for Hulk", exact: true })
     .click();
   await page
     .locator("#roster-picker-stats-affiliation")
@@ -362,7 +362,7 @@ test("picker recovers from empty filters without losing selections or card stati
   await page.locator("#roster-picker-sort").selectOption("average");
   await page.locator("#roster-picker-search").fill("no-such-card-xx");
   await page
-    .getByRole("button", { name: "Показать все позиции", exact: true })
+    .getByRole("button", { name: "Show all items", exact: true })
     .click();
   await expect(page.locator("#roster-picker-related")).not.toBeChecked();
   await expect(page.locator("#roster-picker-stats-character")).toHaveValue(
@@ -381,7 +381,7 @@ test("crisis filter reset restores Challenger and keeps the statistics context",
   await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto(origin + "#screen=rosters");
   await page
-    .getByRole("button", { name: "Новый ростер +", exact: true })
+    .getByRole("button", { name: "New Roster +", exact: true })
     .click();
   await page.locator('[data-rs="tab"][data-tab="crises"]').click();
   await page.locator('[data-rs="pick"]').first().click();
@@ -390,7 +390,7 @@ test("crisis filter reset restores Challenger and keeps the statistics context",
   await page.locator("#roster-picker-stats-character").selectOption("hulk");
   await page.locator("#roster-picker-search").fill("no-such-crisis-xx");
   await page
-    .getByRole("button", { name: "Показать кризисы Challenger", exact: true })
+    .getByRole("button", { name: "Show Challenger crises", exact: true })
     .click();
   await expect(page.locator("#roster-picker-type")).toHaveValue("");
   await expect(page.locator("#roster-picker-challenger")).toBeChecked();
@@ -405,7 +405,7 @@ test("tablet navigation reveals the current section after a direct link and rota
 }) => {
   await page.setViewportSize({ width: 744, height: 1133 });
   await page.goto(origin + "#screen=purchases");
-  const active = page.locator('nav [aria-current="page"]');
+  const active = page.locator('#app-sidebar nav [aria-current="page"]');
   await expect(active).toHaveAttribute("data-action", "purchases");
   const fullyVisible = () =>
     active.evaluate((el) => {
@@ -447,7 +447,7 @@ test("modal backdrop scrolling retains the page position and nested windows keep
   await page.locator("#character-dialog [data-box-code]").first().click();
   await expect(page.locator("#box-set-dialog")).toBeVisible();
   await page
-    .getByRole("button", { name: "Закрыть набор", exact: true })
+    .getByRole("button", { name: "Close box set", exact: true })
     .click();
   await expect(page.locator("#character-dialog")).toBeVisible();
   await page.mouse.move(3, 500);
@@ -455,7 +455,7 @@ test("modal backdrop scrolling retains the page position and nested windows keep
   await page.waitForTimeout(200);
   expect(await page.evaluate(() => scrollY)).toBe(before.y);
   await page
-    .getByRole("button", { name: "Закрыть карточку", exact: true })
+    .getByRole("button", { name: "Close stat card", exact: true })
     .click();
   expect(await page.evaluate(() => scrollY)).toBe(before.y);
   await page.mouse.wheel(0, 300);

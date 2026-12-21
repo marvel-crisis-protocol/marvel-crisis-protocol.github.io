@@ -79,13 +79,13 @@ test("personal tactics show percentages for finished character rosters with 3+/�
     "3+/≤1",
   );
   await expect(section.locator("[data-tactics-coverage]")).toContainText(
-    "в 2 из 4 ростеров",
+    "in 2 of 4 rosters",
   );
   await expect(gamma.locator("[data-tactic-popularity] strong")).toHaveText(
     "50%",
   );
   await expect(gamma.locator("[data-tactic-popularity]")).toContainText(
-    "1 из 2 списков",
+    "1 of 2 lists",
   );
   await expect(
     section.locator(
@@ -93,7 +93,7 @@ test("personal tactics show percentages for finished character rosters with 3+/�
     ),
   ).toHaveText("0%");
   await gamma
-    .getByRole("button", { name: "Открыть тактику Gamma Launch", exact: true })
+    .getByRole("button", { name: "Open tactic card Gamma Launch", exact: true })
     .click();
   await expect(page.locator("#game-card-dialog")).toBeVisible();
   await page.goBack();
@@ -119,7 +119,7 @@ test("personal tactics show percentages for finished character rosters with 3+/�
   await expect(empty.locator("[data-tactic-popularity] strong")).toHaveText(
     ["—", "—"],
   );
-  await expect(empty).toContainText("Нет данных по ростерам 3+/≤1");
+  await expect(empty).toContainText("No data for 3+/≤1 rosters");
   expect(errors).toEqual([]);
 });
 test("character detail displays personal native tactics without duplicate printings; enlarged cards support history", async ({
@@ -134,7 +134,7 @@ test("character detail displays personal native tactics without duplicate printi
   await expect(section.locator(".gc-tactic")).toBeVisible();
   await section
     .getByRole("button", {
-      name: "Открыть тактику Pentagram of Farallah",
+      name: "Open tactic card Pentagram of Farallah",
       exact: true,
     })
     .click();

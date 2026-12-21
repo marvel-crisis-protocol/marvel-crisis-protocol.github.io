@@ -84,7 +84,7 @@ export function immunities(card) {
 export function profile(character, detail, value = {}) {
   const options = state(value),
     card = (options.form && detail.secondStatCard) || detail.statCard;
-  if (!card?.frontSide) throw Error("Не загрузилась карта " + character.name);
+  if (!card?.frontSide) throw Error("Failed to load card for " + character.name);
   const face = (options.side === "back" && card.backSide) || card.frontSide;
   options.damage = Math.min(
     options.damage,
@@ -144,16 +144,16 @@ export function contextFields(slug) {
     "mister-sinister": "Genetic Sample",
     "nkantu-the-living-mummy": "Captured Soul",
     sunspot: "Flare",
-    nightcrawler: "Число размещений за ход",
-    nimrod: "Предыдущие применения защиты за ход",
+    nightcrawler: "Times Placed this turn",
+    nimrod: "Prior defense uses this turn",
   }[slug];
   const special = {
-    "cosmic-ghost-rider": "Есть Psychosis token",
-    "doctor-voodoo": "Brother Daniel у этого персонажа",
-    "squirrel-girl": "Tippy-Toe у этого персонажа",
-    "drax-the-destroyer": "Vengeance на противнике",
-    karnak: "Weakness на противнике",
-    "silver-sable": "Sniper Nest: на подходящем здании",
+    "cosmic-ghost-rider": "Has a Psychosis token",
+    "doctor-voodoo": "Brother Daniel on this character",
+    "squirrel-girl": "Tippy-Toe on this character",
+    "drax-the-destroyer": "Vengeance on the target",
+    karnak: "Weakness on the target",
+    "silver-sable": "Sniper Nest: on qualifying terrain",
   }[slug];
   return { stance, tokens, special };
 }

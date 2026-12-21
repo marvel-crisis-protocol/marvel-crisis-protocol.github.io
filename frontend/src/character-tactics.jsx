@@ -4,7 +4,7 @@ import { rosters, actions } from "./stores/index.js";
 import { cardStatus } from "./stores/rosters.js";
 import { GameCard } from "./cards.jsx";
 
-const percent = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
+const percent = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 
 export const CharacterTactics = observer(function CharacterTactics({
   character,
@@ -19,18 +19,18 @@ export const CharacterTactics = observer(function CharacterTactics({
   return (
     <section
       className="detail-section character-tactics"
-      aria-label="Карты персонажа"
+      aria-label="Character Tactics Cards"
       data-character-tactics={character.slug}
     >
       <div className="section-title">
         <h3>
-          Карты персонажа <span className="tag">{cards.length}</span>
+          Character Tactics Cards <span className="tag">{cards.length}</span>
         </h3>
       </div>
       {cards.length > 0 && stats && (
         <p className="character-tactics-coverage" data-tactics-coverage>
-          Частота выбора в ростерах с {character.name} · 3+/≤1. Тактики
-          распознаны в {stats.covered} из {stats.total} ростеров.
+          Pick rate in rosters with {character.name} · 3+/≤1. Tactics parsed in{" "}
+          {stats.covered} of {stats.total} rosters.
         </p>
       )}
       {rosters.cardError ? (
@@ -46,7 +46,7 @@ export const CharacterTactics = observer(function CharacterTactics({
               <button
                 type="button"
                 className="character-tactic-open"
-                aria-label={"Открыть тактику " + card.name}
+                aria-label={"Open tactic card " + card.name}
                 onClick={() => actions.showGameCard("tactics", card.slug)}
               >
                 <strong>{card.name}</strong>
@@ -55,7 +55,7 @@ export const CharacterTactics = observer(function CharacterTactics({
               <p
                 className="character-tactic-popularity"
                 data-tactic-popularity
-                title="Доля ростеров с этой картой среди ростеров с персонажем: 3+ победы, не больше 1 поражения, только завершённые выступления с полностью распознанными тактиками. Варианты одного выступления учитываются с весом 1/M; разные печатные версии карты объединены."
+                title="Share of rosters with this card among rosters including this character: 3+ wins, at most 1 loss, completed performances with fully parsed tactics only. Variants of a single performance are weighted 1/M; different printings of the same card are combined."
               >
                 <strong>
                   {stats?.covered
@@ -64,8 +64,8 @@ export const CharacterTactics = observer(function CharacterTactics({
                 </strong>
                 <span>
                   {stats?.covered
-                    ? `ростеров · ${stats.cards.get(card.slug)?.count ?? 0} из ${stats.covered} списков`
-                    : "Нет данных по ростерам 3+/≤1"}
+                    ? `of rosters · ${stats.cards.get(card.slug)?.count ?? 0} of ${stats.covered} lists`
+                    : "No data for 3+/≤1 rosters"}
                 </span>
               </p>
               <div className="gc-surface">
@@ -78,7 +78,9 @@ export const CharacterTactics = observer(function CharacterTactics({
           ))}
         </div>
       ) : (
-        <p className="muted">Персональных карт тактики в каталоге нет.</p>
+        <p className="muted">
+          No character-specific Team Tactics cards in the catalog.
+        </p>
       )}
     </section>
   );

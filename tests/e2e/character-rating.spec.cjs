@@ -32,7 +32,7 @@ test.afterAll(async () => {
 });
 const panel = (page) =>
   page.getByRole("region", {
-    name: "Рейтинг с поправкой на игрока",
+    name: "Player-adjusted rating",
     exact: true,
   });
 async function ready(page) {
@@ -59,7 +59,7 @@ test("worker matches pure estimator, sorting has stable history and selection do
   const model = fit(archive);
   expect(await selectedRating(page)).toEqual(model.ratings.wong);
   await expect(panel(page)).toContainText(
-    `${model.diagnostics.performances} выступлений`,
+    `${model.diagnostics.performances} performances`,
   );
   await expect(
     page.locator('[data-character="wong"] .at-adjusted-value').first(),
@@ -127,7 +127,7 @@ test("affiliation and country refit the cohort, while selecting one pilot preser
     before,
   );
   await expect(panel(page)).toContainText(
-    "рейтинг остаётся сравнением всех игроков",
+    "this rating remains an all-player comparison",
   );
   expect(
     await page.evaluate(() => MCPStores.tournaments.activeRating.ratings.wong),
@@ -143,7 +143,7 @@ test("affiliation and country refit the cohort, while selecting one pilot preser
   ).toEqual(country.ratings.wong);
   await page.locator("#at-event-country").selectOption("__unknown__");
   await ready(page);
-  await expect(panel(page)).toContainText("0 выступлений");
+  await expect(panel(page)).toContainText("0 performances");
   expect((await selectedRating(page)).value).toBeNull();
   await page.goBack();
   await ready(page);
@@ -168,7 +168,7 @@ test("worker failure leaves old points and rosters usable, with explicit retry",
     window.Worker = undefined;
   });
   await page.goto(origin + "#screen=tournaments&character=wong");
-  await expect(panel(page)).toContainText("Браузер не поддерживает");
+  await expect(panel(page)).toContainText("Browser does not support");
   await expect(panel(page)).toHaveAttribute("aria-busy", "false");
   await expect(
     page.locator("#at-roster-list [data-roster]").first(),
@@ -178,9 +178,9 @@ test("worker failure leaves old points and rosters usable, with explicit retry",
   );
   expect(Number.isFinite(oldPoints)).toBe(true);
   await panel(page)
-    .getByRole("button", { name: "Повторить", exact: true })
+    .getByRole("button", { name: "Retry", exact: true })
     .click();
-  await expect(panel(page)).toContainText("Браузер не поддерживает");
+  await expect(panel(page)).toContainText("Browser does not support");
   await page.locator("#at-character-sort").selectOption("average");
   expect(
     await page.evaluate(() => MCPStores.tournaments.overview.stats.points),

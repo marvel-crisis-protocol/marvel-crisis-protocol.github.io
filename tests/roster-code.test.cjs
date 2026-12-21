@@ -105,15 +105,15 @@ test("separate Prime Sentinel copies remain distinct; unsupported gems, unknown 
     "MCP1." + Buffer.from(JSON.stringify(value)).toString("base64url");
   assert.throws(
     () => codec.decode(payload(["Name", "", ["unknown"], [], []])),
-    /не найден/,
+    /not found/,
   );
   assert.throws(
     () => codec.decode(payload(["Name", "", ["hulk"], "not-an-array", []])),
-    /некорректный/,
+    /Invalid/,
   );
   assert.throws(
     () => codec.decode(payload(["x".repeat(101), "", [], [], []])),
-    /название/,
+    /name/,
   );
 });
 
@@ -121,7 +121,7 @@ test("cards without a public exchange code still round-trip through Companion fo
   const crisis = cards.crises.find((c) => !c.exportCode);
   assert(crisis);
   const value = { ...roster(), crises: [crisis.slug] };
-  assert.throws(() => codec.encode(value), /Выберите формат MCP Companion/);
+  assert.throws(() => codec.encode(value), /Choose the MCP Companion format/);
   assert.deepEqual(codec.decode(codec.encode(value, "companion")).crises, [
     crisis.slug,
   ]);
@@ -141,8 +141,8 @@ test("ambiguous public identifiers fail only that exchange and leave Companion c
     tactics: [],
     crises: [],
   };
-  assert.throws(() => local.decode("12345678"), /Неоднозначный код/);
-  assert.throws(() => local.encode(value), /Выберите формат MCP Companion/);
+  assert.throws(() => local.decode("12345678"), /Ambiguous card code/);
+  assert.throws(() => local.encode(value), /Choose the MCP Companion format/);
   assert.deepEqual(local.decode(local.encode(value, "companion")).characters, [
     "a",
   ]);
@@ -188,7 +188,7 @@ test("import creates a fresh unsaved draft, preserves the library, and failed sa
   store.showCodeImport();
   store.setCodeInput("00040101,99999999");
   assert.equal(store.importCode(), false);
-  assert.match(store.dialog.error, /Неизвестные коды/);
+  assert.match(store.dialog.error, /Unknown card codes/);
   assert.equal(store.draft, null);
   store.setCodeInput(codec.encode(roster(), "companion"));
   assert.equal(store.importCode(), true);
@@ -225,7 +225,7 @@ test("export includes unsaved edits; importing another roster uses the existing 
   store.setCodeInput("00040101");
   store.importCode();
   store.leaveWith(false);
-  assert.equal(store.draft.name, "Ростер по коду");
+  assert.equal(store.draft.name, "Imported Roster");
   assert.equal(store.dirty, true);
   assert.equal(library.snapshot.rosters.length, 1);
   assert.equal(library.snapshot.rosters[0].name, roster().name);

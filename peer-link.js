@@ -5,14 +5,14 @@
  function encode(value){return PREFIX+btoa(JSON.stringify(value));}
  function decode(text,kind){
   const value=String(text||'').replace(/\s/g,'');
-  if(value.length>MAX_SIGNAL||!value.startsWith(PREFIX))throw Error('Вставьте полный текст подключения MCP-LAN-1.');
-  let packet;try{packet=JSON.parse(atob(value.slice(PREFIX.length)));}catch{throw Error('Текст подключения повреждён. Скопируйте его целиком.');}
-  if(packet.v!==1||packet.kind!==kind||!/^[-a-f0-9]{36}$/i.test(packet.roomId||'')||!/^[-a-f0-9]{36}$/i.test(packet.session||'')||typeof packet.sdp!=='string'||packet.sdp.length>24000||!/^v=0\r?\n/.test(packet.sdp))throw Error(kind==='offer'?'Нужно приглашение хозяина.':'Нужен ответ второго игрока.');
+  if(value.length>MAX_SIGNAL||!value.startsWith(PREFIX))throw Error('Paste the full MCP-LAN-1 connection text.');
+  let packet;try{packet=JSON.parse(atob(value.slice(PREFIX.length)));}catch{throw Error('Connection text is corrupted. Copy it in full.');}
+  if(packet.v!==1||packet.kind!==kind||!/^[-a-f0-9]{36}$/i.test(packet.roomId||'')||!/^[-a-f0-9]{36}$/i.test(packet.session||'')||typeof packet.sdp!=='string'||packet.sdp.length>24000||!/^v=0\r?\n/.test(packet.sdp))throw Error(kind==='offer'?'Host invitation is required.':'Second player answer is required.');
   return packet;
  }
  class Link {
   constructor({onState=()=>{},onMessage=()=>{}}={}){
-   if(!root.RTCPeerConnection)throw Error('Этот браузер не поддерживает WebRTC. Откройте сайт в Safari, Chrome или Firefox.');
+   if(!root.RTCPeerConnection)throw Error('This browser does not support WebRTC. Open the site in Safari, Chrome, or Firefox.');
    this.onState=onState;this.onMessage=onMessage;this.closed=false;this.parts=new Map();this.sending=Promise.resolve();this.signal=null;
    this.pc=new RTCPeerConnection({iceServers:[],bundlePolicy:'max-bundle'});
    this.pc.onconnectionstatechange=()=>{const s=this.pc.connectionState;if(['disconnected','failed','closed'].includes(s))this.onState(s);};
@@ -26,14 +26,14 @@
    channel.onerror=()=>this.onState('failed');
    channel.onmessage=e=>{
     try{
-     if(typeof e.data!=='string'||e.data.length>30000)throw Error('Некорректный пакет соединения.');
+     if(typeof e.data!=='string'||e.data.length>30000)throw Error('Invalid connection packet.');
      const f=JSON.parse(e.data);
-     if(!Array.isArray(f)||f.length!==5||typeof f[0]!=='string'||!Number.isInteger(f[1])||!Number.isInteger(f[2])||f[2]<1||f[2]>2100||f[1]<0||f[1]>=f[2]||typeof f[3]!=='string'||f[3].length>CHUNK||f[4]!==1)throw Error('Некорректная часть сообщения.');
+     if(!Array.isArray(f)||f.length!==5||typeof f[0]!=='string'||!Number.isInteger(f[1])||!Number.isInteger(f[2])||f[2]<1||f[2]>2100||f[1]<0||f[1]>=f[2]||typeof f[3]!=='string'||f[3].length>CHUNK||f[4]!==1)throw Error('Invalid message chunk.');
      const now=Date.now();for(const [id,p]of this.parts)if(now-p.at>20000)this.parts.delete(id);
      let p=this.parts.get(f[0]);
-     if(!p){if(f[1]!==0||this.parts.size>=4)throw Error('Нарушен порядок сообщений.');p={chunks:[],n:f[2],size:0,at:now};this.parts.set(f[0],p);}
-     if(p.n!==f[2]||f[1]!==p.chunks.length)throw Error('Нарушен порядок частей.');
-     p.chunks.push(f[3]);p.size+=f[3].length;if(p.size>MAX_PACKET)throw Error('Слишком большая партия.');
+     if(!p){if(f[1]!==0||this.parts.size>=4)throw Error('Message order broken.');p={chunks:[],n:f[2],size:0,at:now};this.parts.set(f[0],p);}
+     if(p.n!==f[2]||f[1]!==p.chunks.length)throw Error('Chunk order broken.');
+     p.chunks.push(f[3]);p.size+=f[3].length;if(p.size>MAX_PACKET)throw Error('Battle payload is too large.');
      if(p.chunks.length===p.n){this.parts.delete(f[0]);this.onMessage(JSON.parse(p.chunks.join('')));}
     }catch(error){this.onState('invalid');this.close();}
    };
@@ -41,12 +41,12 @@
   async gathered(){
    if(this.pc.iceGatheringState!=='complete')await new Promise((resolve,reject)=>{
     const done=()=>{if(this.pc.iceGatheringState==='complete'){cleanup();resolve();}};
-    const closed=()=>{if(this.pc.signalingState==='closed'){cleanup();reject(Error('Подключение закрыто. Создайте приглашение снова.'));}};
-    const timer=setTimeout(()=>{cleanup();reject(Error('Не удалось собрать адреса локальной сети. Проверьте Wi-Fi и повторите.'));},10000);
+    const closed=()=>{if(this.pc.signalingState==='closed'){cleanup();reject(Error('Connection closed. Create a new invitation.'));}};
+    const timer=setTimeout(()=>{cleanup();reject(Error('Could not gather local network addresses. Check Wi-Fi and try again.'));},10000);
     const cleanup=()=>{clearTimeout(timer);this.pc.removeEventListener('icegatheringstatechange',done);this.pc.removeEventListener('signalingstatechange',closed);};
     this.pc.addEventListener('icegatheringstatechange',done);this.pc.addEventListener('signalingstatechange',closed);done();
    });
-   if(!this.pc.localDescription?.sdp.includes('a=candidate:'))throw Error('Браузер не предоставил адреса для прямой связи. Проверьте разрешение локальной сети; эта сеть или браузер может блокировать WebRTC.');
+   if(!this.pc.localDescription?.sdp.includes('a=candidate:'))throw Error('Browser did not provide direct connection addresses. Check local network permissions; this network or browser may block WebRTC.');
    return this.pc.localDescription.sdp;
   }
   async offer(roomId){
@@ -63,17 +63,17 @@
   }
   async accept(text){
    const answer=decode(text,'answer');
-   if(answer.roomId!==this.signal?.roomId||answer.session!==this.signal?.session)throw Error('Этот ответ относится к другому приглашению.');
-   if(this.pc.signalingState!=='have-local-offer')throw Error('Ответ уже принят. Для повторного подключения создайте новое приглашение.');
+   if(answer.roomId!==this.signal?.roomId||answer.session!==this.signal?.session)throw Error('This answer belongs to a different invitation.');
+   if(this.pc.signalingState!=='have-local-offer')throw Error('Answer already accepted. Create a new invitation to reconnect.');
    await this.pc.setRemoteDescription({type:'answer',sdp:answer.sdp});this.onState('connecting');
   }
   get connected(){return !this.closed&&this.channel?.readyState==='open';}
   async writable(){
-   const channel=this.channel;if(!this.connected)throw Error('Нет прямого соединения.');
+   const channel=this.channel;if(!this.connected)throw Error('No direct connection.');
    if(channel.bufferedAmount<262144)return;
    await new Promise((resolve,reject)=>{
-    const low=()=>{cleanup();resolve();},closed=()=>{cleanup();reject(Error('Соединение прервано.'));};
-    const timer=setTimeout(()=>{cleanup();reject(Error('Передача задержалась. Переподключитесь.'));},10000);
+    const low=()=>{cleanup();resolve();},closed=()=>{cleanup();reject(Error('Connection interrupted.'));};
+    const timer=setTimeout(()=>{cleanup();reject(Error('Transmission stalled. Please reconnect.'));},10000);
     const cleanup=()=>{clearTimeout(timer);channel.removeEventListener('bufferedamountlow',low);channel.removeEventListener('close',closed);};
     channel.addEventListener('bufferedamountlow',low,{once:true});channel.addEventListener('close',closed,{once:true});
     if(channel.bufferedAmount<262144)low();
@@ -81,7 +81,7 @@
   }
   send(value){
    const send=async()=>{
-    const text=JSON.stringify(value);if(text.length>MAX_PACKET)throw Error('Партия слишком велика для прямой передачи.');
+    const text=JSON.stringify(value);if(text.length>MAX_PACKET)throw Error('Battle is too large for direct transfer.');
     const id=crypto.randomUUID(),n=Math.max(1,Math.ceil(text.length/CHUNK));
     for(let i=0;i<n;i++){await this.writable();this.channel.send(JSON.stringify([id,i,n,text.slice(i*CHUNK,(i+1)*CHUNK),1]));}
    };

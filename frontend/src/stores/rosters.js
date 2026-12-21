@@ -16,11 +16,11 @@ export const normalizeRoster = (r) => ({
 });
 export const cardStatus = (c) =>
   ({
-    legal: "Standard: доступна",
+    legal: "Standard: Legal",
     restricted: "Standard: Restricted",
-    banned: "Standard: запрещена",
-    rotated: "Вне Standard",
-  })[c?.standardTimelineStatus] || "Статус не указан";
+    banned: "Standard: Banned",
+    rotated: "Outside Standard",
+  })[c?.standardTimelineStatus] || "Status unlisted";
 export class RosterStore {
   draft = null;
   base = "";
@@ -84,8 +84,8 @@ export class RosterStore {
     this.dialog = {
       type: "code-export",
       id,
-      title: "Код ростера",
-      description: source.name || "Текущий черновик",
+      title: "Roster Code",
+      description: source.name || "Current draft",
       source: normalizeRoster(source),
       format,
       code: "",
@@ -112,9 +112,9 @@ export class RosterStore {
   showCodeImport() {
     this.dialog = {
       type: "code-import",
-      title: "Ростер по коду",
+      title: "Import Roster Code",
       description:
-        "Вставьте код Jarvis / Longshanks, ссылку Jarvis или код MCP Companion.",
+        "Paste a Jarvis / Longshanks code, Jarvis URL, or MCP Companion code.",
       text: "",
       error: "",
     };
@@ -138,7 +138,7 @@ export class RosterStore {
       this.dialog = null;
       this.setDraft({ ...value, id: crypto.randomUUID() }, false, "");
       this.ui.actions.showRosterList(true);
-      this.ui.notify("Ростер открыт. Проверьте состав и сохраните его.");
+      this.ui.notify("Roster opened. Review the list and save it.");
     });
     // Keep the import overlay's URL while the save/discard command is pending.
     if (this.dialog?.type === "leave") this.dialog.codeImport = importDialog;
@@ -234,8 +234,8 @@ export class RosterStore {
     this.leave = next;
     this.dialog = {
       type: "leave",
-      title: "Есть несохранённые изменения",
-      description: "Сохраните ростер или выйдите без сохранения.",
+      title: "Unsaved Changes",
+      description: "Save the roster or leave without saving.",
     };
   }
   navigate() {
@@ -248,7 +248,7 @@ export class RosterStore {
     this.requestLeave(() => {
       const r = id ? this.records.find((r) => r.id === id) : null;
       if (id && !r) {
-        this.ui.notify("Ростер больше не существует.");
+        this.ui.notify("Roster no longer exists.");
         return;
       }
       this.setDraft(
@@ -345,15 +345,15 @@ export class RosterStore {
   save(force = false) {
     if (!this.draft) return false;
     if (!this.draft.name.trim()) {
-      this.error = "Дайте ростеру название.";
+      this.error = "Give the roster a name.";
       return false;
     }
     if (this.conflict && !force) {
       this.dialog = {
         type: "conflict",
-        title: "Ростер изменён в другой вкладке",
+        title: "Roster Modified in Another Tab",
         description:
-          "Можно открыть актуальную версию или сохранить ваши правки поверх неё.",
+          "You can open the latest version or save your changes over it.",
       };
       return false;
     }
@@ -372,7 +372,7 @@ export class RosterStore {
     }
     this.draft = null;
     this.conflict = false;
-    this.ui.notify("Ростер сохранён");
+    this.ui.notify("Roster saved");
     return true;
   }
   duplicate(id) {
@@ -382,7 +382,7 @@ export class RosterStore {
       const copy = normalizeRoster({
         ...r,
         id: crypto.randomUUID(),
-        name: r.name + " · копия",
+        name: r.name + " · copy",
         updatedAt: new Date().toISOString(),
       });
       if (
@@ -396,7 +396,7 @@ export class RosterStore {
       }
       this.setDraft(copy, true);
       this.ui.actions.showRosterList(true);
-      this.ui.notify("Копия ростера создана");
+      this.ui.notify("Roster copy created");
     });
   }
   remove(id) {
@@ -405,9 +405,9 @@ export class RosterStore {
       this.dialog = {
         type: "delete",
         id,
-        title: "Удалить ростер?",
+        title: "Delete Roster?",
         description:
-          r.name + " будет удалён. Коллекция и остальные ростеры останутся.",
+          r.name + " will be deleted. Your collection and other rosters will remain.",
       };
   }
   confirmRemove(id) {
@@ -423,7 +423,7 @@ export class RosterStore {
     this.draft = null;
     this.dialog = null;
     this.ui.actions.showRosterList();
-    this.ui.notify("Ростер удалён");
+    this.ui.notify("Roster deleted");
   }
   openPicker(kind = this.tab, relatedTo = null) {
     this.picker = {
@@ -553,15 +553,15 @@ export class RosterStore {
       const s = r.tournamentSource;
       if (s.incomplete)
         notes.push(
-          "Оригинальный список распознан не полностью. Сверьте состав с источником.",
+          "The original list was not fully recognized. Verify the roster against the source.",
         );
       if (s.unresolved?.length)
-        notes.push("Не удалось перенести: " + s.unresolved.join("; ") + ".");
+        notes.push("Could not import: " + s.unresolved.join("; ") + ".");
       if (s.gems?.length)
         notes.push(
-          "Камни из оригинала: " +
+          "Infinity Gems from original: " +
             s.gems.map((c) => c.name + ": " + c.gems.join(", ")).join("; ") +
-            ". Сохранены в данных источника.",
+            ". Saved in source data.",
         );
     }
     if (
@@ -570,15 +570,15 @@ export class RosterStore {
       this.crisisCount(r, "Secure") > 5 ||
       this.crisisCount(r, "Extraction") > 5
     )
-      notes.push("В составе больше позиций, чем в обычном ростере.");
+      notes.push("Roster has more entries than a standard roster.");
     const restricted = r.tactics
       .map((s) => this.card("tactics", s))
       .filter((c) => c?.standardTimelineStatus === "restricted");
     if (restricted.length)
       notes.push(
-        "Restricted тактики: " +
+        "Restricted tactics: " +
           restricted.map((c) => c.name).join(", ") +
-          ". Проверьте ограничения выбранного формата.",
+          ". Check the limits for your selected format.",
       );
     for (const kind of ["tactics", "crises"]) {
       const bad = r[kind]
@@ -589,8 +589,8 @@ export class RosterStore {
         );
       if (bad.length)
         notes.push(
-          (kind === "tactics" ? "Тактики" : "Кризисы") +
-            " вне Standard: " +
+          (kind === "tactics" ? "Tactics" : "Crises") +
+            " outside Standard: " +
             bad.map((c) => c.name).join(", ") +
             ".",
         );
@@ -600,8 +600,8 @@ export class RosterStore {
   showGroups() {
     this.dialog = {
       type: "groups",
-      title: "Группы ростеров",
-      description: "Один ростер может быть в нескольких группах.",
+      title: "Roster Groups",
+      description: "A roster can belong to multiple groups.",
     };
   }
   groupForm(id) {
@@ -611,8 +611,8 @@ export class RosterStore {
       type: "group",
       id,
       name: g?.name || "",
-      title: g ? "Переименовать группу" : "Новая группа",
-      description: "Например: турнир, тесты или любимые составы.",
+      title: g ? "Rename Group" : "New Group",
+      description: "For example: tournament, testing, or favorites.",
     };
   }
   editGroupName(name) {
@@ -631,7 +631,7 @@ export class RosterStore {
         (g) => g.id !== id && words(g.name).join(" ") === words(name).join(" "),
       )
     ) {
-      this.ui.notify("Группа с таким названием уже есть.");
+      this.ui.notify("A group with this name already exists.");
       return;
     }
     const group = { id: id || crypto.randomUUID(), name };
@@ -645,7 +645,7 @@ export class RosterStore {
     if (!id && this.draft) this.setGroup(group.id, true);
     if (returnToGroups) this.showGroups();
     else this.dialog = null;
-    this.ui.notify(id ? "Группа переименована" : "Группа создана");
+    this.ui.notify(id ? "Group renamed" : "Group created");
   }
   removeGroup(id) {
     const g = this.groups.find((g) => g.id === id);
@@ -653,9 +653,9 @@ export class RosterStore {
       this.dialog = {
         type: "delete-group",
         id,
-        title: "Удалить группу?",
+        title: "Delete Group?",
         description:
-          g.name + ". Ростеры останутся; у них исчезнет только эта метка.",
+          g.name + ". Rosters will remain; only this tag will be removed.",
       };
   }
   confirmRemoveGroup(id) {

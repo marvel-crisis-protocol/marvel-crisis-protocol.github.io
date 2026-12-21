@@ -20,10 +20,10 @@
     const a=collectionCore.availability(roster,characterMap,new Set(owned));
     const known=new Set(catalog.map(c=>c.slug)),unresolved=[];
     const characters=a.entries.map(e=>e.inventoryId).filter(id=>known.has(id));
-    a.entries.forEach(e=>{if(!known.has(e.inventoryId))unresolved.push('Персонаж: '+e.name);});
+    a.entries.forEach(e=>{if(!known.has(e.inventoryId))unresolved.push('Character: '+e.name);});
     function cards(kind){return [...new Set(roster[kind].flatMap(name=>{
       const match=resolveCard(name,cardLists[kind]);
-      if(!match){unresolved.push((kind==='tactics'?'Тактика: ':'Кризис: ')+name);return [];}
+      if(!match){unresolved.push((kind==='tactics'?'Tactic: ':'Crisis: ')+name);return [];}
       return [match.slug];
     }))];}
     const tactics=cards('tactics'),crises=cards('crises');

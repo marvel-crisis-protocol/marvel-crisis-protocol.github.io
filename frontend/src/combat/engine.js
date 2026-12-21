@@ -411,7 +411,7 @@ function exactScenario(c) {
         for (const sd of finalD) {
           if (++combinations > 10000000)
             throw Error(
-              "Слишком много взаимодействующих состояний для точного расчёта этого сочетания",
+              "Too many interacting states for an exact calculation of this matchup",
             );
           const aw = c.ax.some((e) => e.kind === "cancelWithWilds")
             ? faceCount(sa, c.paFinal, 3)
@@ -463,7 +463,7 @@ function exactScenario(c) {
   for (let i = 0; i < histogram.length; i++) histogram[i] ||= 0;
   const mass = histogram.reduce((n, p) => n + p, 0);
   if (!Number.isFinite(mass) || Math.abs(mass - 1) > 1e-9)
-    throw Error("Ошибка сохранения вероятности в точном расчёте");
+    throw Error("Probability conservation error in exact calculation");
   // Correct floating-point summation drift only; every outcome has been retained.
   const distribution = histogram.map((p) => p / mass);
   return {
@@ -516,11 +516,11 @@ export function calculateAttack(p, q, attack, { distance = 2 } = {}) {
     !Number.isInteger(Number(attack.powerCost)) ||
     Number(attack.powerCost) < 0 ||
     +attack.powerCost > 10
-      ? "Переменная сила или цена атаки требует отдельного правила"
+      ? "Variable attack Strength or Power cost requires a special rule"
       : distance > reach
-        ? "Вне дальности атаки"
+        ? "Out of attack range"
         : distance > 3 && stealth && !ignores
-          ? "Stealth: цель вне дальности 3"
+          ? "Stealth: target beyond Range 3"
           : null;
   const result = {
     id: attack.id,

@@ -36,7 +36,7 @@ const KEY = "mcp-companion-catalog-v1";
 let navigation;
 const json = async (path, options = { cache: "no-cache" }) => {
   const r = await fetch(path, options);
-  if (!r.ok) throw Error("Не удалось загрузить " + path);
+  if (!r.ok) throw Error("Failed to load " + path);
   return r.json();
 };
 const closeTransient = () => {
@@ -93,7 +93,7 @@ async function loadBoxes() {
 function save(value) {
   if (library.commit(value)) return true;
   ui.notify(
-    library.error || "Браузер не сохранил изменения. Экспортируйте данные.",
+    library.error || "The browser could not save changes. Export your data.",
   );
   return false;
 }
@@ -106,10 +106,10 @@ async function exportData() {
       ...library.serialize(),
       battles: battle.serialize(),
     });
-    ui.notify("Файл экспорта сохранён");
+    ui.notify("Export file saved");
   } catch (error) {
     if (error.code !== "EXPORT_CANCELLED")
-      ui.notify(error.message || "Не удалось сохранить экспорт.");
+      ui.notify(error.message || "Failed to save export.");
   } finally {
     exportPending = false;
   }
@@ -124,8 +124,8 @@ async function readImport(file) {
   } catch (e) {
     const message =
       e instanceof SyntaxError
-        ? "Не удалось прочитать JSON. Выберите файл экспорта MCP Companion."
-        : e.message || "Не удалось прочитать файл.";
+        ? "Could not read JSON. Select an MCP Companion export file."
+        : e.message || "Could not read file.";
     ui.setImportError(message);
     ui.notify(message);
   }
@@ -162,9 +162,9 @@ function restore() {
     battle.setLocation("view", "home");
     battle.setLocation("matchId", null);
     ui.closeData();
-    ui.notify("Данные восстановлены");
+    ui.notify("Data restored");
   } catch (e) {
-    ui.notify("Данные не восстановлены: " + e.message);
+    ui.notify("Data could not be restored: " + e.message);
   }
 }
 function membership(id, slug, include) {
@@ -203,7 +203,7 @@ function createMembershipRoster(slug) {
     save({ ...library.snapshot, rosters: [...library.snapshot.rosters, r] })
   ) {
     ui.setRosterName("");
-    ui.notify("Ростер создан, персонаж добавлен");
+    ui.notify("Roster created, character added");
   }
 }
 ui.configure({
@@ -218,7 +218,7 @@ ui.configure({
     }),
   openCatalogCharacter: (slug) => {
     if (!catalog.byId.has(slug)) {
-      ui.notify("Этой версии персонажа пока нет в каталоге.");
+      ui.notify("This character version is not in the catalog yet.");
       return;
     }
     rosters.requestLeave(() => {
@@ -356,7 +356,7 @@ export async function initialize() {
       }
     } catch {
       ui.notify(
-        "Сохранение не удалось прочитать. Исходная запись не изменена.",
+        "Could not read saved data. The original record was not modified.",
       );
       library.blockWrites();
     }
@@ -422,7 +422,7 @@ export async function initialize() {
       map.load({ layouts: {} }, e.message);
     }
     ui.setReady(
-      "Снимок " + new Date(catalog.fetchedAt).toLocaleDateString("ru-RU"),
+      "Snapshot " + new Date(catalog.fetchedAt).toLocaleDateString("en-US"),
     );
     const routes = createRoutes({
       library,
@@ -449,7 +449,7 @@ export async function initialize() {
       installBrowserEvents();
     }
   } catch (e) {
-    catalog.fail(e.message || "Проверьте соединение и попробуйте ещё раз.");
+    catalog.fail(e.message || "Check your connection and try again.");
   }
 }
 function installBrowserEvents() {
@@ -464,7 +464,7 @@ function installBrowserEvents() {
       } else if (event.key === "mcp-companion-battles-v1")
         battle.replace(JSON.parse(event.newValue), { persist: false });
     } catch {
-      ui.notify("Из другой вкладки пришли некорректные данные.");
+      ui.notify("Received invalid data from another tab.");
     }
   });
   window.addEventListener("beforeunload", (event) => {

@@ -10,11 +10,11 @@ export const PeerHome = observer(function PeerHome() {
     <>
       <section className="network-home">
         <div>
-          <span className="eyebrow">ПРЯМАЯ СВЯЗЬ · ОДНА WI-FI-СЕТЬ</span>
-          <h2>Один стол на двоих</h2>
+          <span className="eyebrow">DIRECT LINK · SAME WI-FI NETWORK</span>
+          <h2>Shared tabletop</h2>
           <p>
-            Хозяин создаёт приглашение, второй игрок присылает ответ. Дальше бой
-            синхронизируется напрямую между устройствами.
+            The host creates an invitation and the guest sends back an answer.
+            The battle then syncs directly between devices.
           </p>
         </div>
         <div className="actions">
@@ -24,41 +24,40 @@ export const PeerHome = observer(function PeerHome() {
             disabled={!supported || p.storageError}
             onClick={() => p.protocol?.showChoose("create")}
           >
-            Создать совместный бой
+            Create peer battle
           </button>
           <button
             data-peer="join"
             disabled={!supported || p.storageError}
             onClick={() => p.protocol?.showChoose("join")}
           >
-            Подключиться к игроку
+            Join a peer battle
           </button>
         </div>
         {!supported && (
-          <p className="notice">Браузер не поддерживает WebRTC.</p>
+          <p className="notice">This browser does not support WebRTC.</p>
         )}
         {p.storageError && (
           <p className="notice">
-            Сохранения совместных партий не прочитаны. Исходная запись
-            сохранена.
+            Saved peer battles could not be read. Original data is preserved.
           </p>
         )}
       </section>
       {p.books.length > 0 && (
         <>
           <div className="section-title">
-            <h3>Совместные партии</h3>
+            <h3>Peer battles</h3>
           </div>
           <div className="match-grid">
             {p.books.map((book) => (
               <article key={book.id} className="match-tile">
                 <span className="eyebrow">
-                  {book.role === "mine" ? "Вы — хозяин" : "Вы — второй игрок"} ·{" "}
+                  {book.role === "mine" ? "Host" : "Guest"} ·{" "}
                   {book.packet.match.status === "preparing"
-                    ? "Подготовка"
+                    ? "Setup"
                     : book.packet.match.status === "finished"
-                      ? "Завершён"
-                      : "Идёт бой"}
+                      ? "Finished"
+                      : "In progress"}
                 </span>
                 <h3>{book.packet.match.name}</h3>
                 <p>{book.packet.members.map((m) => m.name).join(" · ")}</p>
@@ -68,8 +67,8 @@ export const PeerHome = observer(function PeerHome() {
                   onClick={() => p.resume(book.id)}
                 >
                   {book.packet.match.status === "finished"
-                    ? "Посмотреть"
-                    : "Продолжить / подключиться"}
+                    ? "View"
+                    : "Resume / reconnect"}
                 </button>
               </article>
             ))}
@@ -84,21 +83,21 @@ export const PeerHeader = observer(function PeerHeader() {
     <div className="network-strip">
       <span className={"network-connection" + (p.connected ? "" : " offline")}>
         {p.connected
-          ? "● Прямая связь"
+          ? "● Direct link"
           : p.role === "mine"
-            ? "◌ Ждём второго игрока"
-            : "◌ Нет связи с хозяином"}
+            ? "◌ Waiting for guest"
+            : "◌ No connection to host"}
       </span>
-      <span>{p.role === "mine" ? "Вы — хозяин" : "Вы — второй игрок"}</span>
+      <span>{p.role === "mine" ? "You are the host" : "You are the guest"}</span>
       {!p.connected && (
         <button className="quiet" data-peer="reconnect" onClick={p.reconnect}>
-          {p.role === "mine" ? "Подключить игрока" : "Переподключиться"}
+          {p.role === "mine" ? "Connect guest" : "Reconnect"}
         </button>
       )}
       <small>
         {p.pending
-          ? "Ждём подтверждения изменений…"
-          : "Изменения сразу · контрольный снимок каждые 10 с"}
+          ? "Waiting for confirmation…"
+          : "Instant updates · full sync every 10s"}
       </small>
     </div>
   ) : null;
@@ -119,25 +118,25 @@ export const PeerSetup = observer(function PeerSetup() {
       <PeerHeader />
       <div className="heading">
         <div>
-          <span className="eyebrow">ПОДГОТОВКА / ПРЯМАЯ СВЯЗЬ</span>
+          <span className="eyebrow">SETUP / PEER BATTLE</span>
           <h1 ref={entryHeading} tabIndex={-1}>
-            Собрать свой отряд
+            Build your squad
           </h1>
           <p>
-            {m.name} · вы играете за {team.name}
+            {m.name} · playing as {team.name}
           </p>
         </div>
         <button data-bt="home" onClick={b.home}>
-          ← К партиям
+          ← Battles
         </button>
       </div>
       <div className="setup-fields">
         <label className="field">
-          Название партии
+          Battle name
           <NetworkName value={m.name} />
         </label>
         <label className="field">
-          Лимит Threat
+          Threat limit
           <input
             id="battle-threat"
             type="number"
@@ -148,7 +147,7 @@ export const PeerSetup = observer(function PeerSetup() {
           />
         </label>
         <label className="field">
-          Приоритет
+          Priority
           <Priority
             id="battle-priority"
             value={m.priority}
@@ -157,20 +156,20 @@ export const PeerSetup = observer(function PeerSetup() {
         </label>
       </div>
       <div className="section-title">
-        <h3>Общая миссия</h3>
+        <h3>Shared crisis</h3>
       </div>
       <MissionGrid setup />
       <div className="setup-columns">
         <SetupTeam side={side} />
         <section className="setup-team network-opponent">
-          <span className="eyebrow">ВТОРОЙ ИГРОК</span>
+          <span className="eyebrow">OPPONENT</span>
           <h2>{enemy.name}</h2>
           <span className="tag">
             {room.members.length < 2
-              ? "Ждём подключения"
+              ? "Waiting to connect"
               : room.ready[other]
-                ? "✓ Готов к бою"
-                : "Выбирает отряд"}
+                ? "✓ Ready for battle"
+                : "Choosing squad"}
           </span>
           <div className="network-squad-preview">
             {enemy.fighters.map((f) => (
@@ -183,21 +182,22 @@ export const PeerSetup = observer(function PeerSetup() {
               </div>
             ))}
             {!enemy.fighters.length && (
-              <p className="muted">Отряд появится здесь после выбора.</p>
+              <p className="muted">Squad will appear here once selected.</p>
             )}
           </div>
-          <p className="battle-small">Отряд соперника выбирает второй игрок.</p>
+          <p className="battle-small">Your opponent selects their own squad.</p>
         </section>
       </div>
       <p className="battle-rule-note">
-        Изменение своего отряда снимает вашу готовность. Изменение общих условий
-        снимает готовность обоих. Когда оба готовы, бой начнётся автоматически.
+        Changing your squad cancels your ready status. Changing shared settings
+        cancels ready status for both players. When both are ready, the battle
+        starts automatically.
       </p>
       <div className="editor-footer">
         <span>
           {ready
-            ? "✓ Вы готовы. Ждём второго игрока."
-            : problems[0] || "Выберите бойцов и нажмите «Я готов»."}
+            ? "✓ You are ready. Waiting for opponent."
+            : problems[0] || "Choose your fighters and press \"I'm ready\"."}
         </span>
         <button
           className="primary"
@@ -210,7 +210,7 @@ export const PeerSetup = observer(function PeerSetup() {
           }
           onClick={p.ready}
         >
-          {ready ? "Отменить готовность" : "Я готов →"}
+          {ready ? "Cancel ready" : "I'm ready →"}
         </button>
       </div>
     </>
@@ -231,13 +231,13 @@ export const PeerModal = observer(function PeerModal() {
   const title =
     d === "choose"
       ? f.mode === "create"
-        ? "Создать совместный бой"
-        : "Подключиться к игроку"
+        ? "Create peer battle"
+        : "Join a peer battle"
       : d === "offer"
-        ? "Подключить второго игрока"
+        ? "Connect guest player"
         : d === "answer"
-          ? "Передайте ответ хозяину"
-          : "Готовим соединение";
+          ? "Send answer to host"
+          : "Preparing connection";
   return (
     <dialog
       id="peer-connect-dialog"
@@ -256,7 +256,7 @@ export const PeerModal = observer(function PeerModal() {
             <button
               className="quiet"
               data-peer="close"
-              aria-label="Закрыть подключение"
+              aria-label="Close connection dialog"
               onClick={p.close}
             >
               ×
@@ -265,9 +265,9 @@ export const PeerModal = observer(function PeerModal() {
           {d === "choose" && (
             <>
               <p className="battle-small">
-                Оба устройства должны быть в одной Wi-Fi-сети. Сначала хозяин
-                передаёт приглашение, затем второй игрок возвращает ответ.
-                Отдельный сервер не используется.
+                Both devices must be on the same Wi-Fi network. First the host
+                shares an invitation, then the guest sends back an answer. No
+                external server is used.
               </p>
               <form
                 id="peer-room-form"
@@ -279,7 +279,7 @@ export const PeerModal = observer(function PeerModal() {
                 }}
               >
                 <label className="field">
-                  Ваше имя
+                  Your name
                   <input
                     name="name"
                     required
@@ -291,20 +291,20 @@ export const PeerModal = observer(function PeerModal() {
                 </label>
                 {existing ? (
                   <p className="battle-small">
-                    Ростер этой партии:{" "}
+                    Roster for this battle:{" "}
                     {existing.packet.rosters[existing.role]?.name ||
-                      "Сохранённый ростер"}
+                      "Saved roster"}
                   </p>
                 ) : (
                   <label className="field">
-                    Ваш ростер
+                    Your roster
                     <select
                       name="roster"
                       required
                       value={f.rosterId}
                       onChange={(e) => p.field("rosterId", e.target.value)}
                     >
-                      <option value="">Выберите ростер</option>
+                      <option value="">Choose a roster</option>
                       {rosters.records.map((r) => (
                         <option key={r.id} value={r.id}>
                           {r.name}
@@ -315,7 +315,7 @@ export const PeerModal = observer(function PeerModal() {
                 )}
                 {f.mode === "join" && (
                   <label className="field">
-                    Приглашение хозяина
+                    Host's invitation
                     <textarea
                       name="offer"
                       id="peer-offer-input"
@@ -331,7 +331,7 @@ export const PeerModal = observer(function PeerModal() {
                   </label>
                 )}
                 {!rosters.records.length && !existing && (
-                  <p className="notice">Сначала создайте ростер.</p>
+                  <p className="notice">Create a roster first.</p>
                 )}
                 <button
                   className="primary"
@@ -341,8 +341,8 @@ export const PeerModal = observer(function PeerModal() {
                   }
                 >
                   {f.mode === "create"
-                    ? "Создать приглашение"
-                    : "Подготовить ответ"}
+                    ? "Create invitation"
+                    : "Prepare answer"}
                 </button>
               </form>
             </>
@@ -350,15 +350,15 @@ export const PeerModal = observer(function PeerModal() {
           {d === "offer" && (
             <>
               <ol className="peer-steps">
-                <li>Передайте приглашение второму игроку.</li>
+                <li>Send the invitation to the guest player.</li>
                 <li>
-                  Он откроет «Подключиться к игроку», вставит приглашение и
-                  пришлёт свой ответ.
+                  They open "Join a peer battle", paste the invitation, and send
+                  back their answer.
                 </li>
-                <li>Вставьте этот ответ ниже.</li>
+                <li>Paste their answer below.</li>
               </ol>
               <label className="field">
-                Приглашение
+                Invitation
                 <textarea
                   id="peer-offer"
                   ref={offer}
@@ -373,7 +373,7 @@ export const PeerModal = observer(function PeerModal() {
                 data-copy="peer-offer"
                 onClick={() => p.copy("offer", offer.current)}
               >
-                Скопировать приглашение
+                Copy invitation
               </button>
               <form
                 id="peer-answer-form"
@@ -383,7 +383,7 @@ export const PeerModal = observer(function PeerModal() {
                 }}
               >
                 <label className="field">
-                  Ответ второго игрока
+                  Guest's answer
                   <textarea
                     id="peer-answer-input"
                     name="answer"
@@ -402,27 +402,27 @@ export const PeerModal = observer(function PeerModal() {
                   type="submit"
                   disabled={p.submitting}
                 >
-                  Соединить устройства
+                  Connect devices
                 </button>
               </form>
               <p id="peer-connect-status" role="status">
-                {p.status || "Ждём ответ второго игрока"}
+                {p.status || "Waiting for the guest's answer"}
               </p>
               <p className="battle-small">
-                Это приглашение действует, пока страница хозяина открыта. После
-                перезагрузки создайте новое приглашение для сохранённой партии.
+                This invitation stays valid while the host page remains open.
+                After reloading, create a new invitation for the saved battle.
               </p>
             </>
           )}
           {d === "answer" && (
             <>
               <p className="battle-small">
-                Отправьте этот текст хозяину партии. Он вставит его в своё окно
-                подключения. Когда связь установится, окно закроется
-                автоматически.
+                Send this text to the battle host. They will paste it into their
+                connection dialog. Once connected, this dialog closes
+                automatically.
               </p>
               <label className="field">
-                Ваш ответ
+                Your answer
                 <textarea
                   id="peer-answer"
                   ref={answer}
@@ -437,21 +437,21 @@ export const PeerModal = observer(function PeerModal() {
                 data-copy="peer-answer"
                 onClick={() => p.copy("answer", answer.current)}
               >
-                Скопировать ответ
+                Copy answer
               </button>
               <p id="peer-connect-status" role="status">
-                {p.status || "Ждём, пока хозяин примет ответ…"}
+                {p.status || "Waiting for the host to accept the answer…"}
               </p>
               <p className="battle-small">
-                Оба устройства должны быть в одной сети, а Wi-Fi разрешать связь
-                устройств друг с другом. На iPad разрешите доступ к локальной
-                сети. VPN может мешать подключению.
+                Both devices must be on the same network, and Wi-Fi must allow
+                device-to-device traffic. On iPad, allow Local Network access. A
+                VPN can interfere with connecting.
               </p>
             </>
           )}
           {d === "loading" && (
             <p className="battle-small">
-              Собираем параметры локального соединения…
+              Gathering local connection parameters…
             </p>
           )}
           <p id="peer-form-error" role="alert" className="peer-error">

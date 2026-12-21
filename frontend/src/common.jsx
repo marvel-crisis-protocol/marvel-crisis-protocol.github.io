@@ -2,9 +2,9 @@ import { observer } from "mobx-react-lite";
 import { library, actions } from "./stores/index.js";
 import React, { memo, useState } from "react";
 export const number = (value, digits = 1) =>
-  Number(value || 0).toLocaleString("ru-RU", { maximumFractionDigits: digits });
-export const count = (n, one, few, many) =>
-  `${n} ${n % 100 >= 11 && n % 100 <= 14 ? many : n % 10 === 1 ? one : n % 10 >= 2 && n % 10 <= 4 ? few : many}`;
+  Number(value || 0).toLocaleString("en-US", { maximumFractionDigits: digits });
+export const count = (n, one, few, many = few) =>
+  `${n} ${Math.abs(Number(n)) === 1 ? one : many || few}`;
 export const Avatar = memo(function Avatar({ character: c, large = false }) {
   const [failed, setFailed] = useState(false);
   const initials = c.name
@@ -24,7 +24,7 @@ export const Avatar = memo(function Avatar({ character: c, large = false }) {
         <img
           src={c.portrait}
           onError={() => setFailed(true)}
-          alt={"Портрет " + c.name}
+          alt={"Portrait of " + c.name}
           loading={large ? undefined : "lazy"}
           decoding="async"
         />
@@ -60,12 +60,12 @@ export const OwnedCheckbox = observer(function OwnedCheckbox({
         disabled={boxOwned}
         title={
           boxOwned
-            ? "Входит в купленный набор. Отметка управляется в карточке набора."
+            ? "Included in an owned box. Managed on the box card."
             : undefined
         }
-        aria-label={"Есть у меня: " + character.name}
+        aria-label={"Owned: " + character.name}
       />
-      <span>Есть у меня</span>
+      <span>Owned</span>
     </label>
   );
 });

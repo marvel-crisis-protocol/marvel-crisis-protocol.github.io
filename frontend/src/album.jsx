@@ -41,11 +41,11 @@ const AlbumSearch = observer(function AlbumSearch() {
   return (
     <div className="album-search">
       <label className="search-label">
-        <span className="sr-only">Поиск карты тактики по названию</span>
+        <span className="sr-only">Search Team Tactics card by name</span>
         <input
           id="album-search"
           type="search"
-          placeholder="Название карты или персонаж…"
+          placeholder="Card name or character…"
           autoComplete="off"
           value={album.query}
           aria-controls="album-results"
@@ -61,7 +61,7 @@ const AlbumSearch = observer(function AlbumSearch() {
         className="album-results"
         hidden={!open}
         role="list"
-        aria-label="Найденные карты"
+        aria-label="Matching cards"
       >
         {results.map((slot) => (
           <button
@@ -74,14 +74,14 @@ const AlbumSearch = observer(function AlbumSearch() {
           >
             <AlbumCard slot={slot} compact />
             <span className="album-hit-where">
-              <b>№ {slot.number}</b>
-              стр. {slot.page} · {pageLabel(slot.page)}
+              <b>#{slot.number}</b>
+              p. {slot.page} · {pageLabel(slot.page)}
             </span>
           </button>
         ))}
         {!results.length && (
           <p className="album-empty">
-            В альбоме нет карт с «{album.query.trim()}»
+            No cards in album matching “{album.query.trim()}”
           </p>
         )}
       </div>
@@ -102,7 +102,7 @@ const AlbumTabs = observer(function AlbumTabs() {
         item.left - frame.left - frame.width / 2 + item.width / 2;
   }, [album.page]);
   return (
-    <nav ref={ref} className="album-tabs" aria-label="Страницы альбома">
+    <nav ref={ref} className="album-tabs" aria-label="Album pages">
       {Array.from({ length: album.lastPage }, (_, i) => i + 1).map((page) => (
         <button
           key={page}
@@ -136,18 +136,18 @@ const AlbumPage = observer(function AlbumPage() {
     <section
       ref={ref}
       className={"album-page" + (album.page % 2 ? "" : " back-side")}
-      aria-label={"Страница " + album.page}
+      aria-label={"Page " + album.page}
     >
       <div className="album-page-head">
         <div>
           <h2>
-            Страница {album.page}
+            Page {album.page}
             <small>{pageLabel(album.page)}</small>
           </h2>
           <p>
-            {groups.length ? groups.join(" · ") : "Свободная страница"}
+            {groups.length ? groups.join(" · ") : "Empty page"}
             {slots.length
-              ? ` · карты ${slots[0].number}–${slots[slots.length - 1].number}`
+              ? ` · cards ${slots[0].number}–${slots[slots.length - 1].number}`
               : ""}
           </p>
         </div>
@@ -158,7 +158,7 @@ const AlbumPage = observer(function AlbumPage() {
             disabled={album.page === 1}
             onClick={() => album.setPage(album.page - 1)}
           >
-            ← Назад
+            ← Previous
           </button>
           <button
             type="button"
@@ -166,7 +166,7 @@ const AlbumPage = observer(function AlbumPage() {
             disabled={album.page === album.lastPage}
             onClick={() => album.setPage(album.page + 1)}
           >
-            Вперёд →
+            Next →
           </button>
         </div>
       </div>
@@ -184,14 +184,14 @@ const AlbumPage = observer(function AlbumPage() {
               }
               data-album-number={slot.number}
               disabled={!slot.card}
-              title={slot.card ? "Открыть карту" : undefined}
+              title={slot.card ? "Open card" : undefined}
               onClick={() => actions.showGameCard("tactics", slot.slug)}
             >
               <AlbumCard slot={slot} />
             </button>
           ) : (
             <span key={i} className="album-pocket empty">
-              пусто
+              empty
             </span>
           );
         })}
@@ -206,21 +206,21 @@ export const AlbumWorkspace = observer(function AlbumWorkspace() {
     <>
       <div className="heading">
         <div>
-          <span className="eyebrow">11 / Альбом</span>
-          <h1>Альбом тактик</h1>
+          <span className="eyebrow">11 / Album</span>
+          <h1>Tactics Album</h1>
           <p>
-            Ваш альбом карт тактик по номерам:{" "}
-            {ALBUM_SHEETS} двусторонних листов по {ALBUM_POCKETS} кармашков.
+            Your numbered Team Tactics binder: {ALBUM_SHEETS} double-sided
+            sheets with {ALBUM_POCKETS} pockets each.
           </p>
         </div>
         <span className="stage-label">
-          {count(total, "карта", "карты", "карт")} · {album.usedPages} из{" "}
-          {ALBUM_SHEETS * 2} стр.
+          {count(total, "card", "cards")} · {album.usedPages} of{" "}
+          {ALBUM_SHEETS * 2} pp.
         </span>
       </div>
       {!ui.ready ? null : album.error ? (
         <div className="empty">
-          <h3>Альбом не загрузился</h3>
+          <h3>Failed to load album</h3>
           <p>{album.error}</p>
         </div>
       ) : (
@@ -231,15 +231,15 @@ export const AlbumWorkspace = observer(function AlbumWorkspace() {
           </div>
           {overflow && (
             <p className="notice" role="status">
-              Карты не помещаются в {ALBUM_SHEETS} листов: последние уходят на
-              страницы после {ALBUM_SHEETS * 2}.
+              Cards exceed {ALBUM_SHEETS} sheets: overflow cards appear after
+              page {ALBUM_SHEETS * 2}.
             </p>
           )}
           <AlbumPage />
           <p className="album-note">
-            Номера закреплены: новые карты всегда встают в конец альбома. Одна
-            карта с разными артами занимает отдельные кармашки, копии с той же
-            картинкой — один.
+            Slot numbers are fixed: new cards are always appended to the end of
+            the album. Different artworks of the same card get separate pockets;
+            duplicates with the same artwork share one pocket.
           </p>
         </>
       )}

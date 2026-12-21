@@ -2,7 +2,7 @@
   "id": "./",
   "name": "MCP Companion",
   "short_name": "MCP",
-  "lang": "ru",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -73,7 +73,7 @@ test("Noir skin layers are independent, persist, restore the original, and never
     await expect(bg).toHaveCount(0);
     await name.check();
     await expect(viewer.locator(".sc-name-noir")).toBeVisible();
-    await viewer.getByRole("button", { name: "Оригинал", exact: true }).click();
+    await viewer.getByRole("button", { name: "Original", exact: true }).click();
     await expect(name).not.toBeChecked();
     await expect(background).not.toBeChecked();
     expect(await viewer.locator(".sc-rules-content").textContent()).toBe(
@@ -83,7 +83,7 @@ test("Noir skin layers are independent, persist, restore the original, and never
     await name.check();
     await background.check();
     await viewer
-      .getByRole("button", { name: "Injured · ранен", exact: true })
+      .getByRole("button", { name: "Injured", exact: true })
       .click();
     await expect(viewer.locator(".sc-injured")).toBeVisible();
     await expect(name).toBeChecked();
@@ -91,7 +91,7 @@ test("Noir skin layers are independent, persist, restore the original, and never
     await page.reload();
     await expect(viewer.locator(".sc-injured")).toBeVisible();
     await viewer
-      .getByRole("button", { name: "Healthy · здоров", exact: true })
+      .getByRole("button", { name: "Healthy", exact: true })
       .click();
     await expect(name).toBeChecked();
     await expect(background).toBeChecked();
@@ -152,10 +152,10 @@ test("Noir skin layers are independent, persist, restore the original, and never
       ),
     ).toBe(true);
     await expect(
-      viewer.getByRole("button", { name: "Оригинал", exact: true }),
+      viewer.getByRole("button", { name: "Original", exact: true }),
     ).toBeVisible();
     await page
-      .getByRole("button", { name: "Закрыть карточку", exact: true })
+      .getByRole("button", { name: "Close stat card", exact: true })
       .click();
     await page.locator("#search").fill("Hulk");
     await page

@@ -48,10 +48,10 @@ test("statistics and traits compose, preserve DOM and history, reset and restore
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await ready(page);
-  const traits = await open(page, "Способности и врождённые свойства");
+  const traits = await open(page, "Abilities & Innate Traits");
   await traits.getByRole("button", { name: "Flight", exact: true }).click();
-  const stats = await open(page, "Характеристики");
-  await stats.getByLabel("Physical от", { exact: true }).fill("4");
+  const stats = await open(page, "Stats");
+  await stats.getByLabel("Physical min", { exact: true }).fill("4");
   const expected = characters
     .filter((c) => c.tags.includes("flight") && c.physicalDefense >= 4)
     .map((c) => c.slug);
@@ -59,7 +59,7 @@ test("statistics and traits compose, preserve DOM and history, reset and restore
   await expect(page).toHaveURL(/filters=/);
   const saved = page.url();
   await page.goBack();
-  await expect(stats.getByLabel("Physical от", { exact: true })).toHaveValue(
+  await expect(stats.getByLabel("Physical min", { exact: true })).toHaveValue(
     "",
   );
   await page.goForward();
@@ -84,10 +84,10 @@ test("attack blocks match one attack each and allow multiple blocks with all req
   page,
 }) => {
   await ready(page);
-  const attacks = await open(page, "Атаки");
+  const attacks = await open(page, "Attacks");
   const one = attacks.locator("[data-attack-matcher]").first();
-  await one.getByLabel("Дальность", { exact: true }).fill("4");
-  await one.getByLabel("Сила", { exact: true }).fill("7");
+  await one.getByLabel("Range", { exact: true }).fill("4");
+  await one.getByLabel("Strength", { exact: true }).fill("7");
   await one.getByRole("button", { name: "Energy", exact: true }).click();
   await one.getByRole("button", { name: "Beam", exact: true }).click();
   const expected = characters
@@ -102,10 +102,10 @@ test("attack blocks match one attack each and allow multiple blocks with all req
     .map((c) => c.slug);
   expect(expected.length).toBeGreaterThan(0);
   await expect.poll(() => slugs(page)).toEqual(expected);
-  await attacks.getByRole("button", { name: "Добавить блок атаки" }).click();
+  await attacks.getByRole("button", { name: "Add attack block" }).click();
   const two = attacks.locator("[data-attack-matcher]").nth(1);
   await two.getByRole("button", { name: "Mystic", exact: true }).click();
-  await attacks.getByLabel("Должен совпасть каждый блок атак").check();
+  await attacks.getByLabel("Must match every attack block").check();
   await expect
     .poll(() => slugs(page))
     .toEqual(
@@ -117,10 +117,10 @@ test("attack blocks match one attack each and allow multiple blocks with all req
     );
   await page.reload();
   await expect(page.locator(".catalog-advanced")).toHaveAttribute("open", "");
-  const restored = await open(page, "Атаки");
+  const restored = await open(page, "Attacks");
   await expect(restored.locator("[data-attack-matcher]")).toHaveCount(2);
   await expect(
-    restored.getByLabel("Должен совпасть каждый блок атак"),
+    restored.getByLabel("Must match every attack block"),
   ).toBeChecked();
 });
 test("affiliations, timelines, leadership, conditions and tag search work on mobile", async ({
@@ -128,7 +128,7 @@ test("affiliations, timelines, leadership, conditions and tag search work on mob
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await ready(page);
-  const affiliations = await open(page, "Аффилиации");
+  const affiliations = await open(page, "Affiliations");
   await affiliations
     .getByRole("button", { name: "Avengers", exact: true })
     .click();
@@ -136,7 +136,7 @@ test("affiliations, timelines, leadership, conditions and tag search work on mob
     .getByRole("button", { name: "Web Warriors", exact: true })
     .click();
   await affiliations
-    .getByLabel("Состоит во всех выбранных аффилиациях")
+    .getByLabel("Belongs to all selected affiliations")
     .check();
   const expected = characters
     .filter(
@@ -150,7 +150,7 @@ test("affiliations, timelines, leadership, conditions and tag search work on mob
     )
     .map((c) => c.slug);
   await expect.poll(() => slugs(page)).toEqual(expected);
-  const timeline = await open(page, "Другие параметры");
+  const timeline = await open(page, "Other Filters");
   await timeline.getByRole("button", { name: "2026", exact: true }).click();
   const in2026 = characters.filter(
     (c) =>
@@ -163,7 +163,7 @@ test("affiliations, timelines, leadership, conditions and tag search work on mob
   );
   await expect.poll(() => slugs(page)).toEqual(in2026.map((c) => c.slug));
   await affiliations
-    .getByLabel("Только лидеры, включая лидерство через тактики")
+    .getByLabel("Leaders only, including leadership via Team Tactics")
     .check();
   await expect
     .poll(() => slugs(page))
@@ -177,10 +177,10 @@ test("affiliations, timelines, leadership, conditions and tag search work on mob
   await page
     .locator('#catalog-screen .catalog-tools [data-action="reset"]')
     .click();
-  const conditions = await open(page, "Состояния и иммунитеты");
+  const conditions = await open(page, "Special Conditions & Immunities");
   const immune = conditions
     .locator("fieldset")
-    .filter({ has: page.getByText("Иммунитет к", { exact: true }) });
+    .filter({ has: page.getByText("Immune to", { exact: true }) });
   await immune.getByRole("button", { name: "Poison", exact: true }).click();
   await expect
     .poll(() => slugs(page))
@@ -226,12 +226,12 @@ test("missing collection mode excludes owned models and switches off owned-only 
   await ready(page);
   await page.locator("#only-owned").check();
   await expect(rows(page)).toHaveCount(1);
-  await expect(page.locator("#result")).toHaveText(/^1 запись(?: ·|$)/);
-  const other = await open(page, "Другие параметры");
-  await other.getByLabel("Только отсутствующие в коллекции").check();
+  await expect(page.locator("#result")).toHaveText(/^1 entry(?: ·|$)/);
+  const other = await open(page, "Other Filters");
+  await other.getByLabel("Not in my collection").check();
   await expect(page.locator("#only-owned")).not.toBeChecked();
   await expect(rows(page)).toHaveCount(characters.length - 1);
-  await other.getByLabel("Скрыть ещё не выпущенных").check();
+  await other.getByLabel("Hide unreleased").check();
   const now = new Date().toISOString().slice(0, 10);
   const expected = characters
     .filter((c) => c.slug !== "hulk" && c.releaseDate && c.releaseDate <= now)
@@ -244,11 +244,11 @@ test("missing collection mode excludes owned models and switches off owned-only 
     .map((c) => c.slug);
   await page
     .locator(".catalog-advanced")
-    .getByLabel("Сортировка персонажей")
+    .getByLabel("Sort characters")
     .selectOption("threat");
   await page
     .locator(".catalog-advanced")
-    .getByLabel("По убыванию", { exact: true })
+    .getByLabel("Descending", { exact: true })
     .check();
   await expect.poll(() => slugs(page)).toEqual(expected);
   await page.reload();
@@ -283,7 +283,7 @@ test("stage filters match only owned models; every filter shows the actual count
   await expect(page.locator("#characters [data-model-progress]")).toHaveCount(
     0,
   );
-  const stage = page.getByLabel("Этап модели", { exact: true });
+  const stage = page.getByLabel("Model stage", { exact: true });
   for (const [value, ids] of [
     ["assembled", ["silk"]],
     ["primed", ["hulk"]],
@@ -297,13 +297,13 @@ test("stage filters match only owned models; every filter shows the actual count
     );
   }
   await page.locator("#only-owned").check();
-  await expect(page.locator("#result")).toHaveText(/^2 записи · есть у меня/);
+  await expect(page.locator("#result")).toHaveText(/^2 entries · owned/);
   await page.locator("#search").fill("Spider-Ham");
   await expect(rows(page)).toHaveCount(1);
-  await expect(page.locator("#result")).toHaveText(/^1 запись/);
+  await expect(page.locator("#result")).toHaveText(/^1 entry/);
   await page.locator("#threat").selectOption("4");
   await expect(rows(page)).toHaveCount(0);
-  await expect(page.locator("#result")).toHaveText(/^0 записей/);
+  await expect(page.locator("#result")).toHaveText(/^0 entries/);
   await page
     .locator('#catalog-screen .catalog-tools [data-action="reset"]')
     .click();
@@ -328,18 +328,18 @@ test("stage filters match only owned models; every filter shows the actual count
   await page
     .locator('#character-dialog [data-model-progress="wong"]')
     .selectOption("primed");
-  await expect(page.locator("#result")).toHaveText(/^0 записей/);
+  await expect(page.locator("#result")).toHaveText(/^0 entries/);
   await page
-    .getByRole("button", { name: "Закрыть карточку", exact: true })
+    .getByRole("button", { name: "Close stat card", exact: true })
     .click();
   await stage.selectOption("primed");
   await expect(rows(page)).toHaveCount(2);
-  await expect(page.locator("#result")).toHaveText(/^2 записи/);
+  await expect(page.locator("#result")).toHaveText(/^2 entries/);
   const advanced = page.locator(".catalog-advanced");
   if (!(await advanced.evaluate((e) => e.open)))
     await advanced.locator(":scope > summary").click();
-  const other = await open(page, "Другие параметры");
-  await other.getByLabel("Только отсутствующие в коллекции").check();
+  const other = await open(page, "Other Filters");
+  await other.getByLabel("Not in my collection").check();
   await expect(stage).toHaveValue("");
   await expect(rows(page)).toHaveCount(characters.length - owned.length);
   await expect(page.locator("#result")).toHaveText(
@@ -347,7 +347,7 @@ test("stage filters match only owned models; every filter shows the actual count
   );
   await stage.selectOption("primed");
   await expect(
-    other.getByLabel("Только отсутствующие в коллекции"),
+    other.getByLabel("Not in my collection"),
   ).not.toBeChecked();
   await expect(rows(page)).toHaveCount(2);
   await page.locator("#catalog-screen .catalog-tools").scrollIntoViewIfNeeded();
@@ -378,14 +378,14 @@ test("role icons filter any/all, compose with ownership and search, show counts 
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await ready(page);
-  const group = await open(page, "Роли"),
-    options = group.getByRole("group", { name: "Фильтр по ролям" });
+  const group = await open(page, "Roles"),
+    options = group.getByRole("group", { name: "Filter by role" });
   const support = options.getByRole("button", {
-      name: "Поддержка",
+      name: "Support",
       exact: true,
     }),
     hunter = options.getByRole("button", {
-      name: "Охотник за носителями",
+      name: "Extract Hunter",
       exact: true,
     });
   const assignments = require("../../data/character-roles.json").characters;
@@ -400,7 +400,7 @@ test("role icons filter any/all, compose with ownership and search, show counts 
       .map((c) => c.slug);
   await expect(options).toHaveText("");
   await support.hover();
-  await expect(page.getByRole("tooltip")).toContainText("Поддержка");
+  await expect(page.getByRole("tooltip")).toContainText("Support");
   await support.click();
   await expect(support).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => slugs(page)).toEqual(expected(["support"]));
@@ -417,26 +417,26 @@ test("role icons filter any/all, compose with ownership and search, show counts 
   await expect(support).toHaveAttribute("aria-pressed", "true");
   await page.goForward();
   await expect(hunter).toHaveAttribute("aria-pressed", "true");
-  await group.getByLabel("Все выбранные роли", { exact: true }).check();
+  await group.getByLabel("Match all selected roles", { exact: true }).check();
   await expect
     .poll(() => slugs(page))
     .toEqual(expected(["support", "extract-hunter"], true));
-  await expect(page.locator("#result")).toHaveText(/^0 записей/);
-  await group.getByLabel("Все выбранные роли", { exact: true }).uncheck();
+  await expect(page.locator("#result")).toHaveText(/^0 entries/);
+  await group.getByLabel("Match all selected roles", { exact: true }).uncheck();
   await page.locator("#only-owned").check();
   await expect.poll(() => slugs(page)).toEqual(["black-cat", "wong"]);
-  await expect(page.locator("#result")).toHaveText(/^2 записи · есть у меня/);
+  await expect(page.locator("#result")).toHaveText(/^2 entries · owned/);
   await page.locator("#search").fill("Wong");
   await expect.poll(() => slugs(page)).toEqual(["wong"]);
-  await expect(page.locator("#result")).toHaveText(/^1 запись/);
+  await expect(page.locator("#result")).toHaveText(/^1 entry/);
   await page.reload();
-  const restored = await open(page, "Роли");
+  const restored = await open(page, "Roles");
   await expect(
-    restored.getByRole("button", { name: "Поддержка", exact: true }),
+    restored.getByRole("button", { name: "Support", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => slugs(page)).toEqual(["wong"]);
   await restored
-    .getByRole("button", { name: "Снять выбор ролей", exact: true })
+    .getByRole("button", { name: "Clear roles", exact: true })
     .click();
   await expect(page.locator("#only-owned")).toBeChecked();
   await expect(page.locator("#search")).toHaveValue("Wong");
@@ -448,7 +448,7 @@ test("role icons filter any/all, compose with ownership and search, show counts 
     .click();
   await expect(rows(page)).toHaveCount(characters.length);
   await expect(options.getByRole("button", { pressed: true })).toHaveCount(0);
-  const all = group.getByLabel("Все выбранные роли", { exact: true });
+  const all = group.getByLabel("Match all selected roles", { exact: true });
   await expect(all).not.toBeChecked();
   await support.click();
   await page.keyboard.press("Escape");

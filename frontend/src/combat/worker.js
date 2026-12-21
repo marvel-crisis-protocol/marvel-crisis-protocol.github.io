@@ -5,6 +5,6 @@ self.onmessage = ({ data }) => {
       result: compare(data.first, data.second, data.options),
     });
   } catch (error) {
-    self.postMessage({ error: error.message || "Не удалось рассчитать урон" });
+    self.postMessage({ error: error.message || "Could not calculate damage" });
   }
 };

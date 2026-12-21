@@ -112,7 +112,7 @@ async function native(page, texts = ["ULTIMATE SPIDER-MAN"]) {
               return new Promise((resolve) => (window.__resolveOCR = resolve));
             if (window.__ocrError) {
               window.__ocrError = false;
-              throw Error("Размытое фото");
+              throw Error("Blurry photo");
             }
             return {
               text: window.__nextTexts.shift() || texts[0],
@@ -157,7 +157,7 @@ async function paste(page, text) {
   await page.evaluate(() => MCPStores.photoImport.toggleManual());
   await d.locator("#photo-recognized-text").fill(text);
   await d
-    .getByRole("button", { name: "Найти названия в тексте", exact: true })
+    .getByRole("button", { name: "Find Card Names in Text", exact: true })
     .click();
 }
 function fixtureMatch(status = "active") {
@@ -173,14 +173,14 @@ function fixtureMatch(status = "active") {
     score: { mine: 0, opponent: 0 },
     priority: "unknown",
     mine: {
-      name: "Я",
+      name: "Me",
       affiliation: "",
       leader: null,
       fighters: [],
       tactics: [],
     },
     opponent: {
-      name: "Противник",
+      name: "Opponent",
       affiliation: "",
       leader: null,
       fighters: [],
@@ -226,7 +226,7 @@ test("native camera contract: confirmation, additive roster, saved persistence a
   await openRoster(page);
   await openScanner(page);
   await page
-    .getByRole("button", { name: "Сфотографировать", exact: true })
+    .getByRole("button", { name: "Take Photo", exact: true })
     .click();
   await expect(page.locator('[data-photo-card="black-cat"]')).toBeVisible();
   expect(await page.evaluate(() => MCPStores.rosters.draft.characters)).toEqual(
@@ -234,9 +234,9 @@ test("native camera contract: confirmation, additive roster, saved persistence a
   );
   await expect(
     page.locator('[data-photo-card="ultimate-spider-man"]'),
-  ).toContainText("Уже есть");
+  ).toContainText("Already added");
   await page
-    .getByRole("button", { name: "Добавить в ростер", exact: true })
+    .getByRole("button", { name: "Add to Roster", exact: true })
     .click();
   await expect(page.locator("#photo-import-dialog")).not.toBeVisible();
   expect(await page.evaluate(() => MCPStores.rosters.draft.characters)).toEqual(
@@ -271,11 +271,11 @@ for (const [kind, text, slug] of [
     await openRoster(page);
     await openScanner(page, kind);
     await page
-      .getByRole("button", { name: "Загрузить фото", exact: true })
+      .getByRole("button", { name: "Upload Photo", exact: true })
       .click();
     await expect(page.locator(`[data-photo-card="${slug}"]`)).toBeVisible();
     await page
-      .getByRole("button", { name: "Добавить в ростер", exact: true })
+      .getByRole("button", { name: "Add to Roster", exact: true })
       .click();
     expect(
       await page.evaluate((kind) => MCPStores.rosters.draft[kind], kind),
@@ -293,12 +293,12 @@ test("uncertain names are preselected; keyboard catalogue search adds missing ch
   await openRoster(page);
   await openScanner(page);
   await page
-    .getByRole("button", { name: "Сфотографировать", exact: true })
+    .getByRole("button", { name: "Take Photo", exact: true })
     .click();
   const row = page.locator('[data-photo-card="spider-man-noir"]');
-  await expect(row).toContainText("Проверьте название");
+  await expect(row).toContainText("Check card name");
   await expect(
-    page.getByRole("button", { name: "Добавить в ростер", exact: true }),
+    page.getByRole("button", { name: "Add to Roster", exact: true }),
   ).toBeEnabled();
   await expect(row.getByRole("checkbox")).toBeChecked();
   const q = page.locator("#photo-card-search");
@@ -307,7 +307,7 @@ test("uncertain names are preselected; keyboard catalogue search adds missing ch
   await q.press("Enter");
   await expect(page.locator('[data-photo-card="wong"]')).toBeVisible();
   await page
-    .getByRole("button", { name: "Добавить в ростер", exact: true })
+    .getByRole("button", { name: "Add to Roster", exact: true })
     .click();
   expect(await page.evaluate(() => MCPStores.rosters.draft.characters)).toEqual(
     ["ultimate-spider-man", "hulk", "spider-man-noir", "wong"],
@@ -321,20 +321,20 @@ test("multiple native photos deduplicate, preserve explicit unchecks and remove 
   await native(page, ["BLACK CAT", "BLACK CAT\nWONG"]);
   await openRoster(page);
   await openScanner(page);
-  await page.getByRole("button", { name: "Загрузить фото", exact: true }).click();
+  await page.getByRole("button", { name: "Upload Photo", exact: true }).click();
   const cat = page.locator('[data-photo-card="black-cat"]');
   await expect(cat).toBeVisible();
   await cat.getByRole("checkbox").uncheck();
-  await page.getByRole("button", { name: "Загрузить фото", exact: true }).click();
+  await page.getByRole("button", { name: "Upload Photo", exact: true }).click();
   await expect(page.locator(".photo-source")).toHaveCount(2);
   await expect(cat.getByRole("checkbox")).not.toBeChecked();
   await expect(page.locator('[data-photo-card="wong"]')).toBeVisible();
   await page
-    .getByRole("button", { name: "Убрать фото 2", exact: true })
+    .getByRole("button", { name: "Remove photo 2", exact: true })
     .click();
   await expect(page.locator('[data-photo-card="wong"]')).toHaveCount(0);
   await page
-    .getByRole("button", { name: "Закрыть распознавание", exact: true })
+    .getByRole("button", { name: "Close photo import", exact: true })
     .click();
   expect(
     await page.evaluate(() => MCPStores.rosters.draft.characters.length),
@@ -353,7 +353,7 @@ test("camera cancellation and errors keep the draft unchanged and allow gallery 
       (window.__chooseError = { code: "SCAN_CANCELLED", message: "Cancelled" }),
   );
   await page
-    .getByRole("button", { name: "Сфотографировать", exact: true })
+    .getByRole("button", { name: "Take Photo", exact: true })
     .click();
   await expect(page.locator(".photo-progress")).toHaveCount(0);
   await expect(page.locator(".photo-error")).toHaveCount(0);
@@ -361,14 +361,14 @@ test("camera cancellation and errors keep the draft unchanged and allow gallery 
     () =>
       (window.__chooseError = {
         code: "PHOTO_PICK_FAILED",
-        message: "Камера недоступна",
+        message: "Camera unavailable",
       }),
   );
   await page
-    .getByRole("button", { name: "Сфотографировать", exact: true })
+    .getByRole("button", { name: "Take Photo", exact: true })
     .click();
-  await expect(page.locator(".photo-error")).toContainText("Камера недоступна");
-  await page.getByRole("button", { name: "Загрузить фото", exact: true }).click();
+  await expect(page.locator(".photo-error")).toContainText("Camera unavailable");
+  await page.getByRole("button", { name: "Upload Photo", exact: true }).click();
   await expect(page.locator('[data-photo-card="black-cat"]')).toBeVisible();
 });
 
@@ -381,11 +381,11 @@ test("late native OCR after cancel cannot mutate another roster section", async 
   await openScanner(page);
   await page.evaluate(() => (window.__deferOCR = true));
   await page
-    .getByRole("button", { name: "Сфотографировать", exact: true })
+    .getByRole("button", { name: "Take Photo", exact: true })
     .click();
   await expect(page.locator(".photo-progress")).toBeVisible();
   await page
-    .getByRole("button", { name: "Отменить распознавание", exact: true })
+    .getByRole("button", { name: "Cancel Scan", exact: true })
     .click();
   await openScanner(page, "tactics");
   await page.evaluate(() => {
@@ -407,12 +407,12 @@ test("unreadable native image remains retryable and rotation is passed to the pl
   await openScanner(page);
   await page.evaluate(() => (window.__ocrError = true));
   await page
-    .getByRole("button", { name: "Сфотографировать", exact: true })
+    .getByRole("button", { name: "Take Photo", exact: true })
     .click();
-  await expect(page.locator(".photo-source")).toContainText("Не прочитано");
+  await expect(page.locator(".photo-source")).toContainText("Failed to read");
   await page
     .getByRole("button", {
-      name: "Повернуть фото 1 вправо и распознать снова",
+      name: "Rotate photo 1 right and rescan",
       exact: true,
     })
     .click();
@@ -457,7 +457,7 @@ for (const [kind, file, expected] of [
     await openRoster(page);
     await openScanner(page, kind);
     await page
-      .locator('input[aria-label="Фотографии карт"]')
+      .locator('input[aria-label="Card photos"]')
       .setInputFiles(image(file));
     await expect(page.locator(".photo-progress")).toHaveCount(0, {
       timeout: 100000,
@@ -470,7 +470,7 @@ for (const [kind, file, expected] of [
         await row.getByRole("checkbox").check();
     }
     await page
-      .getByRole("button", { name: "Добавить в ростер", exact: true })
+      .getByRole("button", { name: "Add to Roster", exact: true })
       .click();
     const slugs = await page.evaluate(
       (kind) => MCPStores.rosters.draft[kind],
@@ -489,17 +489,17 @@ test("bad uploads are explained without discarding an earlier successful result"
   await openRoster(page);
   await openScanner(page);
   await page
-    .getByRole("button", { name: "Сфотографировать", exact: true })
+    .getByRole("button", { name: "Take Photo", exact: true })
     .click();
   await expect(page.locator('[data-photo-card="black-cat"]')).toBeVisible();
   // Use the browser upload handler in this native-contract context to exercise validation.
-  await page.locator('input[aria-label="Фотографии карт"]').setInputFiles({
+  await page.locator('input[aria-label="Card photos"]').setInputFiles({
     name: "not-a-photo.svg",
     mimeType: "image/svg+xml",
     buffer: Buffer.from("<svg/>"),
   });
   await expect(page.locator(".photo-error")).toContainText(
-    "Выберите фотографию",
+    "Choose a photo",
   );
   await expect(page.locator('[data-photo-card="black-cat"]')).toBeVisible();
 });
@@ -514,10 +514,10 @@ test("keyboard focus, Escape return, named controls and accessibility in scanner
   await opener.focus();
   await opener.press("Enter");
   await expect(
-    page.getByRole("button", { name: "Сфотографировать", exact: true }),
+    page.getByRole("button", { name: "Take Photo", exact: true }),
   ).toBeFocused();
   await page
-    .getByRole("button", { name: "Сфотографировать", exact: true })
+    .getByRole("button", { name: "Take Photo", exact: true })
     .click();
   await expect(page.locator('[data-photo-card="black-cat"]')).toBeVisible();
   expect(summarize(await axeScan(page))).toEqual([]);
@@ -542,7 +542,7 @@ test("Pixel-sized layout preserves complete controls, scrolling and a visible co
     await openRoster(page);
     await openScanner(page, "crises");
     await page
-      .getByRole("button", { name: "Сфотографировать", exact: true })
+      .getByRole("button", { name: "Take Photo", exact: true })
       .click();
     await expect(
       page.locator(`[data-photo-card="${secure.slug}"]`),
@@ -554,7 +554,7 @@ test("Pixel-sized layout preserves complete controls, scrolling and a visible co
       }),
     ).toBe(true);
     const apply = page.getByRole("button", {
-      name: "Добавить в ростер",
+      name: "Add to Roster",
       exact: true,
     });
     await expect(apply).toBeInViewport();
@@ -581,11 +581,11 @@ test("active opponent character import preserves HP/power and one undo removes t
   await openBattle(page);
   await openScanner(page, "characters", "battle", "opponent");
   await page
-    .getByRole("button", { name: "Сфотографировать", exact: true })
+    .getByRole("button", { name: "Take Photo", exact: true })
     .click();
   await expect(page.locator('[data-photo-card="black-cat"]')).toBeVisible();
   await page
-    .getByRole("button", { name: "Добавить в бой", exact: true })
+    .getByRole("button", { name: "Add to Battle", exact: true })
     .click();
   await expect(page.locator("#photo-import-dialog")).not.toBeVisible();
   const fighters = await page.evaluate(
@@ -611,10 +611,10 @@ test("battle tactics stay unplayed on import and existing played cards are untou
   await native(page, ["FALL BACK\nCLONE SAGA"]);
   await openBattle(page);
   await openScanner(page, "tactics", "battle", "opponent");
-  await page.getByRole("button", { name: "Загрузить фото", exact: true }).click();
+  await page.getByRole("button", { name: "Upload Photo", exact: true }).click();
   await expect(page.locator('[data-photo-card="clone-saga"]')).toBeVisible();
   await page
-    .getByRole("button", { name: "Добавить в бой", exact: true })
+    .getByRole("button", { name: "Add to Battle", exact: true })
     .click();
   const tactics = await page.evaluate(
     () => MCPStores.battle.current.opponent.tactics,
@@ -642,19 +642,19 @@ test("battle crisis scan filters type, warns before replacement and keeps the ot
     .locator('.mission-choice[data-kind="secure"] [data-photo-kind="crises"]')
     .click();
   await page
-    .getByRole("button", { name: "Сфотографировать", exact: true })
+    .getByRole("button", { name: "Take Photo", exact: true })
     .click();
   await expect(
     page.locator(`[data-photo-card="${secure.slug}"]`),
   ).toBeVisible();
   await expect(page.locator("#photo-import-dialog")).toContainText(
-    "Будут заменены миссии",
+    "Missions to be replaced",
   );
   await expect(
     page.locator(`[data-photo-card="${otherExtract.slug}"]`),
-  ).toContainText("Другой тип кризиса");
+  ).toContainText("Different crisis type");
   await page
-    .getByRole("button", { name: "Добавить в бой", exact: true })
+    .getByRole("button", { name: "Add to Battle", exact: true })
     .click();
   expect(await page.evaluate(() => MCPStores.battle.current.secure.slug)).toBe(
     secure.slug,
@@ -673,16 +673,16 @@ test("own-side photo scan cannot import a character outside the saved source ros
   await page.locator('[data-bt="team"][data-side="mine"]').first().click();
   await openScanner(page, "characters", "battle", "mine");
   await page
-    .getByRole("button", { name: "Сфотографировать", exact: true })
+    .getByRole("button", { name: "Take Photo", exact: true })
     .click();
   await expect(page.locator('[data-photo-card="black-cat"]')).toContainText(
-    "Нет в ростере этой стороны",
+    "Not in this side's roster",
   );
   await expect(
     page.locator('[data-photo-card="black-cat"] input'),
   ).toBeDisabled();
   await page
-    .getByRole("button", { name: "Добавить в бой", exact: true })
+    .getByRole("button", { name: "Add to Battle", exact: true })
     .click();
   await expect(page.locator("#photo-import-dialog")).not.toBeVisible();
   expect(
@@ -702,7 +702,7 @@ test("cancelling a real running WASM worker releases it and a new scan still wor
   await openRoster(page);
   await openScanner(page, "characters");
   await page
-    .locator('input[aria-label="Фотографии карт"]')
+    .locator('input[aria-label="Card photos"]')
     .setInputFiles(image("characters.jpg"));
   await page.waitForFunction(
     () => !!MCPStores.photoImport.recognizer.worker,
@@ -710,19 +710,19 @@ test("cancelling a real running WASM worker releases it and a new scan still wor
     { timeout: 45000 },
   );
   await page
-    .getByRole("button", { name: "Отменить распознавание", exact: true })
+    .getByRole("button", { name: "Cancel Scan", exact: true })
     .click();
   await expect(page.locator("#photo-import-dialog")).not.toBeVisible();
   await openScanner(page, "tactics");
   await page
-    .locator('input[aria-label="Фотографии карт"]')
+    .locator('input[aria-label="Card photos"]')
     .setInputFiles(image("tactic.jpg"));
   await expect(page.locator(".photo-progress")).toHaveCount(0, {
     timeout: 90000,
   });
   await expect(page.locator('[data-photo-card="clone-saga"]')).toBeVisible();
   await page
-    .getByRole("button", { name: "Закрыть распознавание", exact: true })
+    .getByRole("button", { name: "Close photo import", exact: true })
     .click();
   expect(
     await page.evaluate(() => MCPStores.photoImport.recognizer.pending.size),
@@ -742,7 +742,7 @@ for (const target of ["roster", "battle", "new roster"]) {
       else if (target === "roster") await openRoster(page);
       else await page.goto(origin + "#screen=rosters");
       const opener = target === "new roster"
-        ? page.getByRole("button", { name: "Ростер по фото", exact: true })
+        ? page.getByRole("button", { name: "Photo Import", exact: true })
         : page.locator(`[data-photo-target="${target}"][data-photo-kind="characters"]${target === "battle" ? '[data-photo-side="opponent"]' : ''}`).first();
       await opener.click();
       const dialog = page.locator("#photo-import-dialog");
@@ -752,7 +752,7 @@ for (const target of ["roster", "battle", "new roster"]) {
       await expect(dialog.locator(".photo-result-heading")).toHaveCount(0);
       await expect(dialog.locator(".photo-manual-search")).toHaveCount(0);
       expect(await page.evaluate(() => __nativeCalls)).toEqual([]);
-      await dialog.getByRole("button", { name: source === "camera" ? "Сфотографировать" : "Загрузить фото", exact: true }).click();
+      await dialog.getByRole("button", { name: source === "camera" ? "Take Photo" : "Upload Photo", exact: true }).click();
       await expect(dialog.locator('[data-photo-card="black-cat"]')).toBeVisible();
       expect(await page.evaluate(() => __nativeCalls.filter(c => c.method === "choosePhotos").map(c => c.args.source))).toEqual([source]);
     });
@@ -766,11 +766,11 @@ test("empty roster name is highlighted, focused and explained until corrected", 
   await page.locator('[data-rs="save"]').click();
   await expect(name).toHaveAttribute("aria-invalid", "true");
   await expect(name).toBeFocused();
-  await expect(page.locator("#editor-name-error")).toHaveText("Введите название ростера.");
+  await expect(page.locator("#editor-name-error")).toHaveText("Enter a roster name.");
   await page.locator("#editor-affiliation").selectOption({ index: 1 });
   await expect(name).toHaveAttribute("aria-invalid", "true");
-  await name.fill("Исправленный ростер");
+  await name.fill("Fixed roster");
   await expect(name).not.toHaveAttribute("aria-invalid", "true");
   await page.locator('[data-rs="save"]').click();
-  await expect(page.locator('[data-rs="edit"]').filter({ hasText: "Исправленный ростер" }).first()).toBeVisible();
+  await expect(page.locator('[data-rs="edit"]').filter({ hasText: "Fixed roster" }).first()).toBeVisible();
 });

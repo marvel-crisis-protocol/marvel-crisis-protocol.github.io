@@ -5,9 +5,9 @@ import { UIIcon } from "../ui-icons.jsx";
 import { useDialogBackdrop } from "../dialog-backdrop.js";
 import { PHOTO_LIMIT } from "./recognizer.js";
 const labels = {
-  characters: ["Персонажи", "персонажей"],
-  tactics: ["Тактики", "тактики"],
-  crises: ["Кризисы", "кризисы"],
+  characters: ["Characters", "characters"],
+  tactics: ["Tactics", "tactics"],
+  crises: ["Crises", "crises"],
 };
 export const PhotoButton = observer(function PhotoButton({
   type = "roster",
@@ -15,7 +15,7 @@ export const PhotoButton = observer(function PhotoButton({
   side = "opponent",
   mission = null,
   className = "",
-  label = "По фото",
+  label = "From Photo",
 }) {
   const actualKind = kind || rosters.tab;
   const unavailable =
@@ -34,7 +34,7 @@ export const PhotoButton = observer(function PhotoButton({
       data-photo-kind={actualKind}
       data-photo-target={type}
       data-photo-side={type === "battle" ? side : undefined}
-      aria-label={`Добавить ${labels[actualKind][1]} по фото${type === "battle" ? " · " + battle.label(side) : " в ростер"}`}
+      aria-label={`Add ${labels[actualKind][1]} from photo${type === "battle" ? " · " + battle.label(side) : " to roster"}`}
       onClick={(event) => {
         event.stopPropagation();
         type === "roster"
@@ -77,7 +77,7 @@ const ManualSearch = observer(function ManualSearch() {
       }}
     >
       <label htmlFor="photo-card-search">
-        Не нашлось? Добавьте из каталога
+        Missing a card? Add from catalog
       </label>
       <div className="photo-search-input">
         <UIIcon name="search" />
@@ -93,7 +93,7 @@ const ManualSearch = observer(function ManualSearch() {
               ? `photo-option-${items[active].slug}`
               : undefined
           }
-          placeholder="Начните вводить название…"
+          placeholder="Start typing a name…"
           value={scan.query}
           disabled={disabled}
           onFocus={() => setOpen(true)}
@@ -126,7 +126,7 @@ const ManualSearch = observer(function ManualSearch() {
         id="photo-card-suggestions"
         ref={list}
         role="listbox"
-        aria-label="Карты из каталога"
+        aria-label="Catalog cards"
         hidden={!open || !scan.query.trim()}
       >
         {items.map((c, i) => (
@@ -146,12 +146,12 @@ const ManualSearch = observer(function ManualSearch() {
               {c.alterEgo && <small>{c.alterEgo}</small>}
             </span>
             {scan.rows.some((r) => r.slug === c.slug) && (
-              <small>В списке</small>
+              <small>In list</small>
             )}
           </button>
         ))}
         {!items.length && (
-          <p className="muted">Совпадений нет. Попробуйте другое название.</p>
+          <p className="muted">No matches. Try a different name.</p>
         )}
       </div>
     </div>
@@ -171,7 +171,7 @@ const RecognizedRow = observer(function RecognizedRow({ row }) {
           type="checkbox"
           checked={row.checked && !problem}
           disabled={!!problem || existing || scan.busy || scan.applying}
-          aria-label={`Добавить ${row.name}`}
+          aria-label={`Add ${row.name}`}
           onChange={(e) => scan.toggleRow(row.key, e.target.checked)}
         />
         {c?.portrait ? (
@@ -205,28 +205,28 @@ const RecognizedRow = observer(function RecognizedRow({ row }) {
       </label>
       <div className="photo-result-status">
         {existing ? (
-          <span className="photo-already">Уже есть</span>
+          <span className="photo-already">Already added</span>
         ) : problem && !row.ambiguous ? (
           <span className="photo-warning">{problem}</span>
         ) : !row.exact || row.ambiguous ? (
           <span className="photo-warning">
-            {row.ambiguous ? "Нужно уточнить карту" : "Проверьте название"}
+            {row.ambiguous ? "Needs confirmation" : "Check card name"}
           </span>
         ) : (
-          <span className="photo-exact">Название совпало</span>
+          <span className="photo-exact">Exact match</span>
         )}
       </div>
       {(!row.exact || row.ambiguous) && (
         <label className="photo-correction">
-          Подходящая карта
+          Matching card
           <select
             value={row.slug || ""}
             disabled={scan.busy || scan.applying}
             onChange={(e) => scan.chooseRow(row.key, e.target.value)}
-            aria-label={`Уточнить: ${row.evidence[0]?.text || row.name}`}
+            aria-label={`Confirm match: ${row.evidence[0]?.text || row.name}`}
           >
             <option value="" disabled>
-              Выберите карту…
+              Select a card…
             </option>
             {row.options.map((o) => (
               <option key={o.slug} value={o.slug}>
@@ -235,7 +235,9 @@ const RecognizedRow = observer(function RecognizedRow({ row }) {
               </option>
             ))}
           </select>
-          {row.evidence[0] && <small>На фото: «{row.evidence[0].text}»</small>}
+          {row.evidence[0] && (
+            <small>In photo: "{row.evidence[0].text}"</small>
+          )}
         </label>
       )}
     </li>
@@ -304,17 +306,17 @@ export const PhotoImportModal = observer(function PhotoImportModal() {
           <div className="dialog-heading photo-heading">
             <div>
               <span className="eyebrow">{scan.state.title}</span>
-              <h2 id="photo-import-title">{labels[kind][0]} по фото</h2>
+              <h2 id="photo-import-title">{labels[kind][0]} · Photo Import</h2>
               <p id="photo-import-description">
                 {choosing
-                  ? "Сфотографируйте карты или загрузите готовое фото."
-                  : "Проверьте найденные карты перед добавлением."}
+                  ? "Take a photo of your cards or upload an existing image."
+                  : "Review the recognized cards before adding."}
               </p>
             </div>
             <button
               type="button"
               className="quiet close"
-              aria-label="Закрыть распознавание"
+              aria-label="Close photo import"
               disabled={scan.applying}
               onClick={scan.close}
             >
@@ -340,7 +342,7 @@ export const PhotoImportModal = observer(function PhotoImportModal() {
                 }
               >
                 <UIIcon name="camera" />
-                Сфотографировать
+                Take Photo
               </button>
               <button
                 type="button"
@@ -352,13 +354,13 @@ export const PhotoImportModal = observer(function PhotoImportModal() {
                 }
               >
                 <UIIcon name="image" />
-                Загрузить фото
+                Upload Photo
               </button>
               <input
                 ref={camera}
                 className="sr-only"
                 tabIndex={-1}
-                aria-label="Сфотографировать карты"
+                aria-label="Take photo of cards"
                 type="file"
                 accept="image/*"
                 capture="environment"
@@ -371,7 +373,7 @@ export const PhotoImportModal = observer(function PhotoImportModal() {
                 ref={files}
                 className="sr-only"
                 tabIndex={-1}
-                aria-label="Фотографии карт"
+                aria-label="Card photos"
                 type="file"
                 accept="image/*"
                 multiple
@@ -389,10 +391,11 @@ export const PhotoImportModal = observer(function PhotoImportModal() {
             {!choosing && (
               <>
                 <p className="photo-hint">
-                  Снимайте сторону с названием, без бликов; мелкие карты лучше
-                  фотографировать по 2–4 за раз. Можно добавить несколько
-                  снимков — повторы объединим. Фотографии обрабатываются на этом
-                  устройстве, правила берём из каталога приложения.
+                  Photograph the side with the card title, avoiding glare;
+                  smaller cards scan best 2–4 at a time. You can add multiple
+                  photos — duplicates are merged automatically. Photos are
+                  processed locally on this device, and card rules come from the
+                  app catalog.
                 </p>
                 {scan.busy && (
                   <div
@@ -404,14 +407,14 @@ export const PhotoImportModal = observer(function PhotoImportModal() {
                     <progress
                       max="1"
                       value={scan.progress}
-                      aria-label="Распознавание фотографий"
+                      aria-label="Recognizing photos"
                     />
                   </div>
                 )}
                 {!!scan.photos.length && (
                   <div
                     className="photo-sources"
-                    aria-label="Добавленные фотографии"
+                    aria-label="Added photos"
                   >
                     {scan.photos.map((p, i) => (
                       <article className="photo-source" key={p.id}>
@@ -419,7 +422,7 @@ export const PhotoImportModal = observer(function PhotoImportModal() {
                           {p.preview ? (
                             <img
                               src={p.preview}
-                              alt={`Фото ${i + 1}: ${p.name}`}
+                              alt={`Photo ${i + 1}: ${p.name}`}
                               style={{ transform: `rotate(${p.rotation}deg)` }}
                             />
                           ) : (
@@ -427,14 +430,14 @@ export const PhotoImportModal = observer(function PhotoImportModal() {
                           )}
                         </div>
                         <strong>
-                          {p.textOnly ? "Текст" : `Фото ${i + 1}`}
+                          {p.textOnly ? "Text" : `Photo ${i + 1}`}
                         </strong>
                         <small className={p.error ? "photo-warning" : ""}>
                           {p.error
-                            ? "Не прочитано"
+                            ? "Failed to read"
                             : p.result
-                              ? "Обработано"
-                              : "Обрабатывается…"}
+                              ? "Processed"
+                              : "Processing…"}
                         </small>
                         {p.error && (
                           <p className="photo-source-error" role="alert">
@@ -448,7 +451,7 @@ export const PhotoImportModal = observer(function PhotoImportModal() {
                                 type="button"
                                 disabled={scan.busy || scan.applying}
                                 onClick={() => scan.rotate(p.id, -90)}
-                                aria-label={`Повернуть фото ${i + 1} влево и распознать снова`}
+                                aria-label={`Rotate photo ${i + 1} left and rescan`}
                               >
                                 ↶ 90°
                               </button>
@@ -456,7 +459,7 @@ export const PhotoImportModal = observer(function PhotoImportModal() {
                                 type="button"
                                 disabled={scan.busy || scan.applying}
                                 onClick={() => scan.rotate(p.id, 90)}
-                                aria-label={`Повернуть фото ${i + 1} вправо и распознать снова`}
+                                aria-label={`Rotate photo ${i + 1} right and rescan`}
                               >
                                 ↷ 90°
                               </button>
@@ -467,17 +470,17 @@ export const PhotoImportModal = observer(function PhotoImportModal() {
                             className="quiet"
                             disabled={scan.busy || scan.applying}
                             onClick={() => scan.removePhoto(p.id)}
-                            aria-label={`Убрать фото ${i + 1}`}
+                            aria-label={`Remove photo ${i + 1}`}
                           >
                             <UIIcon name="close" />
                           </button>
                         </div>
                         {p.result && (
                           <details className="photo-raw">
-                            <summary>Прочитанный текст</summary>
+                            <summary>Recognized text</summary>
                             <pre>
                               {String(p.result.text || "").slice(0, 12000) ||
-                                "Текст не найден"}
+                                "No text detected"}
                             </pre>
                           </details>
                         )}
@@ -488,18 +491,18 @@ export const PhotoImportModal = observer(function PhotoImportModal() {
                 {scan.target.type === "battle" && (
                   <div className="photo-battle-note">
                     {kind === "crises"
-                      ? "Для боя выберите по одной карте Secure и Extract. Выбранные кризисы заменят текущие миссии."
-                      : `${scan.deps.battle.label(scan.target.side)}: добавляем в отряд этой партии. Существующие бойцы, HP и сыгранные тактики сохранятся.`}
+                      ? "Select one Secure card and one Extract card for the battle. Selected crises will replace the current missions."
+                      : `${scan.deps.battle.label(scan.target.side)}: adding to this battle's squad. Existing characters, HP, and played tactics will be kept.`}
                   </div>
                 )}
                 <div className="photo-result-heading">
-                  <h3>Найдено: {scan.rows.length}</h3>
+                  <h3>Found: {scan.rows.length}</h3>
                   <span>
-                    Выбрано {scan.selected.length} · новых {scan.pendingCount}
+                    Selected {scan.selected.length} · new {scan.pendingCount}
                   </span>
                 </div>
                 {scan.rows.length ? (
-                  <ul className="photo-results" aria-label="Распознанные карты">
+                  <ul className="photo-results" aria-label="Recognized cards">
                     {scan.rows.map((row) => (
                       <RecognizedRow key={row.key} row={row} />
                     ))}
@@ -509,14 +512,14 @@ export const PhotoImportModal = observer(function PhotoImportModal() {
                     <UIIcon name="camera" />
                     <p>
                       {scan.photos.length && !scan.busy
-                        ? "Не удалось уверенно найти названия. Снимите карты ближе, поверните фото или добавьте недостающее через поиск."
-                        : "Сфотографируйте карты — найденные названия появятся здесь."}
+                        ? "Couldn't confidently match any card names. Take a closer photo, rotate the image, or add missing cards via search."
+                        : "Take a photo of your cards — recognized names will appear here."}
                     </p>
                   </div>
                 )}
                 {!!scan.missionChanges.length && (
                   <div className="notice">
-                    <strong>Будут заменены миссии:</strong>
+                    <strong>Missions to be replaced:</strong>
                     {scan.missionChanges.map((text) => (
                       <p key={text}>{text}</p>
                     ))}
@@ -531,9 +534,9 @@ export const PhotoImportModal = observer(function PhotoImportModal() {
                       scan.toggleManual();
                   }}
                 >
-                  <summary>Вставить уже распознанный текст</summary>
+                  <summary>Paste recognized text</summary>
                   <label htmlFor="photo-recognized-text">
-                    Названия карт, каждое с новой строки
+                    Card names, one per line
                   </label>
                   <textarea
                     id="photo-recognized-text"
@@ -550,7 +553,7 @@ export const PhotoImportModal = observer(function PhotoImportModal() {
                     }
                     onClick={scan.recognizeText}
                   >
-                    Найти названия в тексте
+                    Find Card Names in Text
                   </button>
                 </details>
               </>
@@ -561,8 +564,8 @@ export const PhotoImportModal = observer(function PhotoImportModal() {
               <div aria-live="polite">
                 <strong>
                   {scan.pendingCount
-                    ? `Добавить: ${scan.pendingCount}`
-                    : "Новые карты не выбраны"}
+                    ? `Add: ${scan.pendingCount}`
+                    : "No new cards selected"}
                 </strong>
                 {scan.selected.length > 0 && scan.selectionProblem && (
                   <small className="photo-warning">
@@ -570,7 +573,7 @@ export const PhotoImportModal = observer(function PhotoImportModal() {
                   </small>
                 )}
                 {!!scan.rows.length && scan.uncertainCount > 0 && (
-                  <small>Проверьте неоднозначные совпадения.</small>
+                  <small>Please review ambiguous matches.</small>
                 )}
               </div>
               <div className="actions">
@@ -579,7 +582,7 @@ export const PhotoImportModal = observer(function PhotoImportModal() {
                   disabled={scan.applying}
                   onClick={scan.close}
                 >
-                  {scan.busy ? "Отменить распознавание" : "Отмена"}
+                  {scan.busy ? "Cancel Scan" : "Cancel"}
                 </button>
                 <button
                   type="button"
@@ -593,10 +596,10 @@ export const PhotoImportModal = observer(function PhotoImportModal() {
                   onClick={scan.apply}
                 >
                   {scan.applying
-                    ? "Добавляю…"
+                    ? "Adding…"
                     : scan.target.type === "roster"
-                      ? "Добавить в ростер"
-                      : "Добавить в бой"}
+                      ? "Add to Roster"
+                      : "Add to Battle"}
                 </button>
               </div>
             </div>

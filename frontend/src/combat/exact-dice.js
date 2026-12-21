@@ -95,7 +95,7 @@ export function addState(
   else map.set(key, { counts, resource, probability, tag, trigger });
   if (map.size > 500000)
     throw Error(
-      "Слишком много различных состояний для точного расчёта этого сочетания",
+      "Too many distinct states for an exact calculation of this matchup",
     );
 }
 export const states = (map) => [...map.values()];

@@ -8,29 +8,29 @@ const mean = (value) =>
 const percent = (value) =>
   value === null || value === undefined ? "—" : number(value) + "%";
 const date = (value) =>
-  new Date(value + "T12:00:00").toLocaleDateString("ru-RU", {
+  new Date(value + "T12:00:00").toLocaleDateString("en-US", {
     day: "2-digit",
     month: "short",
     year: "numeric",
   });
 const signed = (value) => (value > 0 ? "+" + number(value) : number(value));
 const COHORTS = [
-  ["", "Все игроки"],
-  ["25", "p25 и выше"],
-  ["50", "p50 и выше"],
-  ["75", "p75 и выше"],
-  ["90", "p90 и выше"],
-  ["95", "p95 и выше"],
+  ["", "All players"],
+  ["25", "p25 and above"],
+  ["50", "p50 and above"],
+  ["75", "p75 and above"],
+  ["90", "p90 and above"],
+  ["95", "p95 and above"],
 ];
 const PERCENTILES = ["p25", "p50", "p75", "p90", "p95"];
 
 export const TournamentViewTabs = observer(function TournamentViewTabs() {
   const tabs = [
-    ["characters", "Персонажи", "at-view-characters"],
-    ["affiliations", "Аффилиации", "at-view-affiliations"],
+    ["characters", "Characters", "at-view-characters"],
+    ["affiliations", "Affiliations", "at-view-affiliations"],
   ];
   return (
-    <div className="at-view-tabs" role="tablist" aria-label="Разрез архива">
+    <div className="at-view-tabs" role="tablist" aria-label="Archive view">
       {tabs.map(([value, label, id]) => (
         <button
           key={value}
@@ -51,27 +51,27 @@ export const TournamentViewTabs = observer(function TournamentViewTabs() {
 const FactionTable = observer(function FactionTable() {
   const rows = t.affiliationTableRows;
   return (
-    <aside className="at-faction-panel" aria-label="Выбор аффилиации">
+    <aside className="at-faction-panel" aria-label="Choose affiliation">
       <div className="at-panel-top">
         <h2>
-          {"Аффилиации "}
+          {"Affiliations "}
           <span id="at-faction-total">{rows.length}</span>
         </h2>
         <label>
-          {"Сортировка "}
+          {"Sort "}
           <Control
             as="select"
             id="at-faction-sort"
-            aria-label="Сортировка аффилиаций"
+            aria-label="Sort affiliations"
             value={t.affiliationTableSort}
             onChange={(e) => t.setField("affiliationTableSort", e.target.value)}
           >
-            <option value="points">По общим баллам</option>
-            <option value="average">По среднему</option>
-            <option value="p90">По p90 игроков</option>
-            <option value="winRate">По доле побед</option>
-            <option value="results">По выступлениям</option>
-            <option value="name">По названию</option>
+            <option value="points">By total points</option>
+            <option value="average">By average</option>
+            <option value="p90">By player p90</option>
+            <option value="winRate">By win rate</option>
+            <option value="results">By results</option>
+            <option value="name">By name</option>
           </Control>
         </label>
       </div>
@@ -79,11 +79,11 @@ const FactionTable = observer(function FactionTable() {
         <table className="at-faction-table" id="at-faction-table">
           <thead>
             <tr>
-              <th scope="col">{"Аффилиация"}</th>
-              <th scope="col">{"Выступ."}</th>
-              <th scope="col">{"Побед"}</th>
-              <th scope="col">{"Среднее"}</th>
-              <th scope="col" title="90-й процентиль силы игроков">
+              <th scope="col">{"Affiliation"}</th>
+              <th scope="col">{"Results"}</th>
+              <th scope="col">{"Win Rate"}</th>
+              <th scope="col">{"Average"}</th>
+              <th scope="col" title="90th percentile of player rating">
                 {"p90"}
               </th>
             </tr>
@@ -124,9 +124,9 @@ const FactionTable = observer(function FactionTable() {
 const Percentiles = observer(function Percentiles({ profile }) {
   return (
     <section className="at-faction-block" aria-labelledby="at-percentile-title">
-      <h3 id="at-percentile-title">{"Сила игроков аффилиации"}</h3>
+      <h3 id="at-percentile-title">{"Affiliation Player Rating"}</h3>
       <p className="at-faction-note">
-        {`Распределение сглаженной силы игроков этой аффилиации. Сила игрока — его баллы, поделённые на число выступлений плюс ${t.core.ratingPrior} условных: одно удачное выступление не поднимает игрока наверх, а у игрока с десятью и более выступлениями множитель почти не меняется. Процентили считаются по всем игрокам аффилиации, а не по выбранной группе.`}
+        {`Distribution of smoothed player ratings for this affiliation. A player's rating is their points divided by their result count plus ${t.core.ratingPrior} prior results: one lucky event won't shoot a player to the top, while for players with ten or more results the factor barely shifts. Percentiles are computed across all players in the affiliation, not just the selected cohort.`}
       </p>
       <dl className="at-percentile-grid" id="at-faction-percentiles">
         {PERCENTILES.map((key) => (
@@ -144,7 +144,7 @@ const Percentiles = observer(function Percentiles({ profile }) {
       </dl>
       {t.affiliationPercentile ? (
         <p className="at-faction-note" id="at-cohort-note">
-          {`Показаны ${count(profile.cohortPlayers, "игрок", "игрока", "игроков")} с силой не ниже ${mean(profile.cohortThreshold)}.`}
+          {`Showing ${count(profile.cohortPlayers, "player", "players")} with rating at least ${mean(profile.cohortThreshold)}.`}
         </p>
       ) : null}
     </section>
@@ -158,10 +158,10 @@ const Leaderships = observer(function Leaderships({ profile }) {
         className="at-faction-block"
         aria-labelledby="at-leadership-title"
       >
-        <h3 id="at-leadership-title">{"Лидерства"}</h3>
+        <h3 id="at-leadership-title">{"Leadership"}</h3>
         <p className="at-faction-note" id="at-leadership-missing">
           {
-            "Лидерство выбирается на каждую игру и публикуется только в партиях события, которые ещё не собраны. Пока доступны аффилиации ростера, но не выбранное лидерство."
+            "Leadership is chosen per game and only published in event game records, which have not been collected yet. Roster affiliations are available, but chosen Leaderships are not."
           }
         </p>
       </section>
@@ -169,23 +169,23 @@ const Leaderships = observer(function Leaderships({ profile }) {
   const rows = profile.leaderships;
   return (
     <section className="at-faction-block" aria-labelledby="at-leadership-title">
-      <h3 id="at-leadership-title">{"Лидерства"}</h3>
+      <h3 id="at-leadership-title">{"Leadership"}</h3>
       <p className="at-faction-note">
         {
-          "Лидерство выбирается на каждую игру, поэтому счёт ведётся по партиям, а не по выступлениям. Игры без объявленного лидерства собраны отдельной строкой."
+          "Leadership is chosen per game, so counts are per game rather than per event result. Games without a declared Leadership are grouped in a separate row."
         }
       </p>
       <table className="at-leadership-table" id="at-leadership-table">
         <thead>
           <tr>
-            <th scope="col">{"Лидерство"}</th>
-            <th scope="col">{"Игр"}</th>
+            <th scope="col">{"Leadership"}</th>
+            <th scope="col">{"Games"}</th>
             <th scope="col">{"W/L/D"}</th>
-            <th scope="col">{"Побед"}</th>
-            <th scope="col" title="Средняя разница победных очков за игру">
+            <th scope="col">{"Win Rate"}</th>
+            <th scope="col" title="Average VP margin per game">
               {"VP"}
             </th>
-            <th scope="col">{"Игроков"}</th>
+            <th scope="col">{"Players"}</th>
           </tr>
         </thead>
         <tbody>
@@ -194,7 +194,7 @@ const Leaderships = observer(function Leaderships({ profile }) {
               key={(row.leadership || "") + row.faction}
               data-leadership={row.leadership || ""}
             >
-              <th scope="row">{row.leadership || "Без лидерства"}</th>
+              <th scope="row">{row.leadership || "No Leadership"}</th>
               <td>{row.games}</td>
               <td>{`${row.wins}/${row.losses}/${row.draws}`}</td>
               <td>{percent(row.winRate)}</td>
@@ -216,7 +216,7 @@ const TopPlayers = observer(function TopPlayers({ profile }) {
       className="at-faction-block"
       aria-labelledby="at-faction-players-title"
     >
-      <h3 id="at-faction-players-title">{"Сильнейшие игроки"}</h3>
+      <h3 id="at-faction-players-title">{"Top Players"}</h3>
       <ol className="at-faction-players" id="at-faction-players">
         {profile.topPlayers.map((player, position) => (
           <li key={player.id} data-player={player.id}>
@@ -230,12 +230,7 @@ const TopPlayers = observer(function TopPlayers({ profile }) {
                   <small>
                     {[
                       player.country,
-                      count(
-                        player.results,
-                        "выступление",
-                        "выступления",
-                        "выступлений",
-                      ),
+                      count(player.results, "result", "results"),
                       `${player.wins}/${player.losses}/${player.draws}`,
                     ]
                       .filter(Boolean)
@@ -247,7 +242,7 @@ const TopPlayers = observer(function TopPlayers({ profile }) {
                     "at-faction-player-score" +
                     (player.rating < 0 ? " at-negative" : "")
                   }
-                  aria-label={`Сглаженная сила ${mean(player.rating)}`}
+                  aria-label={`Smoothed rating ${mean(player.rating)}`}
                 >
                   {mean(player.rating)}
                 </span>
@@ -263,8 +258,8 @@ const TopPlayers = observer(function TopPlayers({ profile }) {
                       <span>{`${roster.wins}/${roster.losses}/${roster.draws}`}</span>
                       <span>
                         {roster.place === null
-                          ? "место не опубликовано"
-                          : `место ${roster.place} из ${roster.fieldSize}`}
+                          ? "placement not published"
+                          : `place ${roster.place} of ${roster.fieldSize}`}
                       </span>
                       <span
                         className={
@@ -274,11 +269,11 @@ const TopPlayers = observer(function TopPlayers({ profile }) {
                         }
                       >
                         {roster.performancePoints === null
-                          ? "без баллов"
-                          : `${number(roster.performancePoints)} баллов`}
+                          ? "no points"
+                          : `${number(roster.performancePoints)} points`}
                       </span>
                       {roster.variantCount > 1 ? (
-                        <span>{`вариант ${roster.variant} из ${roster.variantCount}`}</span>
+                        <span>{`variant ${roster.variant} of ${roster.variantCount}`}</span>
                       ) : null}
                     </div>
                     {roster.characters.length ? (
@@ -287,7 +282,7 @@ const TopPlayers = observer(function TopPlayers({ profile }) {
                       </p>
                     ) : (
                       <p className="at-faction-roster-characters">
-                        {"Состав не распознан"}
+                        {"Roster not recognized"}
                       </p>
                     )}
                   </li>
@@ -307,19 +302,19 @@ const FactionDetail = observer(function FactionDetail() {
     return (
       <section className="at-faction-detail" aria-live="polite">
         <p id="at-faction-empty">
-          {"Нет выступлений с выбранными странами и фильтрами."}
+          {"No results match the selected countries and filters."}
         </p>
       </section>
     );
   const stats = [
-    ["Выступлений", profile.results],
-    ["Ростеров", profile.rosters],
-    ["Игроков", profile.players],
-    ["Событий", profile.events],
+    ["Results", profile.results],
+    ["Rosters", profile.rosters],
+    ["Players", profile.players],
+    ["Events", profile.events],
     ["W/L/D", `${profile.wins}/${profile.losses}/${profile.draws}`],
-    ["Доля побед", percent(profile.winRate)],
-    ["Баллы", mean(profile.points)],
-    ["Среднее", mean(profile.average)],
+    ["Win Rate", percent(profile.winRate)],
+    ["Points", mean(profile.points)],
+    ["Average", mean(profile.average)],
   ];
   return (
     <section className="at-faction-detail" aria-labelledby="at-faction-title">
@@ -327,11 +322,11 @@ const FactionDetail = observer(function FactionDetail() {
         <h2 id="at-faction-title">{profile.name}</h2>
         <div className="at-faction-controls">
           <label>
-            {"Группа игроков "}
+            {"Player Cohort "}
             <Control
               as="select"
               id="at-faction-cohort"
-              aria-label="Группа игроков по силе"
+              aria-label="Player cohort by percentile"
               value={t.affiliationPercentile}
               onChange={(e) =>
                 t.setField("affiliationPercentile", e.target.value)
@@ -346,17 +341,17 @@ const FactionDetail = observer(function FactionDetail() {
           </label>
           {t.leadershipStatus === "ready" ? (
             <label>
-              {"Лидерство "}
+              {"Leadership "}
               <Control
                 as="select"
                 id="at-faction-leadership"
-                aria-label="Лидерство"
+                aria-label="Leadership"
                 value={t.affiliationLeadership}
                 onChange={(e) =>
                   t.setField("affiliationLeadership", e.target.value)
                 }
               >
-                <option value="">{"Любое лидерство"}</option>
+                <option value="">{"Any Leadership"}</option>
                 {t.leadershipOptions.map((row) => (
                   <option key={row.leadership} value={row.leadership}>
                     {`${row.leadership} (${row.games})`}

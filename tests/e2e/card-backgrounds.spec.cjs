@@ -74,7 +74,7 @@ test("Jarvis textures load for Healthy, Injured, classic and grunt cards; custom
       fullPage: false,
     });
     await page
-      .getByRole("button", { name: "Injured · ранен", exact: true })
+      .getByRole("button", { name: "Injured", exact: true })
       .click();
     await background("injured-2023.png", "2023");
     await expect
@@ -89,25 +89,25 @@ test("Jarvis textures load for Healthy, Injured, classic and grunt cards; custom
       fullPage: false,
     });
     await page
-      .getByRole("button", { name: "Закрыть карточку", exact: true })
+      .getByRole("button", { name: "Close stat card", exact: true })
       .click();
     await open("shuri");
     await background("healthy-classic.png", "classic");
     await page
-      .getByRole("button", { name: "Injured · ранен", exact: true })
+      .getByRole("button", { name: "Injured", exact: true })
       .click();
     await background("injured-classic.png", "classic");
     await page
-      .getByRole("button", { name: "Закрыть карточку", exact: true })
+      .getByRole("button", { name: "Close stat card", exact: true })
       .click();
     await open("hand-ninjas-grunts");
     await background("grunt.png", "grunt");
     await page
-      .getByRole("button", { name: "Обратная сторона", exact: true })
+      .getByRole("button", { name: "Back", exact: true })
       .click();
     await background("grunt.png", "grunt");
     await page
-      .getByRole("button", { name: "Закрыть карточку", exact: true })
+      .getByRole("button", { name: "Close stat card", exact: true })
       .click();
     await open("spider-man-noir");
     await expect(page.locator(".sc-skin-background")).toBeVisible();

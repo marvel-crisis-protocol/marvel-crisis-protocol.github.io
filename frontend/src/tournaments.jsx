@@ -23,7 +23,7 @@ const link = (value) => {
   }
 };
 const date = (value) =>
-  new Date(value + "T12:00:00").toLocaleDateString("ru-RU", {
+  new Date(value + "T12:00:00").toLocaleDateString("en-US", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -40,7 +40,7 @@ const ArchiveCharacter = memo(function ArchiveCharacter({
         type="button"
         data-character={c.id}
         aria-pressed={selected}
-        aria-label={`${c.name} (${c.alterEgo}), всего ${number(c.points)} баллов, среднее ${mean(c.average)}, ${count(c.count, "ростер", "ростера", "ростеров")}, аффилиейшены: ${c.affiliations.join(", ") || "не указаны в каталоге"}`}
+        aria-label={`${c.name} (${c.alterEgo}), total ${number(c.points)} points, average ${mean(c.average)}, ${count(c.count, "roster", "rosters")}, affiliations: ${c.affiliations.join(", ") || "not listed in catalog"}`}
         onClick={(event) => {
           event.stopPropagation();
           t.chooseCharacter(c.id, false);
@@ -58,19 +58,19 @@ const ArchiveCharacter = memo(function ArchiveCharacter({
             {c.alterEgo} · {c.count}
           </small>
           <span className="at-character-affiliations">
-            {c.affiliations.join(" · ") || "Не указаны в каталоге"}
+            {c.affiliations.join(" · ") || "Not listed in catalog"}
           </span>
         </span>
         <span className="at-character-frequency">
           <span
             className={c.points < 0 ? "at-negative" : ""}
-            title="Общие баллы"
+            title="Total points"
           >
             Σ {number(c.points)}
           </span>
           <small
             className={c.average < 0 ? "at-negative" : ""}
-            title="Сглаженное среднее с одним нулевым выступлением; при менее 4 выступлениях — 0"
+            title="Smoothed average with one zero result; 0 if fewer than 4 results"
           >
             Ø {mean(c.average)}
           </small>
@@ -84,8 +84,8 @@ const ArchiveCharacter = memo(function ArchiveCharacter({
         className="at-character-catalog-arrow"
         data-action="catalog-character"
         data-slug={(c.inventoryIds || [c.id])[0]}
-        aria-label={"Открыть " + c.name + " в разделе Персонажи"}
-        title="В раздел Персонажи"
+        aria-label={"Open " + c.name + " in Characters"}
+        title="Open in Characters"
         onClick={(event) => {
           event.stopPropagation();
           actions.openCatalogCharacter((c.inventoryIds || [c.id])[0]);
@@ -113,9 +113,9 @@ export function TournamentCharacters({
     ))
   ) : (
     <div className="at-empty-character">
-      Ничего не найдено.
+      Nothing found.
       <br />
-      Попробуй другое имя.
+      Try another name.
     </div>
   );
 }
@@ -134,7 +134,7 @@ export function TournamentAffiliations({ rows, selected }) {
       <span className="at-affiliation-name">
         <strong>{a.name}</strong>
         <small>
-          {count(a.scoredResults, "выступление", "выступления", "выступлений")}
+          {count(a.scoredResults, "result", "results")}
         </small>
       </span>
       <span
@@ -143,7 +143,7 @@ export function TournamentAffiliations({ rows, selected }) {
         }
         role="status"
         aria-live="off"
-        aria-label={`Всего ${number(a.points)} баллов`}
+        aria-label={`Total ${number(a.points)} points`}
       >
         {number(a.points)}
       </span>
@@ -153,7 +153,7 @@ export function TournamentAffiliations({ rows, selected }) {
         }
         role="status"
         aria-live="off"
-        aria-label={`Сглаженное среднее ${mean(a.average)}`}
+        aria-label={`Smoothed average ${mean(a.average)}`}
       >
         {mean(a.average)}
       </span>
@@ -177,9 +177,9 @@ export function TournamentPlayers({ rows, selected }) {
         <span className="at-player-name">
           <strong>{p.name}</strong>
           <small>
-            #{p.id} · {p.country || "Страна не указана"} ·{" "}
-            {count(p.resultsCount, "выступление", "выступления", "выступлений")}{" "}
-            · оценено: {p.scoredResults}
+            #{p.id} · {p.country || "Country not listed"} ·{" "}
+            {count(p.resultsCount, "result", "results")}{" "}
+            · scored: {p.scoredResults}
           </small>
           <span className="at-player-affiliations">
             {p.affiliationCounts.length ? (
@@ -190,7 +190,7 @@ export function TournamentPlayers({ rows, selected }) {
               ))
             ) : (
               <span className="at-affiliation-empty">
-                Без указанной аффилиации
+                No affiliation listed
               </span>
             )}
           </span>
@@ -199,7 +199,7 @@ export function TournamentPlayers({ rows, selected }) {
           className={"at-player-score " + (p.points < 0 ? "at-negative" : "")}
           role="status"
           aria-live="off"
-          aria-label={`Всего ${number(p.points)} баллов`}
+          aria-label={`Total ${number(p.points)} points`}
         >
           {number(p.points)}
         </span>
@@ -207,7 +207,7 @@ export function TournamentPlayers({ rows, selected }) {
           className={"at-player-score " + (p.average < 0 ? "at-negative" : "")}
           role="status"
           aria-live="off"
-          aria-label={`Сглаженное среднее ${mean(p.average)}`}
+          aria-label={`Smoothed average ${mean(p.average)}`}
         >
           {mean(p.average)}
         </span>
@@ -215,7 +215,7 @@ export function TournamentPlayers({ rows, selected }) {
     ))
   ) : (
     <div className="at-player-empty">
-      Игроки не найдены. Измени поиск, страну или аффилиацию.
+      No players found. Try changing the search, country, or affiliation.
     </div>
   );
 }
@@ -226,7 +226,7 @@ function Ownership({ status }) {
       {status.label}
     </small>
   ) : (
-    <small className="at-ownership-unknown">Наличие не подключено</small>
+    <small className="at-ownership-unknown">Collection not connected</small>
   );
 }
 function CatalogArrow({ slug, name }) {
@@ -236,8 +236,8 @@ function CatalogArrow({ slug, name }) {
       type="button"
       data-action="catalog-character"
       data-slug={slug}
-      aria-label={"Открыть " + name + " в разделе Персонажи"}
-      title="Открыть карточку в Персонажах"
+      aria-label={"Open " + name + " in Characters"}
+      title="Open card in Characters"
       onClick={(event) => {
         event.stopPropagation();
         actions.openCatalogCharacter(slug);
@@ -252,23 +252,23 @@ function Placement({ row: r }) {
     <div className="at-placement-line">
       <span>
         {r.place === null ? (
-          "Место не опубликовано"
+          "Placement not published"
         ) : (
           <>
             {r.provisional
-              ? "Текущее место"
+              ? "Current place"
               : r.resultBasis === "doubles_pair"
-                ? "Место пары"
-                : "Место"}{" "}
+                ? "Pair place"
+                : "Place"}{" "}
             <b>
               {r.place} / {r.fieldSize}
             </b>
           </>
         )}
         {r.sharedPlaceCount > 1
-          ? ` · разделено с ${count(r.sharedPlaceCount - 1, "игроком", "игроками", "игроками")}`
+          ? ` · tied with ${count(r.sharedPlaceCount - 1, "player", "players")}`
           : ""}
-        {r.stage === "main" ? " · основной этап" : ""}
+        {r.stage === "main" ? " · main stage" : ""}
       </span>
       {r.performancePoints !== null ? (
         <span
@@ -276,11 +276,11 @@ function Placement({ row: r }) {
             "at-points-badge " + (r.performancePoints < 0 ? "at-negative" : "")
           }
         >
-          {number(r.performancePoints)} баллов
+          {number(r.performancePoints)} points
         </span>
       ) : (
         <span className="at-provisional-badge">
-          {r.provisional ? "Событие продолжается" : "Без итоговых баллов"}
+          {r.provisional ? "Event in progress" : "No final points"}
         </span>
       )}
     </div>
@@ -305,12 +305,12 @@ const TournamentRosterCard = observer(function TournamentRosterCard({
           <div className="at-player-line">
             <h3>{r.player}</h3>
             {r.kind === "text" ? (
-              <span className="at-text-badge">Текстовый лист</span>
+              <span className="at-text-badge">Text list</span>
             ) : r.kind === "restricted" ? (
-              <span className="at-text-badge">Состав недоступен</span>
+              <span className="at-text-badge">List unavailable</span>
             ) : null}
             {r.variantCount > 1 && (
-              <span className="at-variant-badge">Вариант {r.variant}</span>
+              <span className="at-variant-badge">Variant {r.variant}</span>
             )}
           </div>
           <div className="at-event-line">
@@ -325,7 +325,7 @@ const TournamentRosterCard = observer(function TournamentRosterCard({
             ))}
           </div>
           {r.resultBasis === "doubles_pair" && (
-            <span className="at-text-badge">Результат пары</span>
+            <span className="at-text-badge">Pair result</span>
           )}
           <Placement row={r} />
           <div className="at-availability-line">
@@ -334,10 +334,10 @@ const TournamentRosterCard = observer(function TournamentRosterCard({
                 className={"at-availability-tag" + (a.ready ? " at-ready" : "")}
               >
                 {a.ready
-                  ? "✓ Все персонажи есть"
+                  ? "✓ All characters owned"
                   : a.complete
-                    ? `Есть ${a.have} / ${a.total} · не хватает ${a.missing.length}`
-                    : `Распознано ${a.total} персонажей · состав неполный`}
+                    ? `Owned ${a.have} / ${a.total} · missing ${a.missing.length}`
+                    : `Recognized ${a.total} characters · incomplete list`}
               </span>
             )}
           </div>
@@ -345,7 +345,7 @@ const TournamentRosterCard = observer(function TournamentRosterCard({
         <div
           className="at-record"
           role="group"
-          aria-label={`${r.wins} побед, ${r.losses} поражений, ${r.draws} ничьих`}
+          aria-label={`${r.wins} wins, ${r.losses} losses, ${r.draws} draws`}
         >
           <span className="at-win">{r.wins}</span>
           <span className="at-slash">/</span>
@@ -367,13 +367,13 @@ export function TournamentRosters({ items, total, selectedPlayer }) {
   ) : (
     <div className="at-empty-state">
       <strong>
-        {total ? "Ростеры не найдены" : "Пока нет ростеров в этой выборке"}
+        {total ? "No rosters found" : "No rosters in this selection yet"}
       </strong>
       {total
-        ? "Попробуй другое имя игрока, событие или affiliation."
+        ? "Try another player name, event, or affiliation."
         : selectedPlayer
-          ? "У этого игрока нет ростеров с выбранным персонажем. Выбери другого персонажа или нажми «Все ростеры игрока»."
-          : "Выбери другого персонажа. В архив входят сыгранные результаты с опубликованными ростерами."}
+          ? 'This player has no rosters with the selected character. Choose another character or click "All Player Rosters".'
+          : "Choose another character. The archive includes played results with published rosters."}
     </div>
   );
 }
@@ -388,18 +388,18 @@ export function TournamentRosterBody({
     <>
       {scoring && (
         <p className="at-text-note">
-          Баллы: 100 × {number(scoring.base, 2)} за W/L ×{" "}
-          {scoring.field.toFixed(3)} за размер поля ×{" "}
-          {scoring.placeFactor.toFixed(3)} за место ≈{" "}
-          {number(r.performancePoints)}. Ничьи нейтральны; бонус побед ограничен
-          +0,5.
+          Points: 100 × {number(scoring.base, 2)} for W/L ×{" "}
+          {scoring.field.toFixed(3)} for field size ×{" "}
+          {scoring.placeFactor.toFixed(3)} for placement ≈{" "}
+          {number(r.performancePoints)}. Draws are neutral; win bonus is capped
+          at +0.5.
         </p>
       )}
       {r.resultBasis === "doubles_pair" && (
         <p className="at-text-note">
-          Парный турнир: W/L/D и место относятся к паре {r.teamName || ""};
-          размер поля — число пар. Показан опубликованный ростер этого
-          участника.
+          Doubles event: W/L/D and placement apply to pair {r.teamName || ""};
+          field size is the number of pairs. Shown is this player's published
+          roster.
         </p>
       )}
       <div className="at-roster-actions">
@@ -411,30 +411,30 @@ export function TournamentRosterBody({
             actions.openTournamentDraft(r);
           }}
         >
-          Открыть в моём билдере →
+          Open in My Builder →
         </button>
       </div>
       <RosterBoxNeeds roster={r} />
       <div className="at-detail-caption">
         <span>
-          {r.location} · Лист #{r.listId}
+          {r.location} · List #{r.listId}
         </span>
         <a href={link(r.eventUrl)} target="_blank" rel="noopener noreferrer">
-          Открыть турнир ↗
+          Open Event ↗
         </a>
       </div>
       {r.topCutPlace && (
         <p className="at-text-note">
-          Плейофф: место {r.topCutPlace} / {r.topCutFieldSize}; результат{" "}
+          Top Cut: place {r.topCutPlace} / {r.topCutFieldSize}; record{" "}
           {r.topCutRecord.wins}/{r.topCutRecord.losses}/{r.topCutRecord.draws}.
-          Баллы этого ростера относятся к основному этапу, соответствующему
-          результату W/L/D в выдаче.
+          This roster's points come from the main stage matching the W/L/D
+          record shown.
         </p>
       )}
       {r.variantCount > 1 && r.pointsShare !== null && (
         <p className="at-text-note">
-          {number(r.performancePoints)} баллов за выступление поделены между{" "}
-          {r.variantCount} вариантами списка: вклад этого варианта —{" "}
+          {number(r.performancePoints)} points for this result are split across{" "}
+          {r.variantCount} list variants: this variant's share is{" "}
           {number(r.pointsShare)}.
         </p>
       )}
@@ -442,8 +442,8 @@ export function TournamentRosterBody({
         <>
           <p className="at-text-note">
             {r.kind === "restricted"
-              ? "Содержимое списка недоступно в публичном просмотре."
-              : "Текстовый лист. В поиск включены распознанные имена персонажей; полный оригинал — ниже."}
+              ? "List contents are not available in public view."
+              : "Text list. Recognized character names are included in search; the full original is below."}
           </p>
           <div className="at-text-characters">
             {characters.map((c) => (
@@ -471,7 +471,7 @@ export function TournamentRosterBody({
           <div className="at-roster-columns">
             <div className="at-roster-column">
               <h4>
-                Персонажи <span>{r.characters.length}</span>
+                Characters <span>{r.characters.length}</span>
               </h4>
               <ul>
                 {characters.map((c, i) => (
@@ -501,7 +501,7 @@ export function TournamentRosterBody({
                         <small>{c.info.alterEgo}</small>
                         <small className="at-roster-character-affiliations">
                           {c.info.affiliations.join(" · ") ||
-                            "Не указаны в каталоге"}
+                            "Not listed in catalog"}
                         </small>
                       </>
                     ) : (
@@ -519,7 +519,7 @@ export function TournamentRosterBody({
             </div>
             <div className="at-roster-column">
               <h4>
-                Team tactics <span>{r.tactics.length}</span>
+                Team Tactics <span>{r.tactics.length}</span>
               </h4>
               <ul>
                 {r.tactics.map((t, i) => (
@@ -545,7 +545,7 @@ export function TournamentRosterBody({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Открыть в Jarvis Protocol ↗
+                Open in Jarvis Protocol ↗
               </a>
             </div>
           )}
@@ -572,12 +572,12 @@ const RosterBoxNeeds = observer(function RosterBoxNeeds({ roster }) {
   );
   const plan = (value, i) => (
     <div className="at-box-plan" key={value.boxes.map((b) => b.code).join("|")}>
-      {needs.plans.length > 1 && <strong>Вариант {i + 1}</strong>}
+      {needs.plans.length > 1 && <strong>Option {i + 1}</strong>}
       <ul>
         {value.boxes.map((box) => (
           <li key={box.code}>
             {openBox(box)}
-            <small>Нужны: {box.needed.map((c) => c.name).join(" · ")}</small>
+            <small>Needed: {box.needed.map((c) => c.name).join(" · ")}</small>
           </li>
         ))}
       </ul>
@@ -587,22 +587,22 @@ const RosterBoxNeeds = observer(function RosterBoxNeeds({ roster }) {
     <section
       className="at-roster-box-needs"
       data-roster-box-needs={roster.id}
-      aria-label="Коробки для этого ростера"
+      aria-label="Boxes needed for this roster"
     >
-      <h4>Каких коробок не хватает</h4>
+      <h4>Missing Boxes</h4>
       {!needs.complete ? (
         <p>
-          Состав распознан не полностью — полный список покупок пока определить
-          нельзя.
+          Roster was not fully recognized — a complete purchase list cannot be
+          determined yet.
         </p>
       ) : needs.minimum === 0 ? (
         <p className="at-ready">
-          Все персонажи уже есть — покупать коробки не нужно.
+          All characters are already owned — no boxes needed.
         </p>
       ) : (
         <>
           <p>
-            Не хватает:{" "}
+            Missing:{" "}
             {needs.missing
               .map((c) => c.name + (c.count > 1 ? ` ×${c.count}` : ""))
               .join(" · ")}
@@ -611,22 +611,21 @@ const RosterBoxNeeds = observer(function RosterBoxNeeds({ roster }) {
             <>
               <p>
                 <b>
-                  Минимум{" "}
-                  {count(needs.minimum, "коробка", "коробки", "коробок")}
+                  Minimum {count(needs.minimum, "box", "boxes")}
                 </b>{" "}
-                по текущему каталогу
+                from the current catalog
               </p>
               {plan(needs.plans[0], 0)}
               {needs.plans.length > 1 && (
                 <details data-ui-disclosure>
-                  <summary>Другие минимальные варианты</summary>
+                  <summary>Other minimal options</summary>
                   {needs.plans.slice(1).map((p, i) => plan(p, i + 1))}
                 </details>
               )}
             </>
           ) : (
             <>
-              <p>Варианты коробок по недостающим персонажам:</p>
+              <p>Box options for missing characters:</p>
               <ul>
                 {needs.choices.map((c) => (
                   <li key={c.id}>
@@ -634,7 +633,7 @@ const RosterBoxNeeds = observer(function RosterBoxNeeds({ roster }) {
                     {c.boxes.length ? (
                       c.boxes.map(openBox)
                     ) : (
-                      <small>В каталоге нет набора с этим персонажем.</small>
+                      <small>No box set with this character in the catalog.</small>
                     )}
                   </li>
                 ))}
@@ -642,28 +641,28 @@ const RosterBoxNeeds = observer(function RosterBoxNeeds({ roster }) {
             </>
           )}
           <small>
-            Учитываются персонажи из твоей коллекции. Карты тактики и кризисы не
-            проверяются.
+            Based on characters in your collection. Tactics and Crises are not
+            checked.
           </small>
         </>
       )}
     </section>
   );
 });
-function ScoreContext({ affiliations, playerName, suffix = "все результаты" }) {
+function ScoreContext({ affiliations, playerName, suffix = "all results" }) {
   return (
     <p className="at-score-context">
       {affiliations.length ? (
         <>
-          Баллы в ростерах: <b>{affiliations.join(" · ")}</b>
+          Points in rosters: <b>{affiliations.join(" · ")}</b>
         </>
       ) : (
-        "Баллы по всем аффилиациям"
+        "Points across all affiliations"
       )}
       {playerName ? (
         <>
           {" "}
-          · игрок <b>{playerName}</b>
+          · player <b>{playerName}</b>
         </>
       ) : null}{" "}
       · {suffix}
@@ -675,7 +674,7 @@ function ProfileAffiliations({ affiliations }) {
     <div
       className="at-profile-affiliations"
       role="group"
-      aria-label="Аффилиейшены персонажа"
+      aria-label="Character affiliations"
     >
       {affiliations.length ? (
         affiliations.map((a) => (
@@ -687,7 +686,7 @@ function ProfileAffiliations({ affiliations }) {
           </span>
         ))
       ) : (
-        <span className="at-affiliation-empty">Не указаны в каталоге</span>
+        <span className="at-affiliation-empty">Not listed in catalog</span>
       )}
     </div>
   );
@@ -708,30 +707,30 @@ export function TournamentOverview({
   if (mode === "purchase")
     return (
       <div className="at-purchase-filter" data-purchase-filter>
-        <div className="at-version-label">РОСТЕРЫ ПОКУПКИ · 3+/≤1</div>
+        <div className="at-version-label">PURCHASE ROSTERS · 3+/≤1</div>
         <h2>
           {purchase.code} · {purchase.name}
         </h2>
         <p>
           {purchase.kind === "unlocked"
-            ? "Покупка откроет эти ростеры по персонажам."
+            ? "Buying this box unlocks these rosters by characters."
             : purchase.extra
-              ? `Для этих ростеров после покупки потребуется ещё ${purchase.extra}.`
-              : "После покупки для каждого из этих ростеров останется докупить одну коробку."}
+              ? `After buying this box, these rosters will still need ${purchase.extra}.`
+              : "After buying this box, each of these rosters will only need one more box."}
         </p>
         <p>
-          Найдено: <strong>{purchase.count}</strong>. Расчёт относительно
-          текущей коллекции.
+          Found: <strong>{purchase.count}</strong>. Calculated against your
+          current collection.
         </p>
         {purchase.missing.length > 0 && (
-          <p>Не хватает: {purchase.missing.join(" · ")}</p>
+          <p>Missing: {purchase.missing.join(" · ")}</p>
         )}
         <button
           type="button"
           className="at-co-chip"
           onClick={() => t.clearPurchaseFilter()}
         >
-          Снять фильтр покупки
+          Clear Purchase Filter
         </button>
       </div>
     );
@@ -743,17 +742,17 @@ export function TournamentOverview({
             ✓
           </span>
           <div>
-            <div className="at-version-label">МОЯ КОЛЛЕКЦИЯ</div>
-            <h2>Ростеры из моих персонажей</h2>
+            <div className="at-version-label">MY COLLECTION</div>
+            <h2>Rosters From My Characters</h2>
             <p>
-              Полные совпадения по персонажам.{" "}
+              Full character matches.{" "}
               {affiliations.length
-                ? "Аффилиации: " + affiliations.join(" · ") + "."
-                : "Все аффилиации архива."}
+                ? "Affiliations: " + affiliations.join(" · ") + "."
+                : "All archive affiliations."}
               {playerName ? (
                 <>
                   {" "}
-                  · игрок <b>{playerName}</b>
+                  · player <b>{playerName}</b>
                 </>
               ) : null}
             </p>
@@ -761,9 +760,9 @@ export function TournamentOverview({
         </div>
         <div className="at-overview-stats">
           {[
-            [available.count, "доступных ростеров"],
-            [available.events, "событий"],
-            [available.players, "игроков"],
+            [available.count, "available rosters"],
+            [available.events, "events"],
+            [available.players, "players"],
           ].map(([n, label]) => (
             <div className="at-overview-stat" key={label}>
               <strong>{n}</strong>
@@ -782,39 +781,39 @@ export function TournamentOverview({
           </span>
           <div>
             <div className="at-version-label">
-              ИГРОК · #{s.id} · {s.country || "Страна не указана"}
+              PLAYER · #{s.id} · {s.country || "Country not listed"}
             </div>
             <h2>{s.name}</h2>
             <p>
-              Все ростеры игрока. Выбери персонажа слева, чтобы сузить составы и
-              его баллы.
+              All rosters by this player. Choose a character on the left to
+              filter their rosters and points.
             </p>
             <ProfileAffiliations affiliations={profileAffiliations} />
           </div>
         </div>
         <ScoreContext
           affiliations={affiliations}
-          suffix="все результаты игрока"
+          suffix="all player results"
         />
         <div className="at-overview-stats at-scored-stats">
           <div className="at-overview-stat">
             <strong className={s.points < 0 ? "at-negative" : ""}>
               {number(s.points)}
             </strong>
-            <span>всего баллов</span>
+            <span>total points</span>
           </div>
           <div className="at-overview-stat">
             <strong className={s.average < 0 ? "at-negative" : ""}>
               {mean(s.average)}
             </strong>
-            <span title="Для игрока — от 2 оценённых выступлений">
-              сглаж. среднее · оценено: {s.scoredResults}
+            <span title="For players, requires at least 2 scored results">
+              smoothed avg · scored: {s.scoredResults}
             </span>
           </div>
           {[
-            [s.resultsCount, "выступлений"],
-            [s.events, "событий"],
-            [s.count, "вариантов ростера"],
+            [s.resultsCount, "results"],
+            [s.events, "events"],
+            [s.count, "roster variants"],
           ].map(([n, label]) => (
             <div className="at-overview-stat" key={label}>
               <strong>{n}</strong>
@@ -833,7 +832,7 @@ export function TournamentOverview({
           </span>
           <div>
             <div className="at-version-label">
-              {c.grunt ? "GRUNT" : "ПЕРСОНАЖ"} · {c.threat ?? "—"} THREAT
+              {c.grunt ? "GRUNT" : "CHARACTER"} · {c.threat ?? "—"} THREAT
             </div>
             <h2>{c.name}</h2>
             <p className="at-character-meta">
@@ -848,7 +847,7 @@ export function TournamentOverview({
             className="at-share-button"
             type="button"
             id="at-share-character"
-            aria-label="Скопировать ссылку на персонажа"
+            aria-label="Copy link to character"
             onClick={(event) => {
               event.stopPropagation();
               t.share();
@@ -860,7 +859,7 @@ export function TournamentOverview({
                 transform="translate(1 0) scale(.9)"
               />
             </svg>
-            <span>Ссылка</span>
+            <span>Link</span>
           </button>
         </div>
       </div>
@@ -868,57 +867,45 @@ export function TournamentOverview({
       <div className="at-overview-stats at-scored-stats">
         <div
           className="at-overview-stat at-point-total"
-          title="Сумма баллов за W/L/D, размер поля и место; варианты делят балл"
+          title="Sum of points from W/L/D, field size, and placement; variants split points"
         >
           <strong className={s.points < 0 ? "at-negative" : ""}>
             {number(s.points)}
           </strong>
-          <span>всего баллов</span>
+          <span>total points</span>
         </div>
         <div
           className="at-overview-stat at-point-average"
-          title="Сумма вкладов / (сумма весов + 1); при менее 4 выступлениях — 0"
+          title="Sum of contributions / (sum of weights + 1); 0 if fewer than 4 results"
         >
           <strong className={s.average < 0 ? "at-negative" : ""}>
             {mean(s.average)}
           </strong>
           <span>
-            сглаж. среднее ·{" "}
-            {count(
-              s.scoredResults,
-              "выступление",
-              "выступления",
-              "выступлений",
-            )}
+            avg · {count(s.scoredResults, "result", "results")}
           </span>
         </div>
         <div className="at-overview-stat">
           <strong>{s.count}</strong>{" "}
-          <small>{s.share.toFixed(1).replace(".", ",")}%</small>
-          <span>ростеров в этой выборке</span>
+          <small>{s.share.toFixed(1)}%</small>
+          <span>rosters shown</span>
         </div>
         <div className="at-overview-stat">
           <strong>{s.events}</strong>
           <span>
-            {count(s.events, "событие", "события", "событий").replace(
-              /^\d+ /,
-              "",
-            )}
+            {count(s.events, "event", "events").replace(/^\d+ /, "")}
           </span>
         </div>
         <div className="at-overview-stat">
           <strong>{s.players}</strong>
           <span>
-            {count(s.players, "игрок", "игрока", "игроков").replace(
-              /^\d+ /,
-              "",
-            )}
+            {count(s.players, "player", "players").replace(/^\d+ /, "")}
           </span>
         </div>
       </div>
       {peers?.length > 0 && (
         <details data-ui-disclosure className="at-cooccurrence">
-          <summary>Часто берут вместе · {peers.length}</summary>
+          <summary>Frequently paired with · {peers.length}</summary>
           <div className="at-cooccurrence-options">
             {peers.map((p) => (
               <button

@@ -14,11 +14,11 @@ export const RosterCodeFields = observer(function RosterCodeFields({
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(d.code);
-      ui.notify("Код ростера скопирован");
+      ui.notify("Roster code copied");
     } catch {
       field.current?.focus();
       field.current?.select();
-      ui.notify("Код выделен — скопируйте его вручную.");
+      ui.notify("Code selected — copy it manually.");
     }
   };
   return (
@@ -31,19 +31,19 @@ export const RosterCodeFields = observer(function RosterCodeFields({
     >
       {exporting && (
         <label className="field">
-          Формат
+          Format
           <select
             id="roster-code-format"
             value={d.format}
             onChange={(event) => rosters.setCodeFormat(event.target.value)}
           >
             <option value="mct">Jarvis / Longshanks</option>
-            <option value="companion">MCP Companion — с названием</option>
+            <option value="companion">MCP Companion — with name</option>
           </select>
         </label>
       )}
       <label className="field">
-        {exporting ? "Код ростера" : "Вставьте код ростера"}
+        {exporting ? "Roster Code" : "Paste Roster Code"}
         <textarea
           ref={field}
           id="roster-code-text"
@@ -58,15 +58,15 @@ export const RosterCodeFields = observer(function RosterCodeFields({
           spellCheck={false}
           aria-invalid={!!d.error}
           aria-describedby={d.error ? "roster-code-error" : "roster-code-help"}
-          placeholder={exporting ? "" : "00040101,00010201,… или MCP1.…"}
+          placeholder={exporting ? "" : "00040101,00010201,… or MCP1.…"}
         />
       </label>
       <p id="roster-code-help" className="muted">
         {exporting
           ? d.format === "mct"
-            ? "Персонажи, тактики и кризисы. Название и аффилиация в этот формат не входят."
-            : "Персонажи, тактики, кризисы, название и аффилиация — для обмена между устройствами в MCP Companion."
-          : "Откроется новый черновик. Проверьте его и нажмите «Сохранить ростер»."}
+            ? "Characters, tactics, and crises. Name and affiliation are not included in this format."
+            : "Characters, tactics, crises, name, and affiliation — for sharing between devices in MCP Companion."
+          : 'A new draft will open. Review it and click "Save Roster".'}
       </p>
       {d.error && (
         <p id="roster-code-error" className="field-error" role="alert">
@@ -81,15 +81,15 @@ export const RosterCodeFields = observer(function RosterCodeFields({
             disabled={!d.code}
             onClick={copy}
           >
-            Копировать код
+            Copy Code
           </button>
         ) : (
           <button className="primary" type="submit">
-            Открыть ростер
+            Open Roster
           </button>
         )}
         <button type="button" onClick={rosters.closeDialog}>
-          {exporting ? "Готово" : "Отмена"}
+          {exporting ? "Done" : "Cancel"}
         </button>
       </div>
     </form>

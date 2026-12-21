@@ -10,18 +10,18 @@ import { ConnectedPurchases, ConnectedBoxDetail } from "./purchases.jsx";
 import { StaticShell } from "./shell-static.jsx";
 export const Navigation = observer(function Navigation() {
   const items = [
-    ["tournaments", "00", "Турниры"],
-    ["all", "01", "Персонажи"],
-    ["mine", "03", "Моя коллекция"],
-    ["rosters", "04", "Ростеры"],
-    ["calculator", "07", "Калькулятор"],
-    ["battle", "08", "Бой"],
+    ["tournaments", "00", "Tournaments"],
+    ["all", "01", "Characters"],
+    ["mine", "03", "My Collection"],
+    ["rosters", "04", "Rosters"],
+    ["calculator", "07", "Calculator"],
+    ["battle", "08", "Battle"],
     ...(["127.0.0.1", "localhost"].includes(location.hostname)
       ? [["game", "10", "Game"]]
       : []),
-    ["purchases", "09", "Запланированные покупки"],
-    ["album", "11", "Альбом тактик"],
-    ["releases", "12", "Релизы"],
+    ["purchases", "09", "Planned Purchases"],
+    ["album", "11", "Tactics Album"],
+    ["releases", "12", "Releases"],
   ];
   const selected =
     ui.screen === "catalog" ? (catalog.onlyOwned ? "mine" : "all") : ui.screen;
@@ -45,7 +45,7 @@ export const Navigation = observer(function Navigation() {
     return () => resize.disconnect();
   }, [selected, ui.collapsed]);
   return (
-    <nav ref={navRef} aria-label="Разделы приложения">
+    <nav ref={navRef} aria-label="App sections">
       {items.map(([id, index, label]) => (
         <button
           key={id}
@@ -79,7 +79,7 @@ export const Navigation = observer(function Navigation() {
           actions.showData();
         }}
       >
-        Данные
+        Data
       </button>
     </nav>
   );
@@ -100,8 +100,8 @@ export const SidebarToggle = observer(function SidebarToggle() {
       type="button"
       aria-controls="app-sidebar"
       aria-expanded={!ui.collapsed}
-      aria-label={ui.collapsed ? "Развернуть меню" : "Свернуть меню"}
-      title={ui.collapsed ? "Развернуть меню" : "Свернуть меню"}
+      aria-label={ui.collapsed ? "Expand menu" : "Collapse menu"}
+      title={ui.collapsed ? "Expand menu" : "Collapse menu"}
       onClick={ui.toggleSidebar}
     >
       <UIIcon name="menu" />
@@ -110,7 +110,7 @@ export const SidebarToggle = observer(function SidebarToggle() {
 });
 export const ThemeToggle = observer(function ThemeToggle() {
   const label =
-    ui.theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему";
+    ui.theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
   return (
     <button
       type="button"
@@ -135,23 +135,23 @@ export const CatalogPanel = observer(function CatalogPanel() {
     <>
       <div className="heading">
         <div>
-          <span className="eyebrow">01 / Каталог</span>
+          <span className="eyebrow">01 / Catalog</span>
           <h1 id="page-title">
-            {catalog.onlyOwned ? "Моя коллекция" : "Персонажи"}
+            {catalog.onlyOwned ? "My Collection" : "Characters"}
           </h1>
-          <p>Найти персонажа, посмотреть карту, отметить модель в коллекции.</p>
+          <p>Find a character, inspect their card, and track models in your collection.</p>
         </div>
-        <span className="stage-label">На этом устройстве</span>
+        <span className="stage-label">On this device</span>
       </div>
       <div className="catalog-tools">
         <label className="search-label">
           <span className="sr-only">
-            Поиск по имени, alter ego, аффилиации или тегу
+            Search by name, alter ego, affiliation, or tag
           </span>
           <input
             id="search"
             type="search"
-            placeholder="Имя, alter ego, аффилиация или #тег…"
+            placeholder="Name, alter ego, affiliation, or #tag…"
             autoComplete="off"
             value={catalog.query}
             disabled={!ui.ready}
@@ -161,10 +161,10 @@ export const CatalogPanel = observer(function CatalogPanel() {
         </label>
         <div className="filter-row">
           <label>
-            Аффилиация
+            Affiliation
             <select
               id="affiliation"
-              aria-label="Аффилиация"
+              aria-label="Affiliation"
               value={catalog.affiliation}
               onChange={(e) => {
                 e.stopPropagation();
@@ -173,8 +173,8 @@ export const CatalogPanel = observer(function CatalogPanel() {
             >
               <option value="">
                 {catalog.filters.affiliations.length
-                  ? `В панели выбрано: ${catalog.filters.affiliations.length}`
-                  : "Все аффилиации"}
+                  ? `Selected in panel: ${catalog.filters.affiliations.length}`
+                  : "All affiliations"}
               </option>
               {catalog.affiliations.map((a) => (
                 <option key={a} value={a}>
@@ -194,7 +194,7 @@ export const CatalogPanel = observer(function CatalogPanel() {
                 f("threat", e);
               }}
             >
-              <option value="">Любой Threat</option>
+              <option value="">Any Threat</option>
               {catalog.threats.map((t) => (
                 <option key={t} value={t}>
                   {t}
@@ -203,17 +203,17 @@ export const CatalogPanel = observer(function CatalogPanel() {
             </select>
           </label>
           <label>
-            Этап модели
+            Model stage
             <select
               id="model-stage"
-              aria-label="Этап модели"
+              aria-label="Model stage"
               value={catalog.filters.hobbyStage}
               onChange={(e) =>
                 catalog.setAdvanced("hobbyStage", e.target.value)
               }
             >
-              <option value="">Любой этап</option>
-              <option value="unset">Без отметки (есть у меня)</option>
+              <option value="">Any stage</option>
+              <option value="unset">Unmarked (owned)</option>
               {MODEL_STAGES.map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
@@ -232,7 +232,7 @@ export const CatalogPanel = observer(function CatalogPanel() {
                 actions.catalogMode(catalog.onlyOwned);
               }}
             />
-            Есть у меня
+            Owned
           </label>
           <button
             className="quiet"
@@ -243,7 +243,7 @@ export const CatalogPanel = observer(function CatalogPanel() {
               actions.catalogMode(false);
             }}
           >
-            Сбросить
+            Reset
           </button>
         </div>
         <CatalogFilters />
@@ -252,37 +252,37 @@ export const CatalogPanel = observer(function CatalogPanel() {
       <div className="list-heading">
         <span id="result" role="status" aria-live="polite">
           {catalog.error
-            ? "Каталог недоступен"
+            ? "Catalog unavailable"
             : !ui.ready
-              ? "Загружаем каталог…"
-              : `${count(catalog.filtered.length, "запись", "записи", "записей")}${catalog.onlyOwned ? " · есть у меня" : ""}${catalog.filters.sort === "name" ? " · по алфавиту" : ""}`}
+              ? "Loading catalog…"
+              : `${count(catalog.filtered.length, "entry", "entries")}${catalog.onlyOwned ? " · owned" : ""}${catalog.filters.sort === "name" ? " · A–Z" : ""}`}
         </span>
         <span className="column-note">
-          Персонаж / версия <span>Threat</span>
-          <span>Коллекция</span>
+          Character / version <span>Threat</span>
+          <span>Collection</span>
         </span>
       </div>
       <div
         id="characters"
         role="region"
         className="character-list"
-        aria-label="Список персонажей"
+        aria-label="Character list"
       >
         {ui.ready ? (
           <CatalogList />
         ) : catalog.error ? (
           <div className="empty">
-            <h3>Не удалось загрузить каталог</h3>
+            <h3>Failed to load catalog</h3>
             <p>{catalog.error}</p>
             <button id="retry-load" onClick={() => actions.retry()}>
-              Повторить
+              Retry
             </button>
           </div>
         ) : null}
       </div>
       <footer className="catalog-footer">
-        Игровые версии и формы показаны отдельно. Тексты карт — на английском,
-        как в Jarvis.
+        Game versions and forms are shown separately. Card text matches Jarvis
+        Protocol.
       </footer>
     </>
   );
@@ -319,15 +319,15 @@ export const Screen = observer(function Screen({ name, children, ...props }) {
       {...props}
       aria-label={
         {
-          catalog: "Персонажи",
-          rosters: "Ростеры",
-          calculator: "Калькулятор атак",
-          battle: "Бой",
+          catalog: "Characters",
+          rosters: "Rosters",
+          calculator: "Combat Calculator",
+          battle: "Battle",
           game: "Game",
-          tournaments: "Турнирный архив",
-          purchases: "Запланированные покупки",
-          album: "Альбом тактик",
-          releases: "Релизы",
+          tournaments: "Tournament Archive",
+          purchases: "Planned Purchases",
+          album: "Tactics Album",
+          releases: "Releases",
         }[name]
       }
       hidden={ui.screen !== name}

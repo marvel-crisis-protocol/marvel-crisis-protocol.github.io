@@ -25,13 +25,13 @@ module.exports = function fixture() {
     id: "audit-g" + i,
     name:
       i === 23
-        ? "Длинное название группы для подготовки к турниру и тренировочных составов"
-        : "Группа " + String(i + 1).padStart(2, "0"),
+        ? "Long group name for tournament prep and practice rosters"
+        : "Group " + String(i + 1).padStart(2, "0"),
   }));
   const rosters = Array.from({ length: 40 }, (_, i) => ({
     id: "audit-r" + i,
     name:
-      (i % 2 ? "Тренировочный состав" : "Турнирный состав") +
+      (i % 2 ? "Practice Roster" : "Tournament Roster") +
       " " +
       String(i + 1).padStart(2, "0"),
     affiliation: i % 2 ? "Web Warriors" : "Defenders",
@@ -57,7 +57,7 @@ module.exports = function fixture() {
   let match = {
     id: "audit-match",
     status: "active",
-    name: "Проверка длинной партии",
+    name: "Long battle check",
     createdAt: "2026-10-27T10:00:00Z",
     updatedAt: "2026-10-27T12:00:00Z",
     sourceRoster: rosters[0],
@@ -76,7 +76,7 @@ module.exports = function fixture() {
       objectives: {},
       pins: Array.from({ length: 16 }, (_, i) => ({
         id: "audit-pin" + i,
-        name: "Точка " + (i + 1),
+        name: "Pin " + (i + 1),
         x: 3 + (i % 4) * 8,
         y: 3 + Math.floor(i / 4) * 8,
       })),
@@ -84,7 +84,7 @@ module.exports = function fixture() {
   };
   for (const [index, side] of ["mine", "opponent"].entries()) {
     match[side] = {
-      name: side === "mine" ? "Я" : "Противник",
+      name: side === "mine" ? "Me" : "Opponent",
       affiliation: "Web Warriors",
       leader: null,
       fighters: [],
@@ -108,7 +108,7 @@ module.exports = function fixture() {
   for (let i = 0; i < 30; i++)
     match = Core.update(
       match,
-      "Энергия · действие " + i,
+      "Power · action " + i,
       (m) => (m.mine.fighters[0].power = i % 10),
       "2026-10-27T12:00:00Z",
     );
@@ -116,9 +116,9 @@ module.exports = function fixture() {
     at: new Date(Date.UTC(2026, 9, 27, 10, 0, i)).toISOString(),
     round: 1 + Math.floor(i / 50),
     text:
-      "Событие " +
+      "Event " +
       (i + 1) +
-      " · Amazing Spider-Man получил энергию, отмечены состояния и цели",
+      " · Amazing Spider-Man gained power, conditions and objectives updated",
   }));
   Core.validate({ version: 1, matches: [match] });
   return {

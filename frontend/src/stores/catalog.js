@@ -239,7 +239,7 @@ export class CatalogStore {
           "data/cards/" + encodeURIComponent(slug) + ".json",
           { cache: "no-cache" },
         );
-        if (!response.ok) throw Error("Полная карта недоступна.");
+        if (!response.ok) throw Error("Full card is unavailable.");
         const detail = await response.json();
         runInAction(() => this.details.set(slug, detail));
         return detail;

@@ -1,7 +1,7 @@
 /* Optional visual layers; canonical rules and identity remain unchanged. */
 window.MCP_CARD_SKINS={
   "spider-man-noir": {
-    "label": "Ночной Манхэттен",
+    "label": "Midnight Manhattan",
     "form": 0,
     "name": {
       "text": "Spider-Man Noir",

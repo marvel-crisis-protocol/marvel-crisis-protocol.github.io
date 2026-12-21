@@ -112,7 +112,7 @@ export class LibraryStore {
   commit(value) {
     if (this.blocked) {
       this.error =
-        "Сохранение повреждено. Восстановите данные из экспорта, прежде чем изменять коллекцию.";
+        "Saved data is corrupted. Restore your data from an export before editing your collection.";
       return false;
     }
     try {
@@ -123,7 +123,7 @@ export class LibraryStore {
       return true;
     } catch (error) {
       this.error =
-        error.message || "Браузер не сохранил изменения. Экспортируйте данные.";
+        error.message || "Browser did not save changes. Export your data.";
       return false;
     }
   }
@@ -181,10 +181,10 @@ export class LibraryStore {
       ownedOverride ??
       ids.some((s) => this.owned.has(s) || this.boxOwned.has(s))
     )
-      return { kind: "owned", label: "Есть у меня" };
+      return { kind: "owned", label: "Owned" };
     if (ids.some((s) => this.plannedCharacters.has(s)))
-      return { kind: "planned", label: "Запланирован" };
-    return { kind: "missing", label: "Нет в коллекции" };
+      return { kind: "planned", label: "Planned" };
+    return { kind: "missing", label: "Not Owned" };
   }
   serialize() {
     return this.normalize(this.snapshot);

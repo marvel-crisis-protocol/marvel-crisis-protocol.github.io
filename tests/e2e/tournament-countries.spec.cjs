@@ -134,7 +134,7 @@ test("player country is independent of event country and scopes the player picke
   await expect(page.locator("#at-event-country")).toHaveValue("united_states");
   await expect(page.locator("#at-roster-country")).toHaveValue("russia");
   await page
-    .getByRole("button", { name: "Сбросить страны", exact: true })
+    .getByRole("button", { name: "Clear Countries", exact: true })
     .click();
   await expect(page.locator("#at-event-country")).toHaveValue("");
   await expect(page.locator("#at-roster-country")).toHaveValue("");
@@ -151,7 +151,7 @@ test("unknown event country leaves selected player visible with zero scores; con
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(origin + `#screen=tournaments&player=${player}`);
   await expect(page.locator("#at-character-overview")).toContainText(
-    "Все ростеры игрока",
+    "All rosters by this player",
   );
   await page.locator("#at-event-country").selectOption("__unknown__");
   await expect(page.locator("#at-roster-list .at-empty-state")).toBeVisible();
@@ -160,7 +160,7 @@ test("unknown event country leaves selected player visible with zero scores; con
   expect(s.stats.average).toBe(0);
   expect(s.stats.count).toBe(0);
   await expect(page.locator("#at-character-overview")).toContainText(
-    "Все ростеры игрока",
+    "All rosters by this player",
   );
   await page.locator(".at-country-bar").scrollIntoViewIfNeeded();
   await page.screenshot({ path: "previews/tournament-countries-mobile.png" });

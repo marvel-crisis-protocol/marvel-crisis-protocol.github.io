@@ -45,7 +45,7 @@ test("the left navigation opens the releases screen", async ({ page }) => {
   await link.click();
   await expect(page.locator("#releases-screen")).toBeVisible();
   await expect(page).toHaveURL(/screen=releases/);
-  await expect(page.locator("#releases-screen h1")).toHaveText("Релизы");
+  await expect(page.locator("#releases-screen h1")).toHaveText("Releases");
 });
 
 test("upcoming boxes lead, with a countdown and their announced models", async ({
@@ -64,7 +64,7 @@ test("upcoming boxes lead, with a countdown and their announced models", async (
     a.releaseDate.localeCompare(b.releaseDate),
   )[0];
   await expect(cards.first()).toContainText(soonest.name);
-  await expect(cards.first().locator(".rel-countdown")).toContainText("через");
+  await expect(cards.first().locator(".rel-countdown")).toContainText("in ");
 });
 
 test("every released year is listed, newest first", async ({ page }) => {
@@ -82,7 +82,7 @@ test("filtering by affiliation narrows models and drops empty boxes", async ({
   await open(page);
   const before = await page.locator(".rel-box").count();
   await page.locator("#rel-affiliation").selectOption(POPULAR);
-  await expect(page.locator("#rel-count")).toContainText("из");
+  await expect(page.locator("#rel-count")).toContainText(" of ");
   const after = await page.locator(".rel-box").count();
   expect(after).toBeLessThan(before);
   expect(after).toBeGreaterThan(0);

@@ -378,7 +378,7 @@ export function Board({
         className="game-board"
         ref={svg}
         viewBox="0 0 36 36"
-        aria-label="Поле 36 на 36 дюймов"
+        aria-label="36 by 36 inch battlefield"
         onPointerDownCapture={() => {
           skipClick.current = false;
         }}
@@ -940,7 +940,7 @@ export function Board({
           className="game-quick-actions"
           ref={menu}
           role="group"
-          aria-label="Атаки и способности"
+          aria-label="Attacks & Superpowers"
           data-right={menuFighter.x > 18}
           data-bottom={menuFighter.y > 18}
           style={{
@@ -950,7 +950,7 @@ export function Board({
         >
           {quickActions.attacks.length > 0 && (
             <>
-              <strong>Атаки</strong>
+              <strong>Attacks</strong>
               {quickActions.attacks.map((attack) => (
                 <button
                   key={attack.index}
@@ -969,7 +969,7 @@ export function Board({
           )}
           {quickActions.powers.length > 0 && (
             <>
-              <strong>Способности</strong>
+              <strong>Superpowers</strong>
               {quickActions.powers.map((power) => (
                 <button
                   key={power.value}

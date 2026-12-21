@@ -21,7 +21,7 @@ function TacticOptions({ card, disabled, onCancel, onCommand }) {
       <legend>{card.label}</legend>
       {option && (
         <label>
-          Эффект
+          Effect
           <select
             value={option.value}
             onChange={(event) => setChoice(event.target.value)}
@@ -66,10 +66,10 @@ function TacticOptions({ card, disabled, onCancel, onCommand }) {
           })
         }
       >
-        Сыграть тактику
+        Play Tactic
       </button>
       <button type="button" onClick={onCancel}>
-        Отмена
+        Cancel
       </button>
     </fieldset>
   );
@@ -128,7 +128,7 @@ export function GameTactics({
         <div
           className="game-tactics-tabs"
           role="tablist"
-          aria-label="Тактики игроков"
+          aria-label="Player Tactics"
           ref={tabButtons}
           onKeyDown={(event) => {
             const next =
@@ -165,18 +165,18 @@ export function GameTactics({
         {ordered.length > 1 && (
           <div
             className="game-tactics-scroll-buttons"
-            aria-label="Прокрутка тактик"
+            aria-label="Scroll tactics"
           >
             <button
               type="button"
-              aria-label="Предыдущие карты"
+              aria-label="Previous cards"
               onClick={() => scroll(-1)}
             >
               ‹
             </button>
             <button
               type="button"
-              aria-label="Следующие карты"
+              aria-label="Next cards"
               onClick={() => scroll(1)}
             >
               ›
@@ -201,7 +201,7 @@ export function GameTactics({
                 }}
                 className="game-tactics-strip"
                 role="region"
-                aria-label={"Карты " + player.toUpperCase()}
+                aria-label={player.toUpperCase() + " Cards"}
                 tabIndex={0}
               >
                 {ordered.map((id) => {
@@ -221,16 +221,16 @@ export function GameTactics({
                           className="game-tactics-card-status"
                           data-ready={!!available}
                         >
-                          {spent ? "Сыграна" : available ? "Готова" : "В руке"}
+                          {spent ? "Played" : available ? "Ready" : "In Hand"}
                         </span>
                         <button
                           type="button"
-                          aria-label={"Открыть крупно: " + card.name}
+                          aria-label={"Expand card: " + card.name}
                           onClick={() =>
                             cardViews.showGame(
                               card,
                               "tactics",
-                              spent ? "Сыграна" : "В руке",
+                              spent ? "Played" : "In Hand",
                             )
                           }
                         >
@@ -245,10 +245,10 @@ export function GameTactics({
                           type="button"
                           className="game-primary game-tactics-play"
                           disabled={busy}
-                          aria-label={"Сыграть: " + card.name}
+                          aria-label={"Play: " + card.name}
                           onClick={() => choose(available)}
                         >
-                          Сыграть · {available.cost} Power
+                          Play · {available.cost} Power
                         </button>
                       )}
                     </div>
@@ -258,8 +258,8 @@ export function GameTactics({
             ) : (
               <p className="game-tactics-empty">
                 {state.squads[player]
-                  ? "В отряде нет тактик."
-                  : "Карты откроются после выбора отрядов."}
+                  ? "No tactics in this squad."
+                  : "Cards will be revealed after squad selection."}
               </p>
             ))}
         </div>

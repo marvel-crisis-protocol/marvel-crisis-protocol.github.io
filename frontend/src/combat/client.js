@@ -19,15 +19,15 @@ export function calculate(first, second, options) {
       worker.onerror = () => {
         clearTimeout(timer);
         worker.terminate();
-        reject(Error("Ошибка фонового расчёта. Попробуй ещё раз."));
+        reject(Error("Background calculation failed. Please try again."));
       };
       timer = setTimeout(() => {
         worker.terminate();
-        reject(Error("Расчёт занял слишком много времени. Попробуй ещё раз."));
+        reject(Error("Calculation took too long. Please try again."));
       }, 45000);
       worker.postMessage({ first, second, options });
     } catch {
-      reject(Error("Для расчёта нужен браузер с поддержкой Web Worker"));
+      reject(Error("This calculation requires a browser with Web Worker support"));
     }
   });
   return {

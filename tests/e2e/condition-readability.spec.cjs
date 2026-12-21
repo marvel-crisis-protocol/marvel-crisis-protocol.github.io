@@ -69,7 +69,7 @@ for (const [name, width, height] of [
     expect(appearance.contained).toBe(true);
     await expect(dialog.locator(".sc-icon")).toHaveCSS("filter", "none");
     await dialog
-      .getByRole("button", { name: "Закрыть описание состояния" })
+      .getByRole("button", { name: "Close special condition description" })
       .click();
     await expect(dialog).not.toBeVisible();
     await expect(page.locator("#character-dialog")).toBeVisible();

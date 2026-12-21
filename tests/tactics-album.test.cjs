@@ -45,9 +45,9 @@ test("pages hold eight pockets, two pages per sheet", () => {
   const album = build(["C"]);
   assert.deepEqual(
     [album[0], album[7], album[8], album[16]].map((s) => [s.page, s.sheet, s.side, s.pocket]),
-    [[1, 1, "А", 1], [1, 1, "А", 8], [2, 1, "Б", 1], [3, 2, "А", 1]],
+    [[1, 1, "A", 1], [1, 1, "A", 8], [2, 1, "B", 1], [3, 2, "A", 1]],
   );
-  assert.equal(A.pageLabel(4), "Лист 2 · сторона Б");
+  assert.equal(A.pageLabel(4), "Sheet 2 · Side B");
 });
 test("search matches names case-insensitively and ignores curly quotes", () => {
   cards["giants"] = { name: "Giant‘s Blood", affiliation: { name: "Asgard" } };

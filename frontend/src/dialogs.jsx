@@ -65,18 +65,18 @@ const CharacterCard = observer(function CharacterCard() {
   if (catalog.detailError || !detail?.statCard)
     return catalog.detailError ? (
       <div className="empty">
-        <h3>Карточка пока не загрузилась</h3>
+        <h3>Stat card failed to load</h3>
         <p>{catalog.detailError}</p>
         <div className="actions">
           <button data-action="retry-card" onClick={catalog.retryDetail}>
-            Повторить
+            Retry
           </button>
           <a
             href={catalog.byId.get(slug).sourceUrl}
             target="_blank"
             rel="noopener"
           >
-            Открыть Jarvis ↗
+            Open on Jarvis ↗
           </a>
         </div>
       </div>
@@ -88,7 +88,7 @@ const CharacterCard = observer(function CharacterCard() {
         }}
         role="status"
       >
-        Загружаем полную карту…
+        Loading full stat card…
       </div>
     );
   return (
@@ -103,7 +103,7 @@ export const CharacterModal = observer(function CharacterModal() {
     <Dialog
       id="character-dialog"
       className="character-dialog"
-      label="Карточка персонажа"
+      label="Character stat card"
       open={!!c}
       resetKey={catalog.selected}
       onClose={catalog.close}
@@ -123,7 +123,7 @@ export const CharacterModal = observer(function CharacterModal() {
             rosters={library.snapshot.rosters.filter((r) =>
               r.characters.includes(c.slug),
             )}
-            sourceDate={new Date(catalog.fetchedAt).toLocaleDateString("ru-RU")}
+            sourceDate={new Date(catalog.fetchedAt).toLocaleDateString("en-US")}
           />
         )}
       </div>
@@ -135,7 +135,7 @@ export const BoxModal = observer(function BoxModal() {
     <Dialog
       id="box-set-dialog"
       className="box-set-dialog"
-      label="Набор персонажей"
+      label="Box set"
       open={!!purchases.selected}
       onClose={() => purchases.select(null)}
     >
@@ -151,7 +151,7 @@ export const MembershipModal = observer(function MembershipModal() {
     <Dialog
       id="roster-dialog"
       className="small-dialog"
-      label="Ростеры"
+      label="Rosters"
       open={ui.membership && !!c}
       onClose={() => ui.setMembership(false)}
     >
@@ -160,13 +160,13 @@ export const MembershipModal = observer(function MembershipModal() {
           <>
             <div className="dialog-heading">
               <div>
-                <h2>Добавить в ростер</h2>
-                <p>{c.name} · можно выбрать несколько.</p>
+                <h2>Add to Roster</h2>
+                <p>{c.name} · you can select multiple.</p>
               </div>
               <button
                 className="quiet close"
                 data-action="close-roster"
-                aria-label="Закрыть выбор ростеров"
+                aria-label="Close roster picker"
                 onClick={() => ui.setMembership(false)}
               >
                 <UIIcon name="close" />
@@ -188,7 +188,7 @@ export const MembershipModal = observer(function MembershipModal() {
               ))
             ) : (
               <p className="muted">
-                Сохранённых ростеров пока нет. Создайте первый.
+                No saved rosters yet. Create your first one.
               </p>
             )}
             <form
@@ -200,11 +200,11 @@ export const MembershipModal = observer(function MembershipModal() {
               }}
             >
               <label className="field">
-                Название нового ростера
+                New roster name
                 <input
                   name="name"
                   maxLength={100}
-                  placeholder="Например: Avengers · основной"
+                  placeholder="e.g., Avengers · Main"
                   required
                   value={ui.rosterName}
                   onChange={(e) => ui.setRosterName(e.target.value)}
@@ -212,14 +212,14 @@ export const MembershipModal = observer(function MembershipModal() {
               </label>
               <div className="actions">
                 <button className="primary" type="submit">
-                  Создать и добавить
+                  Create and Add
                 </button>
                 <button
                   type="button"
                   data-action="close-roster"
                   onClick={() => ui.setMembership(false)}
                 >
-                  Готово
+                  Done
                 </button>
               </div>
             </form>
@@ -239,7 +239,7 @@ export const DataModal = observer(function DataModal() {
       id="data-dialog"
       resetKey={ui.dataDialog}
       className="small-dialog"
-      label="Данные приложения"
+      label="Data & Export"
       open={!!ui.dataDialog}
       onClose={ui.closeData}
     >
@@ -247,10 +247,10 @@ export const DataModal = observer(function DataModal() {
         {ui.dataDialog === "confirm" ? (
           <>
             <div className="dialog-heading">
-              <h2>Восстановить данные?</h2>
+              <h2>Restore data?</h2>
               <button
                 className="quiet close"
-                aria-label="Закрыть восстановление"
+                aria-label="Close restore dialog"
                 data-dialog-initial-focus
                 onClick={ui.closeData}
               >
@@ -259,18 +259,18 @@ export const DataModal = observer(function DataModal() {
             </div>
             <p className="import-file-name">{ui.importFileName}</p>
             {imported && (
-              <dl className="import-summary" aria-label="Содержимое файла">
+              <dl className="import-summary" aria-label="File contents">
                 {[
-                  ["Персонажи", imported.owned.length],
-                  ["Ростеры", imported.rosters.length],
-                  ["Группы", imported.groups?.length || 0],
-                  ["Запланированные наборы", imported.wishlist?.length || 0],
-                  ["Купленные наборы", imported.purchasedSets?.length || 0],
+                  ["Characters", imported.owned.length],
+                  ["Rosters", imported.rosters.length],
+                  ["Groups", imported.groups?.length || 0],
+                  ["Planned box sets", imported.wishlist?.length || 0],
+                  ["Purchased box sets", imported.purchasedSets?.length || 0],
                   [
-                    "Локальные партии",
+                    "Local matches",
                     imported.battles
                       ? imported.battles.matches.length
-                      : "останутся текущие",
+                      : "keep current",
                   ],
                 ].map(([name, value]) => (
                   <div key={name}>
@@ -281,10 +281,10 @@ export const DataModal = observer(function DataModal() {
               </dl>
             )}
             <p>
-              Коллекция, ростеры, группы, запланированные и купленные наборы
-              будут заменены содержимым файла. В старых файлах без списков
-              наборов эти списки будут пустыми. Если файл содержит партии, они
-              тоже будут восстановлены.
+              Your collection, rosters, groups, planned and purchased box sets
+              will be replaced with the contents of this file. Older exports
+              without box set lists will leave those lists empty. If the file
+              includes matches, they will also be restored.
             </p>
             <div className="actions">
               <button
@@ -292,13 +292,13 @@ export const DataModal = observer(function DataModal() {
                 className="primary"
                 onClick={() => actions.restore()}
               >
-                Восстановить
+                Restore
               </button>
               <button data-action="close-data" onClick={ui.closeData}>
-                Отмена
+                Cancel
               </button>
               <button className="quiet" onClick={ui.cancelImport}>
-                Выбрать другой файл
+                Choose another file
               </button>
             </div>
           </>
@@ -306,15 +306,16 @@ export const DataModal = observer(function DataModal() {
           <>
             <div className="dialog-heading">
               <div>
-                <h2>Данные приложения</h2>
+                <h2>Data & Export</h2>
                 <p>
-                  Коллекция, ростеры, группы и партии хранятся в этом браузере.
+                  Your collection, rosters, groups, and matches are stored in
+                  this browser.
                 </p>
               </div>
               <button
                 className="quiet close"
                 data-action="close-data"
-                aria-label="Закрыть данные"
+                aria-label="Close Data & Export"
                 data-dialog-initial-focus
                 onClick={ui.closeData}
               >
@@ -322,8 +323,8 @@ export const DataModal = observer(function DataModal() {
               </button>
             </div>
             <p>
-              Полные карты и портреты загружены из Jarvis. Для переноса
-              используйте экспорт JSON и импорт здесь.
+              Full stat cards and portraits are loaded from Jarvis. Use JSON
+              export and import here to transfer your data.
             </p>
             {ui.importError && (
               <p role="alert" className="notice import-error">
@@ -336,13 +337,13 @@ export const DataModal = observer(function DataModal() {
                 data-action="export"
                 onClick={() => actions.export()}
               >
-                Экспорт JSON
+                Export JSON
               </button>
               <button
                 data-action="import"
                 onClick={() => file.current?.click()}
               >
-                Импорт JSON
+                Import JSON
               </button>
             </div>
             <input
@@ -358,10 +359,9 @@ export const DataModal = observer(function DataModal() {
               }}
             />
             <p className="notice">
-              Экспорт включает отметки наличия, ростеры, группы, запланированные
-              и купленные наборы и локальные партии. Совместные партии в этот
-              файл не входят. Несохранённые правки и состояние интерфейса не
-              экспортируются.
+              Export includes ownership flags, rosters, groups, planned and
+              purchased box sets, and local matches. Shared online matches are
+              not included. Unsaved edits and UI state are not exported.
             </p>
           </>
         )}

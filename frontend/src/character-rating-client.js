@@ -18,7 +18,7 @@ export function createCharacterRatingClient() {
         typeof Worker === "undefined" ||
         typeof __CHARACTER_RATING_WORKER__ !== "string"
       ) {
-        reject(Error("Браузер не поддерживает фоновый расчёт рейтинга"));
+        reject(Error("Browser does not support background rating calculation"));
         return;
       }
       if (!worker) {
@@ -41,11 +41,11 @@ export function createCharacterRatingClient() {
           error ? task.reject(Error(error)) : task.resolve(model);
         };
         worker.onerror = () =>
-          stop("Не удалось рассчитать рейтинг. Попробуй ещё раз.");
+          stop("Failed to calculate rating. Please try again.");
       }
       const id = ++nextId;
       const timer = setTimeout(
-        () => stop("Расчёт рейтинга занял слишком много времени"),
+        () => stop("Rating calculation timed out"),
         15000,
       );
       pending.set(id, { resolve, reject, timer });

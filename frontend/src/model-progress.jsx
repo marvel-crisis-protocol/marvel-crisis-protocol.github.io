@@ -10,9 +10,9 @@ export const ModelProgress = observer(function ModelProgress({
   const stage = library.hobby.get(character.slug) || "";
   return (
     <label className={"model-progress" + (compact ? " compact" : "")}>
-      {!compact && <span>Сборка и покраска</span>}
+      {!compact && <span>Assembly & painting</span>}
       <select
-        aria-label={"Этап модели: " + character.name}
+        aria-label={"Model stage: " + character.name}
         data-model-progress={character.slug}
         data-stage={stage || "unset"}
         value={stage}
@@ -24,7 +24,7 @@ export const ModelProgress = observer(function ModelProgress({
           }
         }}
       >
-        <option value="">Без отметки</option>
+        <option value="">Unmarked</option>
         {MODEL_STAGES.map(([key, label]) => (
           <option key={key} value={key}>
             {label}

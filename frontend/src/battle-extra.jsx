@@ -14,7 +14,7 @@ import {
 } from "./stores/index.js";
 import { conditions } from "./stores/battle.js";
 import { Counter, StateCycle } from "./battle.jsx";
-import { Avatar } from "./common.jsx";
+import { Avatar, count } from "./common.jsx";
 import {
   GameCard,
   StatSurface,
@@ -31,7 +31,7 @@ export function Priority({ value, onChange, id, disabled = false }) {
       onChange={(e) => onChange(e.target.value)}
       disabled={disabled}
     >
-      <option value="unknown">Не указан</option>
+      <option value="unknown">Not set</option>
       <option value="mine">{b.label("mine")}</option>
       <option value="opponent">{b.label("opponent")}</option>
     </select>
@@ -58,11 +58,11 @@ export const MissionGrid = observer(function MissionGrid({ setup = false }) {
                 {m[kind].name} ↗
               </button>
               <small>
-                Threat {m[kind].threatLevel} · карта {m[kind].setup || "—"}
+                Threat {m[kind].threatLevel} · map {m[kind].setup || "—"}
               </small>
             </>
           ) : (
-            <p className="muted">Не указан</p>
+            <p className="muted">Not set</p>
           )}
           {setup && (
             <div className="actions">
@@ -77,7 +77,7 @@ export const MissionGrid = observer(function MissionGrid({ setup = false }) {
                 data-kind={kind}
                 onClick={() => b.openPicker("opponent", "crises", kind)}
               >
-                {m[kind] ? "Заменить" : "Выбрать"}
+                {m[kind] ? "Replace" : "Choose"}
               </button>
               {m[kind] && (
                 <button
@@ -86,7 +86,7 @@ export const MissionGrid = observer(function MissionGrid({ setup = false }) {
                   data-kind={kind}
                   onClick={() => b.clearMission(kind)}
                 >
-                  Убрать ×
+                  Remove ×
                 </button>
               )}
             </div>
@@ -114,7 +114,7 @@ export const Squad = observer(function Squad({ team, side }) {
                 <small>
                   {f.alterEgo} · Threat {f.threat}
                   {f.affiliations.some((a) => a.name === team.affiliation)
-                    ? " · Аффилирован"
+                    ? " · Affiliated"
                     : ""}
                 </small>
               </span>
@@ -126,7 +126,7 @@ export const Squad = observer(function Squad({ team, side }) {
             data-bt="remove-fighter"
             data-id={f.id}
             data-side={side}
-            aria-label={"Убрать " + f.name}
+            aria-label={"Remove " + f.name}
             onClick={() => b.removeFighter(f.id, side)}
           >
             ×
@@ -137,8 +137,8 @@ export const Squad = observer(function Squad({ team, side }) {
         <div className="empty">
           <p>
             {side === b.ownSide
-              ? "Выберите бойцов из своего ростера."
-              : "Можно играть без учёта бойцов противника."}
+              ? "Choose fighters from your roster."
+              : "You can play without tracking the opponent's fighters."}
           </p>
         </div>
       )}
@@ -153,12 +153,12 @@ export const TacticStrip = observer(function TacticStrip({
   scope = "play",
 }) {
   if (!team.tactics.length)
-    return <p className="muted battle-small">Тактики не указаны.</p>;
+    return <p className="muted battle-small">No tactics selected.</p>;
   return (
     <div
       className={"battle-tactics" + (compact ? "" : " battle-tactics-strip")}
       role={compact ? undefined : "region"}
-      aria-label={"Тактики " + b.label(side) + " · горизонтальная лента"}
+      aria-label={b.label(side) + " tactics · horizontal strip"}
       tabIndex={compact ? undefined : 0}
     >
       {team.tactics.map((t) => {
@@ -166,7 +166,7 @@ export const TacticStrip = observer(function TacticStrip({
             t.card ||
             rosters.card("tactics", rosters.canonical("tactics", t.slug)) ||
             rosters.card("tactics", t.slug),
-          action = t.played ? "Вернуть в руку" : "Отметить сыгранной";
+          action = t.played ? "Return to hand" : "Mark as played";
         if (compact)
           return (
             <div
@@ -187,7 +187,7 @@ export const TacticStrip = observer(function TacticStrip({
                 data-bt="remove-tactic"
                 data-side={side}
                 data-slug={t.slug}
-                aria-label={"Убрать тактику " + t.name}
+                aria-label={"Remove tactic " + t.name}
                 onClick={() => b.removeTactic(side, t.slug)}
               >
                 ×
@@ -217,11 +217,11 @@ export const TacticStrip = observer(function TacticStrip({
             className={
               "battle-tactic battle-tactic-card" + (t.played ? " played" : "")
             }
-            aria-label={t.name + " · " + (t.played ? "сыграна" : "в руке")}
+            aria-label={t.name + " · " + (t.played ? "played" : "in hand")}
           >
             <div className="battle-tactic-card-top">
               <span className="battle-tactic-status">
-                {t.played ? "✓ Сыграна" : "В руке"}
+                {t.played ? "✓ Played" : "In hand"}
               </span>
               <button
                 type="button"
@@ -229,8 +229,8 @@ export const TacticStrip = observer(function TacticStrip({
                 data-bt="tactic-card"
                 data-side={side}
                 data-slug={t.slug}
-                aria-label={"Открыть крупно: " + t.name}
-                title="Открыть крупно"
+                aria-label={"View full size: " + t.name}
+                title="View full size"
                 onClick={() => b.tactic(side, t.slug)}
               >
                 ↗
@@ -247,7 +247,7 @@ export const TacticStrip = observer(function TacticStrip({
               ) : (
                 <div className="battle-tactic-unavailable">
                   <strong>{t.name}</strong>
-                  <p>Текст карты недоступен.</p>
+                  <p>Card text unavailable.</p>
                   {corner}
                 </div>
               )}
@@ -287,15 +287,15 @@ export const SetupTeam = observer(function SetupTeam({ side }) {
         onClick={() => b.openPicker(side, "characters")}
       >
         {side === b.ownSide
-          ? "Выбрать из моего ростера"
-          : "Быстро выбрать бойцов и карты"}{" "}
+          ? "Choose from my roster"
+          : "Quick-pick fighters & cards"}{" "}
         +
       </button>
       <PhotoButton
         type="battle"
         side={side}
         kind="characters"
-        label="Добавить бойцов по фото"
+        label="Add fighters from photo"
       />
       <RoleIcons
         slugs={team.fighters}
@@ -306,13 +306,13 @@ export const SetupTeam = observer(function SetupTeam({ side }) {
       />
       <Squad team={team} side={side} />
       <label className="field">
-        Аффилиация отряда
+        Squad affiliation
         <select
           data-battle-aff={side}
           value={team.affiliation}
           onChange={(e) => b.setAffiliation(side, e.target.value)}
         >
-          <option value="">Без основной аффилиации</option>
+          <option value="">No affiliation</option>
           {catalog.affiliations.map((name) => (
             <option key={name} value={name}>
               {name}
@@ -321,18 +321,18 @@ export const SetupTeam = observer(function SetupTeam({ side }) {
         </select>
         <small>
           {team.affiliation
-            ? `${n} из ${team.fighters.length} · ${n > team.fighters.length / 2 ? "большинство есть" : "нужно большинство"}`
-            : "Без выбранной аффилиации"}
+            ? `${n} of ${team.fighters.length} · ${n > team.fighters.length / 2 ? "majority met" : "needs majority"}`
+            : "No affiliation selected"}
         </small>
       </label>
       <label className="field">
-        Лидер
+        Leader
         <select
           data-battle-leader={side}
           value={team.leader || ""}
           onChange={(e) => b.setLeader(side, e.target.value)}
         >
-          <option value="">Без лидерства</option>
+          <option value="">No leadership</option>
           {team.fighters
             .filter((f) =>
               f.affiliations.some(
@@ -347,7 +347,7 @@ export const SetupTeam = observer(function SetupTeam({ side }) {
         </select>
       </label>
       <div className="section-title">
-        <h3>Тактики · {team.tactics.length} / 5</h3>
+        <h3>Tactics · {team.tactics.length} / 5</h3>
         <PhotoButton type="battle" side={side} kind="tactics" />
         <button
           data-bt="pick"
@@ -355,7 +355,7 @@ export const SetupTeam = observer(function SetupTeam({ side }) {
           data-kind="tactics"
           onClick={() => b.openPicker(side, "tactics")}
         >
-          + Выбрать
+          + Choose
         </button>
       </div>
       <TacticStrip team={team} side={side} compact />
@@ -372,24 +372,24 @@ export const BattleSetup = observer(function BattleSetup() {
     <>
       <div className="heading">
         <div>
-          <span className="eyebrow">09 / Подготовка боя</span>
+          <span className="eyebrow">09 / Battle setup</span>
           <h1 ref={entryHeading} tabIndex={-1}>
-            Собрать отряд
+            Build squad
           </h1>
-          <p>{m.name} · подготовка сохраняется автоматически.</p>
+          <p>{m.name} · setup saves automatically.</p>
         </div>
         <div className="actions">
           <button data-bt="map" onClick={() => actions.openBattleMap()}>
-            Карта и расстояния
+            Map &amp; distances
           </button>
           <button data-bt="home" onClick={b.home}>
-            ← К партиям
+            ← Battles
           </button>
         </div>
       </div>
       <div className="setup-fields">
         <label className="field">
-          Название партии
+          Battle name
           <input
             id="battle-name"
             maxLength={100}
@@ -398,17 +398,17 @@ export const BattleSetup = observer(function BattleSetup() {
           />
         </label>
         <label className="field">
-          Противник
+          Opponent
           <input
             id="battle-opponent-name"
             maxLength={60}
-            placeholder="Имя или команда"
+            placeholder="Name or squad"
             value={m.opponent.name}
             onChange={(e) => b.setName(e.target.value, true)}
           />
         </label>
         <label className="field">
-          Лимит Threat
+          Threat limit
           <input
             id="battle-threat"
             type="number"
@@ -419,7 +419,7 @@ export const BattleSetup = observer(function BattleSetup() {
           />
         </label>
         <label className="field">
-          Приоритет
+          Priority
           <Priority
             id="battle-priority"
             value={m.priority}
@@ -428,7 +428,7 @@ export const BattleSetup = observer(function BattleSetup() {
         </label>
       </div>
       <div className="section-title">
-        <h3>Миссия</h3>
+        <h3>Crisis</h3>
       </div>
       <MissionGrid setup />
       <div className="setup-columns">
@@ -443,19 +443,19 @@ export const BattleSetup = observer(function BattleSetup() {
         </div>
       )}
       <p className="battle-rule-note">
-        Выберите бойцов и карты на эту партию. Энергия начнётся с 0; Power Phase
-        рассчитает фиксированное начисление каждому бойцу. Прокси и неполный
-        состав допустимы.
+        Choose fighters and cards for this battle. Power starts at 0; the Power
+        Phase calculates fixed Power gains for each fighter. Proxies and
+        incomplete squads are allowed.
       </p>
       <div className="editor-footer">
-        <span className="battle-small">Подготовка сохранена</span>
+        <span className="battle-small">Setup saved</span>
         <button
           className="primary"
           data-bt="start"
           disabled={!!problems.length || !!b.busy}
           onClick={b.start}
         >
-          Начать бой →
+          Start battle →
         </button>
       </div>
     </>
@@ -492,7 +492,7 @@ export const BattlePickerModal = observer(function BattlePickerModal() {
     <Modal
       id="battle-picker-dialog"
       className="roster-picker-dialog"
-      label="Выбор для партии"
+      label="Battle picker"
       open={!!p && !!m}
       onClose={() => {
         if (b.picker) b.closePicker();
@@ -505,22 +505,22 @@ export const BattlePickerModal = observer(function BattlePickerModal() {
               <div>
                 <h2>
                   {p.mission
-                    ? "Выбрать " +
+                    ? "Choose " +
                       (p.mission === "secure" ? "Secure" : "Extract")
-                    : b.label(p.side) === "Мои"
-                      ? "Из моего ростера"
-                      : "Бойцы и карты противника"}
+                    : p.side === b.ownSide
+                      ? "From my roster"
+                      : "Opponent's fighters & cards"}
                 </h2>
                 <p>
                   {p.mission
-                    ? "Укажите реальную миссию партии. Можно выбрать карту любого игрока."
-                    : "Отмечайте несколько позиций подряд. Состав сохраняется сразу."}
+                    ? "Select the actual crisis card for this battle. You can pick from either player's cards."
+                    : "Check multiple items in a row. Changes save immediately."}
                 </p>
               </div>
               <button
                 className="quiet close"
                 data-bt="close-picker"
-                aria-label="Закрыть выбор для партии"
+                aria-label="Close battle picker"
                 onClick={b.closePicker}
               >
                 ×
@@ -529,8 +529,8 @@ export const BattlePickerModal = observer(function BattlePickerModal() {
             {!p.mission && (
               <div className="editor-tabs">
                 {[
-                  ["characters", "Персонажи"],
-                  ["tactics", "Тактики"],
+                  ["characters", "Characters"],
+                  ["tactics", "Tactics"],
                 ].map(([kind, label]) => (
                   <button
                     key={kind}
@@ -549,8 +549,8 @@ export const BattlePickerModal = observer(function BattlePickerModal() {
                 id="battle-picker-search"
                 className="picker-search"
                 type="search"
-                placeholder="Поиск по началу слова…"
-                aria-label="Поиск для партии"
+                placeholder="Search by word prefix…"
+                aria-label="Search for battle"
                 value={p.query}
                 onChange={(e) => b.setPicker("query", e.target.value)}
               />
@@ -558,11 +558,11 @@ export const BattlePickerModal = observer(function BattlePickerModal() {
                 {p.kind !== "crises" && (
                   <select
                     id="battle-picker-aff"
-                    aria-label="Аффилиация для партии"
+                    aria-label="Battle affiliation filter"
                     value={p.affiliation}
                     onChange={(e) => b.setPicker("affiliation", e.target.value)}
                   >
-                    <option value="">Все аффилиации</option>
+                    <option value="">All affiliations</option>
                     {catalog.affiliations.map((name) => (
                       <option key={name} value={name}>
                         {name}
@@ -578,7 +578,7 @@ export const BattlePickerModal = observer(function BattlePickerModal() {
                       checked={p.owned}
                       onChange={(e) => b.setPicker("owned", e.target.checked)}
                     />
-                    Есть у меня
+                    Owned
                   </label>
                 ) : (
                   <label className="check">
@@ -590,17 +590,17 @@ export const BattlePickerModal = observer(function BattlePickerModal() {
                         b.setPicker("available", e.target.checked)
                       }
                     />
-                    Доступные в Standard
+                    Standard legal
                   </label>
                 )}
               </div>
             </div>
             <div className="picker-summary">
-              <span>{rows.length} найдено</span>
+              <span>{rows.length} found</span>
               <span>
                 {p.mission
                   ? ""
-                  : `Threat ${m[p.side].fighters.reduce((n, f) => n + f.threat, 0)} / ${m.threat} · тактики ${m[p.side].tactics.length} / 5`}
+                  : `Threat ${m[p.side].fighters.reduce((n, f) => n + f.threat, 0)} / ${m.threat} · tactics ${m[p.side].tactics.length} / 5`}
               </span>
             </div>
             <div className="picker-results">
@@ -642,10 +642,10 @@ export const BattlePickerModal = observer(function BattlePickerModal() {
                         <strong>{c.name}</strong>
                         <small>
                           {p.kind === "characters"
-                            ? `${c.alterEgo} · Threat ${c.threatLevel} · ${b.library.owned.has(c.slug) ? "Есть у меня" : "Нет в коллекции"}`
+                            ? `${c.alterEgo} · Threat ${c.threatLevel} · ${b.library.owned.has(c.slug) ? "Owned" : "Not in collection"}`
                             : p.kind === "tactics"
-                              ? c.affiliation?.name || "Без аффилиации"
-                              : `Threat ${c.threatLevel} · карта ${c.setup || "—"}`}
+                              ? c.affiliation?.name || "Unaffiliated"
+                              : `Threat ${c.threatLevel} · map ${c.setup || "—"}`}
                         </small>
                       </span>
                     </label>
@@ -653,7 +653,7 @@ export const BattlePickerModal = observer(function BattlePickerModal() {
                       className="quiet"
                       data-bt="picker-card"
                       data-slug={c.slug}
-                      aria-label={"Посмотреть " + c.name}
+                      aria-label={"View " + c.name}
                       onClick={() =>
                         p.kind === "characters"
                           ? actions.openCharacter(c.slug)
@@ -669,8 +669,8 @@ export const BattlePickerModal = observer(function BattlePickerModal() {
                 <div className="empty">
                   <p>
                     {p.side === "mine" && !p.query
-                      ? "В ростере нет подходящих позиций. Добавьте их в редакторе ростера перед подготовкой новой партии."
-                      : "Ничего не найдено. Измените запрос или фильтры."}
+                      ? "No matching items in this roster. Add them in the roster editor before setting up a new battle."
+                      : "Nothing found. Try changing your search or filters."}
                   </p>
                 </div>
               )}
@@ -678,8 +678,8 @@ export const BattlePickerModal = observer(function BattlePickerModal() {
             <div className="picker-footer">
               <span>
                 {b.busy
-                  ? "Загружаем карту…"
-                  : "Выбор сохраняется в этой партии."}
+                  ? "Loading card…"
+                  : "Selections are saved to this battle."}
               </span>
               <button
                 className="primary"
@@ -687,7 +687,7 @@ export const BattlePickerModal = observer(function BattlePickerModal() {
                 disabled={!!b.busy}
                 onClick={b.closePicker}
               >
-                Готово
+                Done
               </button>
             </div>
           </>
@@ -731,7 +731,7 @@ const PowerPreview = observer(function PowerPreview({ match }) {
                   </div>
                   <span
                     className="power-result"
-                    aria-label={"Энергия " + row.name}
+                    aria-label={row.name + " Power"}
                   >
                     {row.before} → <b>{row.after}</b>
                   </span>
@@ -801,7 +801,7 @@ const FighterDetail = observer(function FighterDetail() {
           }}
         >
           <i className="fa-solid fa-calculator" aria-hidden="true" />{" "}
-          Калькулятор
+          Calculator
         </button>
         <div className="battle-card-header-controls" data-card-view="battle">
           <StatControls
@@ -817,7 +817,7 @@ const FighterDetail = observer(function FighterDetail() {
         <button
           className="quiet close"
           data-bt="close-dialog"
-          aria-label="Закрыть окно партии"
+          aria-label="Close battle dialog"
           onClick={b.closeDialog}
         >
           ×
@@ -825,7 +825,7 @@ const FighterDetail = observer(function FighterDetail() {
       </div>
       <section
         className="battle-character-state"
-        aria-label="Текущее состояние персонажа"
+        aria-label="Current character status"
       >
         <div className="battle-character-resources">
           <span
@@ -847,10 +847,10 @@ const FighterDetail = observer(function FighterDetail() {
           />
           {model.forms.length > 0 && (
             <label className="fighter-form-control">
-              <span>Форма</span>
+              <span>Form</span>
               <select
                 data-battle-fighter-form={f.id}
-                aria-label={"Форма в бою " + f.name}
+                aria-label={"Active form for " + f.name}
                 value={f.form}
                 disabled={m.status !== "active"}
                 onChange={(e) => b.changeForm(f.id, Number(e.target.value))}
@@ -865,10 +865,10 @@ const FighterDetail = observer(function FighterDetail() {
           )}
           {model.reverse.length > 0 && (
             <label className="fighter-form-control">
-              <span>Сторона</span>
+              <span>Side</span>
               <select
                 data-battle-fighter-face={f.id}
-                aria-label={"Сторона в бою " + f.name}
+                aria-label={"Active side for " + f.name}
                 value={f.face}
                 disabled={m.status !== "active"}
                 onChange={(e) => b.changeForm(f.id, null, e.target.value)}
@@ -881,8 +881,8 @@ const FighterDetail = observer(function FighterDetail() {
               </select>
             </label>
           )}
-          {f.acted && <span className="tag">✓ Походил</span>}
-          {m.status === "finished" && <span className="tag">Бой завершён</span>}
+          {f.acted && <span className="tag">✓ Activated</span>}
+          {m.status === "finished" && <span className="tag">Battle finished</span>}
         </div>
         <div className="battle-character-conditions">
           {f.conditions.map((condition) => (
@@ -895,11 +895,11 @@ const FighterDetail = observer(function FighterDetail() {
               }
             >
               {condition}
-              {state.immuneConditions.includes(condition) ? " · иммунитет" : ""}
+              {state.immuneConditions.includes(condition) ? " · immune" : ""}
             </ConditionReference>
           ))}
           {!f.conditions.length && (
-            <span className="battle-small">Без особых состояний</span>
+            <span className="battle-small">No Special Conditions</span>
           )}
         </div>
       </section>
@@ -907,22 +907,22 @@ const FighterDetail = observer(function FighterDetail() {
         <div className="battle-character-view" data-fighter={f.id}>
           {!live && (
             <div className="battle-card-preview-note">
-              <span>Просмотр другой стороны или формы</span>
+              <span>Viewing another side or form</span>
               <button
                 type="button"
                 data-bt="fighter-current"
                 onClick={b.followFighter}
               >
-                К текущей карте
+                Back to current card
               </button>
             </div>
           )}
           <StatSurface view={view} />
           <p className="stat-card-view-note">
             {live
-              ? "Красным — изменённые HP, характеристики и стоимость. Наведи на значение, чтобы увидеть причину."
-              : "Здесь показаны печатные значения выбранной карты."}{" "}
-            Переворот для просмотра не меняет бойца.
+              ? "Red highlights modified HP, stats, and costs. Hover over a value to see why."
+              : "Showing printed values for the selected card."}{" "}
+            Flipping to preview does not change the fighter.
           </p>
           <div className="source-line">
             <a
@@ -930,12 +930,12 @@ const FighterDetail = observer(function FighterDetail() {
               target="_blank"
               rel="noopener"
             >
-              Карточка на Jarvis ↗
+              Card on Jarvis ↗
             </a>
           </div>
         </div>
       </div>
-      <nav className="battle-fighter-strip" aria-label="Персонажи боя">
+      <nav className="battle-fighter-strip" aria-label="Battle characters">
         <div className="battle-fighter-strip-scroll" ref={strip}>
           {sides.map((side) => (
             <section
@@ -975,7 +975,7 @@ const FighterDetail = observer(function FighterDetail() {
                   </button>
                 ))}
                 {!m[side].fighters.length && (
-                  <span className="battle-small">Нет бойцов</span>
+                  <span className="battle-small">No fighters</span>
                 )}
               </div>
             </section>
@@ -1002,42 +1002,42 @@ function BattleLog({ match }) {
     (a, b) => b - a,
   );
   return (
-    <section className="battle-log" aria-label="События партии">
+    <section className="battle-log" aria-label="Battle events">
       <div className="log-tools">
         <input
           type="search"
-          aria-label="Поиск по журналу"
-          placeholder="Найти событие или персонажа…"
+          aria-label="Search battle log"
+          placeholder="Find an event or character…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
         <select
-          aria-label="Раунд журнала"
+          aria-label="Log round filter"
           value={round}
           onChange={(e) => setRound(e.target.value)}
         >
-          <option value="">Все раунды</option>
+          <option value="">All rounds</option>
           {rounds.map((r) => (
             <option key={r} value={r}>
-              Раунд {r}
+              Round {r}
             </option>
           ))}
         </select>
       </div>
       <p role="status">
-        Найдено {entries.length} из {match.log.length} событий
+        Showing {entries.length} of {match.log.length} events
       </p>
       <div
         className="battle-log-list"
         tabIndex={0}
         role="region"
-        aria-label="Список событий партии"
+        aria-label="Battle event list"
       >
         {entries.map((entry, i) => (
           <p key={i}>
             <small>
-              Раунд {entry.round} ·{" "}
-              {new Date(entry.at).toLocaleTimeString("ru-RU", {
+              Round {entry.round} ·{" "}
+              {new Date(entry.at).toLocaleTimeString("en-US", {
                 hour: "2-digit",
                 minute: "2-digit",
               })}
@@ -1047,7 +1047,7 @@ function BattleLog({ match }) {
         ))}
         {!entries.length && (
           <div className="empty">
-            <p>{match.log.length ? "Ничего не найдено" : "Пока нет событий"}</p>
+            <p>{match.log.length ? "Nothing found" : "No events yet"}</p>
             {(query || round) && (
               <button
                 onClick={() => {
@@ -1055,7 +1055,7 @@ function BattleLog({ match }) {
                   setRound("");
                 }}
               >
-                Сбросить поиск и раунд
+                Reset search &amp; round
               </button>
             )}
           </div>
@@ -1069,30 +1069,30 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
     m = b.current,
     f = d?.id && m ? b.fighter(d.id) : null;
   const titles = {
-    "choose-roster": "Мой ростер",
-    conditions: "Состояния",
-    objectives: "Цели у бойца",
-    missions: "Миссии и карты",
-    log: "Журнал партии",
-    round: `Начать раунд ${(m?.round || 0) + 1}?`,
-    power: "Power Phase · раунд " + m?.round,
-    remove: "Убрать бойца из партии?",
-    finish: "Завершить партию?",
+    "choose-roster": "My roster",
+    conditions: "Special Conditions",
+    objectives: "Objectives held",
+    missions: "Crisis & tactics",
+    log: "Battle log",
+    round: `Start Round ${(m?.round || 0) + 1}?`,
+    power: "Power Phase · Round " + m?.round,
+    remove: "Remove fighter from battle?",
+    finish: "Finish battle?",
   };
   const descriptions = {
     "choose-roster":
-      "Выберите сохранённый состав. Неполный ростер тоже подходит.",
-    conditions: (f?.name || "") + " · отметьте или снимите жетоны.",
+      "Choose a saved roster. Incomplete rosters also work.",
+    conditions: (f?.name || "") + " · toggle condition tokens.",
     objectives: f?.name,
-    missions: "Карты и бойцы относятся только к этой партии.",
-    log: "Последние 200 событий. ↶ отменяет последние 30 действий.",
-    round: "Проверьте Cleanup и начисленные VP перед переходом.",
-    power: "Энергия рассчитывается отдельно для каждого бойца.",
+    missions: "Cards and fighters apply to this battle only.",
+    log: "Last 200 events. ↶ undoes the last 30 actions.",
+    round: "Check Cleanup and scored VP before advancing.",
+    power: "Power is calculated individually for each fighter.",
     remove:
       (f?.name || "") +
-      " · его текущие HP, энергия и состояния исчезнут из состава.",
+      " · their current HP, Power, and conditions will be removed from the squad.",
     finish: m
-      ? `${m.name} · ${m.score.mine} : ${m.score.opponent} · раунд ${m.round}`
+      ? `${m.name} · ${m.score.mine} : ${m.score.opponent} · Round ${m.round}`
       : "",
   };
   const preview = useMemo(() => {
@@ -1110,7 +1110,7 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
         "battle-dialog" +
         (d?.type === "fighter" ? " battle-character-dialog" : "")
       }
-      label="Партия"
+      label="Battle"
       open={!!d && (d.type === "choose-roster" || !!m)}
       onClose={() => {
         if (b.dialog) b.closeDialog();
@@ -1130,7 +1130,7 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
                 <button
                   className="quiet close"
                   data-bt="close-dialog"
-                  aria-label="Закрыть окно партии"
+                  aria-label="Close battle dialog"
                   onClick={b.closeDialog}
                 >
                   ×
@@ -1149,9 +1149,9 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
                         <span>
                           <strong>{r.name}</strong>
                           <small>
-                            {r.affiliation || "Без аффилиации"} ·{" "}
-                            {r.characters.length} персонажей ·{" "}
-                            {r.tactics.length} тактик
+                            {r.affiliation || "Unaffiliated"} ·{" "}
+                            {count(r.characters.length, "character", "characters")} ·{" "}
+                            {count(r.tactics.length, "tactic", "tactics")}
                           </small>
                         </span>
                         <span>→</span>
@@ -1160,10 +1160,10 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
                   </div>
                 ) : (
                   <div className="empty">
-                    <h3>Сначала нужен ростер</h3>
+                    <h3>Create a roster first</h3>
                     <p>
-                      Создайте состав в разделе «Ростеры», затем выберите отряд
-                      на партию.
+                      Build a roster in the "Rosters" section, then select a
+                      squad for battle.
                     </p>
                     <button
                       className="primary"
@@ -1173,7 +1173,7 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
                         rosters.open();
                       }}
                     >
-                      Создать ростер →
+                      Create roster →
                     </button>
                   </div>
                 ))}
@@ -1198,11 +1198,11 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
                     ))}
                   </div>
                   <div className="fighter-immunities">
-                    <span>Иммунен:</span>
+                    <span>Immune:</span>
                     {b.domain.Phase.immunities(m, f).map((name) => (
                       <span key={name} className="tag">
                         {name === "Special Conditions"
-                          ? "Все особые состояния"
+                          ? "All Special Conditions"
                           : name}
                       </span>
                     ))}
@@ -1216,16 +1216,16 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
                     }}
                   >
                     <label className="field">
-                      Другое состояние
+                      Custom condition
                       <input
                         name="condition"
                         maxLength={40}
-                        placeholder="Название жетона"
+                        placeholder="Token name"
                         value={b.customCondition}
                         onChange={(e) => b.setCustomCondition(e.target.value)}
                       />
                     </label>
-                    <button type="submit">Добавить</button>
+                    <button type="submit">Add</button>
                   </form>
                   <div className="fighter-conditions">
                     {f.conditions
@@ -1243,20 +1243,20 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
                       ))}
                   </div>
                   <p className="battle-rule-note">
-                    В Power Phase Poison, Stun и иммунитеты учитываются
-                    автоматически.
+                    In the Power Phase, Poison, Stun, and immunities are applied
+                    automatically.
                   </p>
                 </>
               )}
               {d.type === "objectives" && f && (
                 <>
                   <p className="battle-rule-note">
-                    Число жетонов, которые несёт персонаж. VP начисляются
-                    отдельно.
+                    Number of objective tokens this character is holding. VP is
+                    tracked separately.
                   </p>
                   <Counter
                     value={f.objectives}
-                    label={"цели " + f.name}
+                    label={f.name + " objectives"}
                     action="objective-counter"
                     attributes={{ "data-id": f.id }}
                     minusDisabled={f.objectives === 0}
@@ -1267,7 +1267,7 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
                     data-bt="close-dialog"
                     onClick={b.closeDialog}
                   >
-                    Готово
+                    Done
                   </button>
                 </>
               )}
@@ -1276,7 +1276,7 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
                   <MissionGrid setup={m.status !== "finished"} />
                   {["mine", "opponent"].map((side) => (
                     <React.Fragment key={side}>
-                      <h3>{b.label(side)}: тактики</h3>
+                      <h3>{b.label(side)}: tactics</h3>
                       <TacticStrip
                         team={m[side]}
                         side={side}
@@ -1292,7 +1292,7 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
                       data-kind="tactics"
                       onClick={() => b.openPicker("opponent", "tactics")}
                     >
-                      Изменить карты противника +
+                      Edit opponent's cards +
                     </button>
                   )}
                 </>
@@ -1304,7 +1304,7 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
                     (f) => f.status === "ready" && !f.acted,
                   ) && (
                     <div className="notice">
-                      Ещё могут активироваться:{" "}
+                      Still unactivated:{" "}
                       {b.domain.Core.allFighters(m)
                         .filter((f) => f.status === "ready" && !f.acted)
                         .map((f) => f.name)
@@ -1313,20 +1313,20 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
                     </div>
                   )}
                   <ul className="round-plan">
-                    <li>Снять отметки «Походил» у всех бойцов.</li>
+                    <li>Clear "Activated" status on all fighters.</li>
                     {b.domain.Core.roundPlan(m).map((p, i) => (
                       <li key={i}>
                         {p.name}:{" "}
                         {p.action === "injured"
-                          ? `Injured, HP ${p.hp}, убрать состояния`
-                          : "KO · нет доступной стороны Injured"}
+                          ? `Injured, HP ${p.hp}, clear conditions`
+                          : "KO · no Injured side available"}
                         .
                       </li>
                     ))}
-                    <li>Остальные HP, условия, цели и тактики сохранить.</li>
+                    <li>Keep remaining HP, conditions, objectives, and tactics.</li>
                   </ul>
                   <label className="field">
-                    Приоритет следующего раунда
+                    Next round Priority
                     <Priority
                       id="round-priority"
                       value={b.roundPriority}
@@ -1340,18 +1340,18 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
                       checked={b.roundPower}
                       onChange={(e) => b.setRoundPower(e.target.checked)}
                     />
-                    Рассчитать Power Phase нового раунда
+                    Calculate Power Phase for the new round
                   </label>
                   <div id="round-power-preview" hidden={!b.roundPower}>
                     {preview && <PowerPreview match={preview} />}
                   </div>
                   <p className="battle-rule-note">
-                    Фиксированные бонусы, Poison, Stun и иммунитеты учтены в
-                    расчёте. Приоритет выбираете вы.
+                    Fixed bonuses, Poison, Stun, and immunities are included in
+                    the calculation. You select Priority manually.
                   </p>
                   <div className="actions">
                     <button data-bt="close-dialog" onClick={b.closeDialog}>
-                      Вернуться в бой
+                      Back to battle
                     </button>
                     <button
                       className="primary"
@@ -1359,7 +1359,7 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
                       data-round={m.round}
                       onClick={b.advance}
                     >
-                      Начать раунд {m.round + 1}
+                      Start Round {m.round + 1}
                     </button>
                   </div>
                 </>
@@ -1368,15 +1368,14 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
                 <>
                   {already && (
                     <div className="notice">
-                      В этом раунде энергия уже начислялась. Повторное
-                      применение начислит её ещё раз.
+                      Power has already been applied this round. Applying again
+                      will grant Power a second time.
                     </div>
                   )}
                   <PowerPreview match={m} />
                   <p className="battle-rule-note">
-                    Учтены фиксированные бонусы текущей стороны карты,
-                    действующее фиксированное лидерство, Poison, Stun и
-                    иммунитеты.
+                    Includes fixed bonuses on the current card side, active
+                    fixed leaderships, Poison, Stun, and immunities.
                   </p>
                   {already && (
                     <label className="check">
@@ -1386,12 +1385,12 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
                         checked={b.powerRepeat}
                         onChange={(e) => b.setPowerRepeat(e.target.checked)}
                       />
-                      Применить повторно в этом раунде
+                      Apply again this round
                     </label>
                   )}
                   <div className="actions">
                     <button data-bt="close-dialog" onClick={b.closeDialog}>
-                      Отмена
+                      Cancel
                     </button>
                     <button
                       className="primary"
@@ -1400,7 +1399,7 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
                       disabled={already && !b.powerRepeat}
                       onClick={b.power}
                     >
-                      Применить расчёт
+                      Apply Power Phase
                     </button>
                   </div>
                 </>
@@ -1408,7 +1407,7 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
               {d.type === "remove" && f && (
                 <div className="actions">
                   <button data-bt="close-dialog" onClick={b.closeDialog}>
-                    Отмена
+                    Cancel
                   </button>
                   <button
                     className="primary"
@@ -1417,29 +1416,29 @@ export const BattleDialogModal = observer(function BattleDialogModal() {
                     data-side={d.side}
                     onClick={() => b.removeFighter(f.id, d.side, true)}
                   >
-                    Убрать бойца
+                    Remove fighter
                   </button>
                 </div>
               )}
               {d.type === "finish" && m && (
                 <>
                   <p className="battle-rule-note">
-                    Партия останется в истории вместе с бойцами, картами и
-                    журналом.
+                    This battle will stay in history with its fighters, cards,
+                    and log.
                   </p>
                   <p id="battle-finish-error" role="alert">
                     {b.error}
                   </p>
                   <div className="actions">
                     <button data-bt="close-dialog" onClick={b.closeDialog}>
-                      Продолжить бой
+                      Continue battle
                     </button>
                     <button
                       className="primary"
                       data-bt="confirm-finish"
                       onClick={b.finish}
                     >
-                      Завершить и сохранить
+                      Finish &amp; save
                     </button>
                   </div>
                 </>

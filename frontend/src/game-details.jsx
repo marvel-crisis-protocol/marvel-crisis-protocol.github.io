@@ -104,7 +104,7 @@ export function MissionDetails({ catalog, state }) {
   if (!cards.length) return null;
   return (
     <section className="game-details">
-      <h3>Миссия</h3>
+      <h3>Mission</h3>
       {cards.map((id) => {
         const card = catalog.crises[id];
         return (
@@ -114,7 +114,7 @@ export function MissionDetails({ catalog, state }) {
             </summary>
             <p>{title(card.setupDescription)}</p>
             <p>
-              <strong>Очки.</strong> {title(card.scoringDescription)}
+              <strong>Scoring.</strong> {title(card.scoringDescription)}
             </p>
             {card.paragraphs?.map((paragraph, index) => (
               <p key={index}>{title(paragraph)}</p>
@@ -134,13 +134,13 @@ export function ActionFeed({ state }) {
   const pendingTarget = state.fighters.find((f) => f.id === pending?.target);
   return (
     <section className="game-details">
-      <h3>Что происходит</h3>
+      <h3>Activity</h3>
       <div role="status" aria-live="polite" aria-atomic="true">
         {state.phase === "finished" ? (
           <p>
             {state.winner
-              ? "Победа " + state.winner.toUpperCase()
-              : "Матч завершён без результата"}
+              ? state.winner.toUpperCase() + " Wins"
+              : "Match ended without a result"}
           </p>
         ) : (
           <p>
@@ -150,16 +150,16 @@ export function ActionFeed({ state }) {
               </strong>
             )}
             {pendingTarget
-              ? pendingTarget.name + " отвечает на атаку."
+              ? pendingTarget.name + " is reacting to an attack."
               : state.drops?.length && !state.effects?.length
-                ? "Ожидается размещение выпавшего жетона."
+                ? "Waiting to place a dropped token."
                 : state.effects?.length
-                  ? "Ожидается решение по эффекту атаки."
+                  ? "Waiting on an attack effect decision."
                   : active
-                    ? "Осталось действий: " + state.actionsLeft + "."
+                    ? "Actions left: " + state.actionsLeft + "."
                     : state.awaitingSide
-                      ? "Решение за " + state.awaitingSide.toUpperCase() + "."
-                      : "Оба игрока делают выбор."}
+                      ? "Waiting on " + state.awaitingSide.toUpperCase() + "."
+                      : "Both players are making a choice."}
           </p>
         )}
         {log[0] && (
@@ -171,7 +171,7 @@ export function ActionFeed({ state }) {
       </div>
       <DiceLog state={state} />
       <details>
-        <summary>Последние события</summary>
+        <summary>Recent Events</summary>
         <ol className="game-log">
           {log.map((entry, i) => (
             <li key={i}>
@@ -193,12 +193,12 @@ function DiceLog({ state }) {
         (entry.rolled
           ? [
               {
-                label: "Атака",
+                label: "Attack",
                 faces: entry.rolled,
                 successes: entry.rollSummary?.attackHits,
               },
               {
-                label: "Защита",
+                label: "Defense",
                 faces: entry.defense,
                 successes: entry.rollSummary?.defenseHits,
               },
@@ -216,12 +216,12 @@ function DiceLog({ state }) {
   const currentPools = currentAttack
     ? [
         {
-          label: "Атака",
+          label: "Attack",
           faces: currentAttack,
           successes: state.attackRoll?.attackHits,
         },
         {
-          label: "Защита",
+          label: "Defense",
           faces: pending.rolls?.defense,
           successes: state.attackRoll?.defenseHits,
         },
@@ -229,11 +229,11 @@ function DiceLog({ state }) {
     : [];
 
   return (
-    <section className="game-dice-log" aria-label="Броски кубиков">
-      <h3>Броски кубиков</h3>
+    <section className="game-dice-log" aria-label="Dice Rolls">
+      <h3>Dice Rolls</h3>
       {currentPools.length > 0 && (
         <div className="game-dice-log-entry">
-          <strong>Текущая атака</strong>
+          <strong>Current Attack</strong>
           <LoggedDice pools={currentPools} />
           <AttackDamage incoming={state.attackRoll?.incoming} />
         </div>
@@ -242,12 +242,12 @@ function DiceLog({ state }) {
         <ol
           className="game-dice-log-list"
           tabIndex={0}
-          aria-label="История бросков"
+          aria-label="Roll History"
         >
           {history.map(({ entry, index, pools }) => (
             <li key={index} className="game-dice-log-entry">
               <small>
-                {entry.round ? "Раунд " + entry.round : "Подготовка"}
+                {entry.round ? "Round " + entry.round : "Setup"}
                 {entry.side && " · " + entry.side.toUpperCase()}
               </small>
               <strong>
@@ -264,7 +264,7 @@ function DiceLog({ state }) {
           ))}
         </ol>
       ) : (
-        !currentPools.length && <p>Бросков пока нет.</p>
+        !currentPools.length && <p>No rolls yet.</p>
       )}
     </section>
   );
@@ -274,16 +274,16 @@ function AttackDamage({ incoming, dealt }) {
   if (incoming == null && dealt == null) return null;
   return (
     <div className="game-damage-total">
-      {dealt != null && <strong>Нанесено {dealt} урона</strong>}
+      {dealt != null && <strong>Dealt {dealt} damage</strong>}
       {incoming != null && incoming !== dealt && (
-        <span>Урон по кубикам · {incoming}</span>
+        <span>Damage from dice · {incoming}</span>
       )}
     </div>
   );
 }
 
 function dicePoolLabel(label, successes) {
-  return successes == null ? label : `${label} · успехи ${successes}`;
+  return successes == null ? label : `${label} · ${successes} successes`;
 }
 
 function LoggedDice({ pools }) {
@@ -312,7 +312,7 @@ export function InteractMenu({ interacts, disabled, onCommand }) {
     <fieldset className="game-options">
       <legend>Interact · 1 Power</legend>
       <label>
-        Цель{" "}
+        Target{" "}
         <select
           value={objective.value}
           onChange={(event) => setId(event.target.value)}
@@ -326,7 +326,7 @@ export function InteractMenu({ interacts, disabled, onCommand }) {
       </label>
       {recipient && (
         <label>
-          Лечить{" "}
+          Heal{" "}
           <select
             value={recipient.value}
             onChange={(event) => setTarget(event.target.value)}
@@ -349,7 +349,7 @@ export function InteractMenu({ interacts, disabled, onCommand }) {
           })
         }
       >
-        Взаимодействовать
+        Interact
       </button>
     </fieldset>
   );
@@ -360,7 +360,7 @@ export function VolleyMenu({ action, disabled, onCommand }) {
   const choosingOrder = action.options.length > 1;
   return (
     <fieldset className="game-options">
-      <legend>{choosingOrder ? "Порядок целей" : "Атака по одной цели"}</legend>
+      <legend>{choosingOrder ? "Target Order" : "Single-Target Attack"}</legend>
       {action.sampleBoost && (
         <label>
           <input
@@ -368,7 +368,7 @@ export function VolleyMenu({ action, disabled, onCommand }) {
             checked={sample}
             onChange={(event) => setSample(event.target.checked)}
           />{" "}
-          Потратить Genetic Sample
+          Spend Genetic Sample
         </label>
       )}
       {action.options.map((option) => (
@@ -383,7 +383,7 @@ export function VolleyMenu({ action, disabled, onCommand }) {
             })
           }
         >
-          {choosingOrder ? option.label : "Атаковать · " + option.label}
+          {choosingOrder ? option.label : "Attack · " + option.label}
         </button>
       ))}
     </fieldset>
@@ -420,16 +420,16 @@ export function DiceMenu({ action, rolls, summary, disabled, onCommand }) {
       <legend>{action.label}</legend>
       <p>
         {action.kind === "reduce"
-          ? "Сократи входящий урон."
+          ? "Reduce incoming damage."
           : defenseReroll
-            ? "Эта способность применяется один раз за атаку. Выбери сразу все кубики для переброса."
-            : "Выбери кубики для эффекта."}
+            ? "This superpower can be used once per attack. Select all dice to reroll at once."
+            : "Select dice for the effect."}
         {action.cost > 0 && " · " + action.cost + " Power"}
-        {action.variable && " · 1 Power за кубик"}
+        {action.variable && " · 1 Power per die"}
       </p>
       {[
-        ["rolled", "Атака", summary?.attackHits],
-        ["defense", "Защита", summary?.defenseHits],
+        ["rolled", "Attack", summary?.attackHits],
+        ["defense", "Defense", summary?.defenseHits],
       ].map(([role, label, successes]) => {
         const selectable = action.kind !== "reduce" && role === selectionRole;
         const dice = selectable ? action.dice : rolls?.[role];
@@ -448,7 +448,7 @@ export function DiceMenu({ action, rolls, summary, disabled, onCommand }) {
                   <label key={index} className="game-die-pick">
                     <input
                       type="checkbox"
-                      aria-label={value + " · кубик " + (index + 1)}
+                      aria-label={value + " · die " + (index + 1)}
                       checked={selected.includes(index)}
                       disabled={
                         disabled ||
@@ -477,7 +477,7 @@ export function DiceMenu({ action, rolls, summary, disabled, onCommand }) {
       <AttackDamage incoming={summary?.incoming} />
       {action.kind === "reduce" && (
         <label>
-          Снизить урон на
+          Reduce damage by
           <input
             type="number"
             min="1"
@@ -489,7 +489,7 @@ export function DiceMenu({ action, rolls, summary, disabled, onCommand }) {
       )}
       {action.kind === "change" && (
         <label>
-          Новая грань
+          New face
           <select
             value={face}
             onChange={(event) => setFace(event.target.value)}
@@ -508,7 +508,7 @@ export function DiceMenu({ action, rolls, summary, disabled, onCommand }) {
           onCommand({ type: "modify-dice", indices: selected, face, amount })
         }
       >
-        {defenseReroll ? "Перебросить выбранные" : "Применить"}
+        {defenseReroll ? "Reroll Selected" : "Apply"}
       </button>
     </fieldset>
   );

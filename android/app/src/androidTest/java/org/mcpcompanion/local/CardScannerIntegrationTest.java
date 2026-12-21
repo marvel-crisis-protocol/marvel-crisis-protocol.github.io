@@ -171,11 +171,11 @@ public class CardScannerIntegrationTest {
         try (FileOutputStream out = new FileOutputStream(output)) { out.write("old contents".getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
         Uri uri = FileProvider.getUriForFile(context,context.getPackageName()+".fileprovider",output);
         intending(hasAction(Intent.ACTION_CREATE_DOCUMENT)).respondWith(new Instrumentation.ActivityResult(Activity.RESULT_OK,new Intent().setData(uri)));
-        js("MCPStores.rosters.setField('name','Экспорт OCR');MCPStores.rosters.save();window.__exportDone=false;MCPStores.ui.actions.export().then(()=>window.__exportDone=true);true");
+        js("MCPStores.rosters.setField('name','OCR Export — Café');MCPStores.rosters.save();window.__exportDone=false;MCPStores.ui.actions.export().then(()=>window.__exportDone=true);true");
         await("window.__exportDone",10000);
         String text = new String(java.nio.file.Files.readAllBytes(output.toPath()),java.nio.charset.StandardCharsets.UTF_8);
         JSONObject data = new JSONObject(text);assertEquals(1,data.getInt("version"));assertTrue(data.has("battles"));
-        assertTrue(text.contains("Экспорт OCR"));assertFalse(text.contains("old contents"));assertFalse(text.contains("card-scanner/"));
+        assertTrue(text.contains("OCR Export — Café"));assertFalse(text.contains("old contents"));assertFalse(text.contains("card-scanner/"));
     }
     @Test public void cancellingSystemExportKeepsDataAndAllowsRetry() throws Exception {
         intending(hasAction(Intent.ACTION_CREATE_DOCUMENT)).respondWith(new Instrumentation.ActivityResult(Activity.RESULT_CANCELED,null));

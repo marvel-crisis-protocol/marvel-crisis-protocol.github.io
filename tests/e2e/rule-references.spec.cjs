@@ -70,7 +70,7 @@ test("tactic references open help without closing or flipping the tactic", async
   );
   await page
     .locator("#sc-reference-dialog")
-    .getByRole("button", { name: "Закрыть пояснение" })
+    .getByRole("button", { name: "Close reference" })
     .click();
   await expect(page.locator("#sc-reference-dialog")).not.toBeVisible();
   await expect(card).toBeVisible();
@@ -96,7 +96,7 @@ test("grunt links render their native card, handle a failed fetch and retry", as
     .click();
   const dialog = page.locator("#sc-reference-dialog");
   await expect(dialog.getByRole("alert")).toBeVisible();
-  await dialog.getByRole("button", { name: "Повторить" }).click();
+  await dialog.getByRole("button", { name: "Retry" }).click();
   await expect(dialog.locator(".sc-card")).toBeVisible();
   await expect(dialog).toContainText("S.H.I.E.L.D.");
   await page.goBack();

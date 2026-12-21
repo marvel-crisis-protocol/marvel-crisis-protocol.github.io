@@ -81,26 +81,26 @@ for (const r of rows)
     if (c.score) scoreByRound["R" + r.round] = c.score[1];
 
 const out = [];
-out.push("# Сводка партии " + path.basename(dir));
+out.push("# Match Summary " + path.basename(dir));
 if (game)
   out.push(
     "",
-    `Итог: ${game.phase}, победитель ${game.winner || "—"}, счёт ${game.score.p1}:${game.score.p2}, раундов ${game.round}`,
-    `Отряды: p1 ${JSON.stringify(game.squads?.p1)}; p2 ${JSON.stringify(game.squads?.p2)}`,
+    `Result: ${game.phase}, winner ${game.winner || "—"}, score ${game.score.p1}:${game.score.p2}, rounds ${game.round}`,
+    `Squads: p1 ${JSON.stringify(game.squads?.p1)}; p2 ${JSON.stringify(game.squads?.p2)}`,
   );
-out.push("", "Счёт по раундам: " + JSON.stringify(scoreByRound));
+out.push("", "Score by round: " + JSON.stringify(scoreByRound));
 for (const side of sides) {
   const s = stat[side];
   out.push(
     "",
     `## ${side}`,
-    `- команд: ${s.commands}, ошибок: ${s.errors} (${((100 * s.errors) / Math.max(1, s.commands)).toFixed(0)}%)`,
-    `- действия: ${JSON.stringify(s.actions)}`,
-    `- атак: ${s.attacks}, урон нанесён/получен: ${s.damageDealt}/${s.damageTaken}`,
-    `- Dazed врагов: ${s.dazedEnemies.join(", ") || "—"}; KO врагов: ${s.koEnemies.join(", ") || "—"}`,
-    `- подобрано объектов: ${s.pickups}`,
-    `- активации, закрытые без единого действия: ${s.wastedActivations.join(", ") || "—"}`,
-    `- ошибки по типам:`,
+    `- commands: ${s.commands}, errors: ${s.errors} (${((100 * s.errors) / Math.max(1, s.commands)).toFixed(0)}%)`,
+    `- actions: ${JSON.stringify(s.actions)}`,
+    `- attacks: ${s.attacks}, damage dealt/taken: ${s.damageDealt}/${s.damageTaken}`,
+    `- Dazed enemies: ${s.dazedEnemies.join(", ") || "—"}; KO'd enemies: ${s.koEnemies.join(", ") || "—"}`,
+    `- objectives picked up: ${s.pickups}`,
+    `- activations ended with no actions taken: ${s.wastedActivations.join(", ") || "—"}`,
+    `- errors by type:`,
     ...Object.entries(s.errorTypes)
       .sort((a, b) => b[1] - a[1])
       .map(([k, v]) => `  - ${v}× ${k}`),

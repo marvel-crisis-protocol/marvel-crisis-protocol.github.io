@@ -42,7 +42,7 @@ export function createPeerProtocol(ctx, s) {
   const active = () => !!s.room && battle.matchId === s.room.id;
   const current = () => (active() ? s.room.match : null);
   const ownSide = () => (active() ? s.room.side : "mine");
-  const label = (side) => (side === ownSide() ? "Мои" : "Противник");
+  const label = (side) => (side === ownSide() ? "My squad" : "Opponent");
   const equal = (a, b) =>
     a === b ||
     (!!a &&
@@ -86,20 +86,20 @@ export function createPeerProtocol(ctx, s) {
     s.profile.name =
       String(name || "")
         .trim()
-        .slice(0, 60) || "Игрок";
+        .slice(0, 60) || "Player";
     localStorage.setItem(PROFILE, JSON.stringify(s.profile));
   }
   function saveBook(entry) {
     if (s.storageError)
       throw error(
-        "Сохранения сетевых партий не прочитаны. Исходная запись не перезаписана.",
+        "Saved peer battles could not be read. Original data was not overwritten.",
       );
     const next = [entry, ...s.books.filter((b) => b.id !== entry.id)];
     try {
       localStorage.setItem(KEY, JSON.stringify(next));
     } catch {
       throw error(
-        "Не хватает места для партии. Экспортируйте данные и освободите место на устройстве.",
+        "Not enough storage space for this battle. Export your data and free up space on the device.",
       );
     }
     s.set("books", next);
@@ -123,7 +123,7 @@ export function createPeerProtocol(ctx, s) {
     if (!domainPromise)
       domainPromise = (async () => {
         const response = await fetch("data/roster-cards.json");
-        if (!response.ok) throw error("Не загрузились карты ростеров.");
+        if (!response.ok) throw error("Failed to load roster cards.");
         const data = await response.json();
         domain = RoomCore({
           Core: Core,
@@ -134,7 +134,7 @@ export function createPeerProtocol(ctx, s) {
           crisisCards: new Map(data.crises.map((c) => [c.slug, c])),
           getDetail: (slug) => {
             const d = cards.get(slug);
-            if (!d) throw error("Сначала загрузите карточку " + slug);
+            if (!d) throw error("Load card first: " + slug);
             return d;
           },
           randomUUID: () => crypto.randomUUID(),
@@ -155,7 +155,7 @@ export function createPeerProtocol(ctx, s) {
     await domainPromise;
     await Promise.all(
       [...new Set(slugs)].map(async (slug) => {
-        if (!characters.has(slug)) throw error("Неизвестный персонаж.");
+        if (!characters.has(slug)) throw error("Unknown character.");
         await catalog.detail(slug);
       }),
     );
@@ -192,7 +192,7 @@ export function createPeerProtocol(ctx, s) {
         packet.id !== s.room?.id &&
         packet.id !== battle.matchId)
     )
-      throw error("Пришла другая партия.");
+      throw error("Received a snapshot for a different battle.");
     if (
       packet.side !== (s.role === "mine" ? "mine" : "opponent") ||
       !Number.isInteger(packet.revision) ||
@@ -200,7 +200,7 @@ export function createPeerProtocol(ctx, s) {
       !Array.isArray(packet.members) ||
       packet.members.length > 2
     )
-      throw error("Некорректный снимок партии.");
+      throw error("Invalid battle snapshot.");
     if (
       !force &&
       s.room?.id === packet.id &&
@@ -285,13 +285,13 @@ export function createPeerProtocol(ctx, s) {
       ),
     ]);
     if (authority !== target || session !== stamp)
-      throw error("Соединение изменилось. Переподключитесь.", 409);
+      throw error("Connection changed. Please reconnect.", 409);
     if (
       !body ||
       typeof body.operationId !== "string" ||
       !/^[-a-zA-Z0-9_]{16,100}$/.test(body.operationId)
     )
-      throw error("Нет идентификатора действия.");
+      throw error("Missing action ID.");
     const key = userId + ":" + body.operationId;
     if (seen.includes(key))
       return domain.packet(authority, userId, {
@@ -299,7 +299,7 @@ export function createPeerProtocol(ctx, s) {
         knownReferences: body.knownReferences,
       });
     if (body.revision !== authority.revision) {
-      const e = error("Партия обновилась.", 409);
+      const e = error("Battle state was updated.", 409);
       e.data = {
         room: domain.packet(authority, userId, {
           live: true,
@@ -325,12 +325,12 @@ export function createPeerProtocol(ctx, s) {
       case "undo":
         domain.member(candidate, userId);
         if (candidate.match.status !== "active")
-          throw error("Отмена доступна во время боя.");
+          throw error("Undo is only available during an active battle.");
         candidate.match = Core.undo(candidate.match, new Date().toISOString());
         domain.validateMatch(candidate.match);
         break;
       default:
-        throw error("Неизвестное действие.");
+        throw error("Unknown action.");
     }
     candidate.revision++;
     candidate.match.updatedAt = new Date().toISOString();
@@ -352,7 +352,7 @@ export function createPeerProtocol(ctx, s) {
   function failRequests() {
     for (const [, p] of requests) {
       clearTimeout(p.timer);
-      p.reject(Error("Соединение прервано."));
+      p.reject(Error("Connection interrupted."));
     }
     requests.clear();
   }
@@ -390,23 +390,23 @@ export function createPeerProtocol(ctx, s) {
           failRequests();
           publishConnectionStatus();
           if (state === "invalid")
-            ui.notify("Получено некорректное сообщение. Соединение закрыто.");
+            ui.notify("Received an invalid message. Connection closed.");
           if (state === "failed")
             showPeerError(
-              "Прямая связь не установлена. Проверьте Wi-Fi, разрешения локальной сети и доступ устройств друг к другу. VPN может мешать прямому подключению. Создайте новое приглашение для повторной попытки.",
+              "Direct connection failed. Check your Wi-Fi, local network permissions, and device-to-device access. A VPN can block direct connections. Create a new invitation to try again.",
             );
         }
         s.set(
           "status",
           state === "connected"
-            ? "Прямая связь установлена"
+            ? "Direct connection established"
             : state === "waiting"
-              ? "Ждём ответ второго игрока"
+              ? "Waiting for the guest's answer"
               : state === "connecting"
-                ? "Соединяем устройства…"
+                ? "Connecting devices…"
                 : s.connected
-                  ? "В сети"
-                  : "Нет соединения",
+                  ? "Online"
+                  : "Disconnected",
         );
       },
       onMessage: (message) => {
@@ -421,12 +421,12 @@ export function createPeerProtocol(ctx, s) {
   }
   function rpc(type, body) {
     if (!link?.connected)
-      return Promise.reject(Error("Нет прямого соединения."));
+      return Promise.reject(Error("No direct connection."));
     const id = crypto.randomUUID();
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         requests.delete(id);
-        reject(Error("Хозяин не ответил. Изменение ожидает подтверждения."));
+        reject(Error("Host did not respond. Change is waiting for confirmation."));
       }, 12000);
       requests.set(id, {
         resolve,
@@ -451,7 +451,7 @@ export function createPeerProtocol(ctx, s) {
       stamp = session,
       targetId = authority?.id;
     if (!message || typeof message.type !== "string")
-      throw error("Некорректное сообщение.");
+      throw error("Invalid message.");
     if (message.type === "reply") {
       const p = requests.get(message.id);
       if (!p) return;
@@ -460,7 +460,7 @@ export function createPeerProtocol(ctx, s) {
       if (message.ok) p.resolve(message.packet);
       else {
         const e = error(
-          message.error || "Действие отклонено.",
+          message.error || "Action rejected.",
           message.status || 400,
         );
         e.data = message.data;
@@ -475,9 +475,9 @@ export function createPeerProtocol(ctx, s) {
       return;
     }
     if (s.role !== "mine" || !["join", "command"].includes(message.type))
-      throw error("Неизвестное сообщение.");
+      throw error("Unknown message.");
     if (typeof message.id !== "string" || message.id.length > 100)
-      throw error("Некорректный запрос.");
+      throw error("Invalid request.");
     await serial(async () => {
       if (
         connection !== link ||
@@ -497,7 +497,7 @@ export function createPeerProtocol(ctx, s) {
             !user.name.trim() ||
             user.name.length > 60
           )
-            throw error("Некорректный игрок.");
+            throw error("Invalid player.");
           await domainReady();
           if (connection !== link || stamp !== session) return;
           const roster = shareRoster(message.body.roster);
@@ -507,7 +507,7 @@ export function createPeerProtocol(ctx, s) {
               (m) => m.userId === user.id && m.side === "opponent",
             )
           )
-            throw error("В этой партии уже сохранён другой второй игрок.", 403);
+            throw error("Another guest player is already saved in this battle.", 403);
           const next = clone(authority);
           if (domain.joinRoom(next, user, roster)) {
             next.revision++;
@@ -521,7 +521,7 @@ export function createPeerProtocol(ctx, s) {
           });
           remoteReferences = Object.keys(authority.match.references);
         } else {
-          if (!remoteUser) throw error("Сначала подключитесь к партии.", 403);
+          if (!remoteUser) throw error("Join the battle first.", 403);
           packet = await processCommand(remoteUser, message.body);
         }
         if (connection !== link || stamp !== session) return;
@@ -579,7 +579,7 @@ export function createPeerProtocol(ctx, s) {
   function showChoose(mode, existing = null) {
     if (queue.length && !existing) {
       ui.notify(
-        "Сначала дождитесь подтверждения изменений или переподключитесь к этой партии.",
+        "Wait for pending changes to be confirmed or reconnect to this battle first.",
       );
       return;
     }
@@ -592,8 +592,8 @@ export function createPeerProtocol(ctx, s) {
     s.show("answer");
   }
   async function invite() {
-    if (!authority) throw error("Откройте партию хозяина.");
-    if (s.connected) throw error("Второй игрок уже подключён.");
+    if (!authority) throw error("Open a hosted battle first.");
+    if (s.connected) throw error("Guest is already connected.");
     if (
       s.offerText &&
       link &&
@@ -621,9 +621,9 @@ export function createPeerProtocol(ctx, s) {
   }
   function openSaved(id) {
     const saved = s.books.find((b) => b.id === id);
-    if (!saved) throw error("Сохранение партии не найдено.");
+    if (!saved) throw error("Saved battle not found.");
     if (queue.length && s.room?.id !== id)
-      throw error("Дождитесь подтверждения текущих изменений.");
+      throw error("Wait for current changes to be confirmed.");
     if (s.connected && s.room?.id === id) {
       battle.setLocation("matchId", id);
       battle.setLocation("team", s.room.side);
@@ -648,8 +648,8 @@ export function createPeerProtocol(ctx, s) {
     ui.actions.showBattleScreen();
   }
   async function reconnect() {
-    if (!s.room) throw error("Сначала откройте сохранённую партию.");
-    if (s.connected) throw error("Прямое соединение уже установлено.");
+    if (!s.room) throw error("Open a saved battle first.");
+    if (s.connected) throw error("Direct connection is already established.");
     if (s.room.match.status === "finished") return;
     await domainReady(Object.keys(s.room.match.references));
     if (s.role === "mine") await invite();
@@ -671,9 +671,9 @@ export function createPeerProtocol(ctx, s) {
       saveProfile(name);
       await domainReady();
       if (mode === "create") {
-        if (queue.length) throw error("Дождитесь подтверждения изменений.");
+        if (queue.length) throw error("Wait for pending changes to be confirmed.");
         const roster = library.snapshot.rosters.find((r) => r.id === rosterId);
-        if (!roster) throw error("Выберите сохранённый ростер.");
+        if (!roster) throw error("Choose a saved roster.");
         stopLink();
         s.set("role", "mine");
         seen = [];
@@ -706,16 +706,16 @@ export function createPeerProtocol(ctx, s) {
             : s.books.find((b) => b.id === offer.roomId);
         if (existing && existing.id !== offer.roomId)
           throw error(
-            "Приглашение от другой партии. Откройте новое подключение.",
+            "This invitation belongs to a different battle. Start a new connection.",
           );
         if (existing?.role === "mine")
-          throw error("На этом устройстве вы хозяин этой партии.");
+          throw error("You are the host of this battle on this device.");
         if (queue.length && s.room?.id !== offer.roomId)
-          throw error("Есть неподтверждённые изменения другой партии.");
+          throw error("There are unconfirmed changes for another battle.");
         const roster =
           existing?.packet.rosters.opponent ||
           library.snapshot.rosters.find((r) => r.id === rosterId);
-        if (!roster) throw error("Выберите ростер.");
+        if (!roster) throw error("Choose a roster.");
         guestRoster = shareRoster(roster);
         s.set("role", "opponent");
         authority = null;
@@ -747,7 +747,7 @@ export function createPeerProtocol(ctx, s) {
   function enqueue(action, mutate, label, extra = {}, completion = {}) {
     if (!active()) return false;
     if (s.role === "opponent" && !s.connected) {
-      ui.notify("Нет связи с хозяином. Переподключитесь, чтобы менять бой.");
+      ui.notify("Not connected to the host. Reconnect to edit the battle.");
       return false;
     }
     queue.push({
@@ -789,7 +789,7 @@ export function createPeerProtocol(ctx, s) {
           try {
             job.mutate(next);
           } catch {
-            throw error("Партия изменилась: повторите действие.");
+            throw error("Battle changed: please repeat the action.");
           }
           delete next.references;
           body.match = next;
@@ -814,10 +814,10 @@ export function createPeerProtocol(ctx, s) {
         }
       }
       if (!complete)
-        throw error("Много одновременных изменений. Повторите действие.", 409);
+        throw error("Too many simultaneous changes. Please repeat the action.", 409);
     } catch (e) {
       if (!e.status) {
-        ui.notify("Нет подтверждения. Изменение ждёт переподключения.");
+        ui.notify("No confirmation. Change is waiting for reconnection.");
         retry = setTimeout(drain, 2500);
         return;
       }
@@ -883,7 +883,7 @@ export function createPeerProtocol(ctx, s) {
     editAsync: (text, fn) =>
       new Promise((resolve, reject) => {
         if (!enqueue("edit", fn, text, {}, { resolve, reject }))
-          reject(Error("Нет соединения."));
+          reject(Error("Not connected."));
       }),
     undo: () => enqueue("undo"),
     finish: () =>
@@ -894,7 +894,7 @@ export function createPeerProtocol(ctx, s) {
             (next) => {
               next.status = "finished";
             },
-            "Партия завершена",
+            "Battle finished",
             {},
             {
               resolve,
@@ -902,7 +902,7 @@ export function createPeerProtocol(ctx, s) {
             },
           )
         )
-          reject(Error("Нет соединения."));
+          reject(Error("Not connected."));
       }),
     round: (round, priority, power) =>
       enqueue("round", null, "", {

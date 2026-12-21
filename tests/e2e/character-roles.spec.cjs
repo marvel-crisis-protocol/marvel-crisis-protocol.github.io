@@ -82,8 +82,8 @@ test("characters show icons only, hover/focus reveals the role, and Escape close
   await expect(icons.locator("svg")).toHaveCount(0);
   const before = page.url();
   await role(icons, "support").hover();
-  await expect(tooltip(page)).toContainText("Поддержка");
-  await expect(tooltip(page)).toContainText("Передаёт энергию");
+  await expect(tooltip(page)).toContainText("Support");
+  await expect(tooltip(page)).toContainText("Passes power");
   await role(icons, "support").click();
   await expect(page.locator("#character-dialog")).not.toBeVisible();
   await expect(page).toHaveURL(before);
@@ -111,7 +111,7 @@ test("roster icons count distinct providers, squad variants use only their membe
   await page.goto(origin + "#screen=rosters");
   const tile = page.locator(".roster-tile");
   await role(tile, "support").hover();
-  await expect(tooltip(page)).toContainText("Поддержка · 1 персонаж");
+  await expect(tooltip(page)).toContainText("Support · 1 character");
   await expect(tooltip(page)).toContainText("Wong");
   await tile.locator(".roster-title").click();
   const rosterRoles = page
@@ -209,14 +209,14 @@ test("actual battle squad has only selected fighters' roles; switching sides cha
     score: { mine: 0, opponent: 0 },
     priority: "unknown",
     mine: {
-      name: "Я",
+      name: "Me",
       affiliation: "",
       leader: null,
       fighters: [],
       tactics: [],
     },
     opponent: {
-      name: "Противник",
+      name: "Opponent",
       affiliation: "",
       leader: null,
       fighters: [],

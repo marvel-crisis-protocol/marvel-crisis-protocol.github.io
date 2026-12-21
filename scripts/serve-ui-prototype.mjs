@@ -24,8 +24,8 @@ app.get("/mcp-companion/", async (req, res, next) => {
   if (req.query.prototype !== "ui") return next();
   files = await bundle.rebuild();
   res.set("Cache-Control", "no-store").type("html").send(`<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MCP Companion · Прототип интерфейса</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="__ui-prototype.css"><link rel="stylesheet" href="card-viewer.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCP Companion · UI Prototype</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="__ui-prototype.css"><link rel="stylesheet" href="card-viewer.css"></head>
 <body><div id="app-root"></div><script src="card-art.js"></script><script src="card-layout.js"></script><script src="card-conditions.js"></script><script src="__ui-prototype.js"></script></body></html>`);
 });
 for (const ext of ["js", "css"]) app.get(`/mcp-companion/__ui-prototype.${ext}`, (req, res) => {

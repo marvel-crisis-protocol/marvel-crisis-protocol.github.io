@@ -25,13 +25,13 @@ const CharacterRow = observer(function CharacterRow({
             actions.openCharacter(c.slug);
           }}
           data-slug={c.slug}
-          aria-label={`Открыть карточку ${c.name}, ${c.alterEgo}`}
+          aria-label={`Open stat card for ${c.name}, ${c.alterEgo}`}
         >
           <Avatar character={c} />
           <span className="row-copy">
             <strong>{c.name}</strong>
             <span className="alter-ego">
-              {c.alterEgo || "Без alter ego"}
+              {c.alterEgo || "No alter ego"}
               {c.isGrunt ? " · Grunt" : ""}
             </span>
             <span className="affiliations">
@@ -40,12 +40,12 @@ const CharacterRow = observer(function CharacterRow({
                   <span key={a.slug || a.name} className="affiliation">
                     {a.name}
                     {a.isLeader && (
-                      <span className="leader-mark"> · лидер</span>
+                      <span className="leader-mark"> · Leader</span>
                     )}
                   </span>
                 ))
               ) : (
-                <span>Без аффилиации</span>
+                <span>Unaffiliated</span>
               )}
             </span>
           </span>
@@ -70,11 +70,11 @@ export const CatalogList = observer(function CatalogList() {
   ) : (
     <div className="empty">
       <EmptyIllustration name={onlyOwned ? "collection" : "search"} />
-      <h2>{onlyOwned ? "Здесь пока пусто" : "Ничего не найдено"}</h2>
+      <h2>{onlyOwned ? "Your collection is empty" : "Nothing found"}</h2>
       <p>
         {onlyOwned
-          ? "Отметьте свои модели в каталоге или измените остальные фильтры."
-          : "Попробуйте другое имя или снимите фильтры."}
+          ? "Mark your models as owned in the catalog or adjust other filters."
+          : "Try a different name or clear the filters."}
       </p>
       <button
         data-action="reset"
@@ -83,7 +83,7 @@ export const CatalogList = observer(function CatalogList() {
           catalog.reset();
         }}
       >
-        Показать всех персонажей
+        Show all characters
       </button>
     </div>
   );
@@ -104,15 +104,15 @@ export function CharacterDetail({
         <div className="detail-top">
           <Avatar character={c} large />
           <div className="detail-name">
-            <span className="eyebrow">02 / Карточка персонажа</span>
+            <span className="eyebrow">02 / Character Stat Card</span>
             <h2>{c.name}</h2>
             <p>{c.alterEgo}</p>
             <div className="detail-character-actions">
               <RoleIcons slug={c.slug} />
               <button
                 className="character-role calculator-open"
-                aria-label="Калькулятор"
-                title="Калькулятор"
+                aria-label="Calculator"
+                title="Calculator"
                 onClick={() =>
                   actions.openCalculator(c.slug, {
                     form: catalog.selectedForm,
@@ -127,7 +127,7 @@ export function CharacterDetail({
               {c.affiliations.map((a) => (
                 <span className="tag" key={a.slug || a.name}>
                   {a.name}
-                  {a.isLeader ? " · лидер" : ""}
+                  {a.isLeader ? " · Leader" : ""}
                 </span>
               ))}
               {c.isGrunt && <span className="tag">Grunt</span>}
@@ -149,7 +149,7 @@ export function CharacterDetail({
               event.stopPropagation();
               catalog.close();
             }}
-            aria-label="Закрыть карточку"
+            aria-label="Close stat card"
             data-dialog-initial-focus
           >
             <UIIcon name="close" />
@@ -162,7 +162,7 @@ export function CharacterDetail({
         <CharacterBoxes items={boxes} error={boxError} />
         <section className="detail-section roster-memberships">
           <div className="section-title">
-            <h3>В моих ростерах</h3>
+            <h3>In My Rosters</h3>
             <button
               data-action="pick-roster"
               onClick={(event) => {
@@ -170,7 +170,7 @@ export function CharacterDetail({
                 actions.pickRoster();
               }}
             >
-              Добавить в ростер +
+              Add to Roster +
             </button>
           </div>
           {rosters.length ? (
@@ -187,20 +187,20 @@ export function CharacterDetail({
               >
                 <span>
                   <strong>{r.name}</strong>
-                  <small>{r.affiliation || "Без выбранной аффилиации"}</small>
+                  <small>{r.affiliation || "No affiliation selected"}</small>
                 </span>
                 <span aria-hidden="true">→</span>
               </button>
             ))
           ) : (
-            <div className="no-rosters">Пока ни в одном ростере.</div>
+            <div className="no-rosters">Not in any roster yet.</div>
           )}
         </section>
         <div className="source-line">
           <a href={c.sourceUrl} target="_blank" rel="noopener">
-            Карточка на Jarvis ↗
+            Stat card on Jarvis ↗
           </a>
-          <span>Данные Jarvis · {sourceDate}</span>
+          <span>Jarvis data · {sourceDate}</span>
         </div>
       </div>
     </>

@@ -262,7 +262,7 @@ test("health, previous attacks, token state, forms, stance and status conditions
 test("range, Stealth, cover, flexible attack types and no silent unknown strengths", () => {
   const p = unit(),
     q = load("black-cat");
-  assert.match(calc(p, q, { distance: 4 }).unavailable, /дальности/);
+  assert.match(calc(p, q, { distance: 4 }).unavailable, /range/);
   const long = { ...attack(p), range: "5" };
   assert.match(
     E.calculateAttack(p, q, long, { distance: 4 }).unavailable,
@@ -270,7 +270,7 @@ test("range, Stealth, cover, flexible attack types and no silent unknown strengt
   );
   assert.match(
     E.calculateAttack(p, unit(), { ...long, strength: "*" }).unavailable,
-    /Переменная/,
+    /Variable/,
   );
   const covered = unit({ physicalDefense: "3" }, { cover: true });
   assert.equal(
@@ -341,7 +341,7 @@ test("all current card faces compile, produce finite nonnegative damage, and sho
   );
   assert(
     E.calculateAttack(widow, unit(), pistol, {}).notes.some((n) =>
-      /Дополнительные атаки/.test(n),
+      /Additional attacks/.test(n),
     ),
   );
 });

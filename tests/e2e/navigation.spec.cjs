@@ -98,11 +98,11 @@ test("browser Back from a dirty roster can be cancelled, discarded or saved with
   await page.locator("#editor-name").fill("Unsaved");
   await page.goBack();
   await expect(page.locator("#roster-action-dialog")).toContainText(
-    "несохранённые",
+    "Unsaved Changes",
   );
   await expect(page).toHaveURL(/roster=history-roster/);
   await page
-    .getByRole("button", { name: "Продолжить редактирование", exact: true })
+    .getByRole("button", { name: "Continue Editing", exact: true })
     .click();
   await expect(page.locator("#editor-name")).toHaveValue("Unsaved");
   await page.goBack();
@@ -174,7 +174,7 @@ test("roster pickers, battle views and fighter cards navigate without undoing ga
   await page.goto(origin + "#screen=rosters");
   await page.locator(".roster-title").click();
   await page
-    .getByRole("button", { name: "Добавить карты Hulk", exact: true })
+    .getByRole("button", { name: "Add cards for Hulk", exact: true })
     .click();
   await expect(page).toHaveURL(/pick=tactics/);
   await page.goBack();
@@ -193,7 +193,7 @@ test("roster pickers, battle views and fighter cards navigate without undoing ga
     page.locator('[data-rs="tab"][data-tab="characters"]'),
   ).toHaveAttribute("aria-selected", "true");
   await page.locator('nav [data-action="battle"]').click();
-  await page.getByRole("button", { name: "Новый бой +", exact: true }).click();
+  await page.getByRole("button", { name: "New battle +", exact: true }).click();
   await expect(page).toHaveURL(/panel=choose-roster/);
   await page.locator('#battle-dialog [data-bt="prepare"]').click();
   await expect(page).toHaveURL(/match=/);
@@ -202,15 +202,15 @@ test("roster pickers, battle views and fighter cards navigate without undoing ga
     .click();
   await page.locator('[data-battle-pick="hulk"]').check();
   await expect(page.locator('[data-battle-pick="hulk"]')).toBeChecked();
-  await page.getByRole("button", { name: "Готово", exact: true }).click();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.locator('[data-bt="start"]').click();
   await expect(page.locator(".battle-dashboard")).toBeVisible();
   const matchURL = page.url(),
     count = await page.evaluate(() => history.length);
   await page
-    .getByRole("button", { name: "Уменьшить HP Hulk", exact: true })
+    .getByRole("button", { name: "Decrease Hulk HP", exact: true })
     .click();
-  await expect(page.locator('strong[aria-label="HP Hulk"]')).toHaveText("19");
+  await expect(page.locator('strong[aria-label="Hulk HP"]')).toHaveText("19");
   expect(page.url()).toBe(matchURL);
   expect(await page.evaluate(() => history.length)).toBe(count);
   await page.locator(".fighter-portrait").click();
@@ -224,7 +224,7 @@ test("roster pickers, battle views and fighter cards navigate without undoing ga
   await expect(page).toHaveURL(/view=map/);
   await page.goBack();
   await expect(page.locator(".battle-dashboard")).toBeVisible();
-  await expect(page.locator('strong[aria-label="HP Hulk"]')).toHaveText("19");
+  await expect(page.locator('strong[aria-label="Hulk HP"]')).toHaveText("19");
   await page.goForward();
   await expect(page.locator("#battle-map-svg")).toBeVisible();
   await page.reload();
@@ -269,7 +269,7 @@ test("new roster links restore a session draft after reload; typed hashes also r
 }) => {
   await page.goto(origin + "#screen=rosters");
   await page
-    .getByRole("button", { name: "Новый ростер +", exact: true })
+    .getByRole("button", { name: "New Roster +", exact: true })
     .click();
   await page.locator("#editor-name").fill("Session draft");
   await expect(page).toHaveURL(/roster=new/);
@@ -278,11 +278,11 @@ test("new roster links restore a session draft after reload; typed hashes also r
   await expect(page.locator("#editor-name")).toHaveValue("Session draft");
   await page.evaluate(() => (location.hash = "screen=purchases"));
   await expect(page.locator("#roster-action-dialog")).toContainText(
-    "несохранённые",
+    "Unsaved Changes",
   );
   await expect(page).toHaveURL(/roster=new/);
   await page
-    .getByRole("button", { name: "Продолжить редактирование", exact: true })
+    .getByRole("button", { name: "Continue Editing", exact: true })
     .click();
   await expect(page.locator("#editor-name")).toHaveValue("Session draft");
 });
@@ -305,7 +305,7 @@ test("closing a card still works after the browser has pruned old history entrie
     }
   });
   await page
-    .getByRole("button", { name: "Закрыть карточку", exact: true })
+    .getByRole("button", { name: "Close stat card", exact: true })
     .click();
   await expect(page).not.toHaveURL(/card=/);
   await page.locator('nav [data-action="purchases"]').click();

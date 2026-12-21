@@ -89,7 +89,7 @@ test("box cards and details show collection-relative unlocks, completing boxes a
   await tile.locator("[data-show-unlocks]").click();
   await expect(page).toHaveURL(/purchase-box=CP170/);
   await expect(page.locator("[data-purchase-filter]")).toContainText(
-    "Покупка откроет",
+    "Buying this box unlocks",
   );
   await expect(page.locator("[data-purchase-filter]")).toContainText("3+/≤1");
   await expect(page.locator("#at-roster-list [data-roster]")).toHaveCount(1);
@@ -126,7 +126,7 @@ test("box cards and details show collection-relative unlocks, completing boxes a
     "data-roster",
     "almost",
   );
-  await page.getByRole("button", { name: "Снять фильтр покупки" }).click();
+  await page.getByRole("button", { name: "Clear Purchase Filter" }).click();
   await expect(page).not.toHaveURL(/purchase-box=/);
   await page.goBack();
   await expect(page).toHaveURL(/purchase-view=almost/);
@@ -141,10 +141,10 @@ test("box cards and details show collection-relative unlocks, completing boxes a
     "Mordo & Ancient One",
   );
   await expect(tile.locator('[data-missing-from-box="CP64"]')).toHaveText(
-    "Не хватает: Ancient One",
+    "Missing: Ancient One",
   );
   await expect(tile.locator('[data-missing-from-box="CP221"]')).toHaveText(
-    "Не хватает: Ancient One",
+    "Missing: Ancient One",
   );
   await tile.screenshot({ path: "previews/box-opportunities-complements.png" });
   await tile.locator('[data-show-complement="CP64"]').click();
@@ -153,7 +153,7 @@ test("box cards and details show collection-relative unlocks, completing boxes a
     "Mordo & Ancient One",
   );
   await expect(page.locator("[data-purchase-filter]")).toContainText(
-    "Не хватает: Ancient One",
+    "Missing: Ancient One",
   );
   await expect(page.locator("#at-roster-list [data-roster]")).toHaveAttribute(
     "data-roster",
@@ -197,7 +197,7 @@ test("box cards and details show collection-relative unlocks, completing boxes a
   );
   await tournamentRoster.locator("summary").click();
   const needs = tournamentRoster.locator('[data-roster-box-needs="unlock"]');
-  await expect(needs).toContainText("Минимум 1 коробка");
+  await expect(needs).toContainText("Minimum 1 box");
   await expect(needs).toContainText("Silk");
   await expect(needs).toContainText("Spider-Man Noir");
   await needs.scrollIntoViewIfNeeded();
@@ -207,15 +207,15 @@ test("box cards and details show collection-relative unlocks, completing boxes a
   await neededBox.click();
   await expect(page).toHaveURL(new RegExp("box=" + neededCode));
   await detail.locator(`[data-purchased-code="${neededCode}"]`).click();
-  await expect(needs).toContainText("Все персонажи уже есть");
+  await expect(needs).toContainText("All characters are already owned");
   await detail.locator(`[data-purchased-code="${neededCode}"]`).click();
-  await expect(needs).toContainText("Минимум 1 коробка");
+  await expect(needs).toContainText("Minimum 1 box");
   await page.goBack();
   await expect(tournamentRoster).toHaveAttribute("open", "");
   const lowerResult = page.locator('#at-roster-list [data-roster="excluded"]');
   await lowerResult.locator("summary").click();
   await expect(lowerResult.locator("[data-roster-box-needs]")).toContainText(
-    "Минимум 1 коробка",
+    "Minimum 1 box",
   );
   await page.setViewportSize({ width: 390, height: 844 });
   expect(

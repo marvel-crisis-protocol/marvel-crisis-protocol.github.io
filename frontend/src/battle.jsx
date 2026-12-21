@@ -14,7 +14,7 @@ import {
 } from "./battle-extra.jsx";
 import { PeerHome, PeerHeader } from "./peer.jsx";
 import React, { memo, useRef } from "react";
-import { Avatar, Control } from "./common.jsx";
+import { Avatar, Control, count } from "./common.jsx";
 const counterAction = (action, a, delta) =>
   action === "score"
     ? b.score(a["data-side"], Number(delta))
@@ -72,7 +72,7 @@ export function Counter({
         data-bt={action}
         data-delta="-1"
         {...attributes}
-        aria-label={"Уменьшить " + label}
+        aria-label={"Decrease " + label}
         disabled={minusDisabled}
         onClick={(event) => {
           event.stopPropagation();
@@ -88,7 +88,7 @@ export function Counter({
         data-bt={action}
         data-delta="1"
         {...attributes}
-        aria-label={"Увеличить " + label}
+        aria-label={"Increase " + label}
         disabled={plusDisabled}
         onClick={(event) => {
           event.stopPropagation();
@@ -113,8 +113,8 @@ export const StateCycle = memo(function StateCycle({
       data-bt="cycle-status"
       data-id={f.id}
       data-next-status={plan.next}
-      aria-label={`Состояние ${f.name}: ${plan.label}. Переключить в ${plan.nextLabel}`}
-      title={`${plan.label} → ${plan.nextLabel}. Отмена — кнопкой ↶`}
+      aria-label={`Status of ${f.name}: ${plan.label}. Switch to ${plan.nextLabel}`}
+      title={`${plan.label} → ${plan.nextLabel}. Use ↶ to undo`}
       disabled={disabled}
       onClick={(event) => {
         event.stopPropagation();
@@ -135,15 +135,15 @@ function EnergyBadge({ energy: e }) {
     return (
       <span
         className="fighter-energy-badge variable"
-        aria-label={"Переменная стоимость энергии: " + e.cost}
-        title="Переменная стоимость — см. описание"
+        aria-label={"Variable Power cost: " + e.cost}
+        title="Variable Power cost — see rule text"
       >
         <Icon name="power" />
         <b>{e.cost}</b>
       </span>
     );
   const missing = e.missing > 0,
-    label = `Стоимость на карте: ${e.cost} энергии. ${e.cost === 0 ? "Без затрат энергии." : missing ? `Есть ${e.power} из ${e.cost}; не хватает энергии: ${e.missing}.` : `Энергии хватает: есть ${e.power}, нужно ${e.cost}.`}`;
+    label = `Card cost: ${e.cost} Power. ${e.cost === 0 ? "Costs no Power." : missing ? `Has ${e.power} of ${e.cost}; needs ${e.missing} more Power.` : `Enough Power: has ${e.power}, needs ${e.cost}.`}`;
   return (
     <span
       className={
@@ -176,11 +176,11 @@ const Ability = memo(function Ability({ ability: a }) {
         </span>
         {a.kind === "attack" && (
           <span className="fighter-attack-stats">
-            <span title="Дальность" aria-label={"Дальность: " + a.range}>
+            <span title="Range" aria-label={"Range: " + a.range}>
               <Icon name="range" />
               <b>{a.range}</b>
             </span>
-            <span title="Сила атаки" aria-label={"Сила атаки: " + a.strength}>
+            <span title="Attack Strength" aria-label={"Attack Strength: " + a.strength}>
               <Icon name="strength" />
               <b>{a.strength}</b>
             </span>
@@ -199,7 +199,7 @@ const Ability = memo(function Ability({ ability: a }) {
               ))}
             </ul>
           ) : (
-            <p className="muted">У этой атаки нет дополнительных эффектов.</p>
+            <p className="muted">This attack has no additional effects.</p>
           )
         ) : a.body ? (
           <p>
@@ -257,7 +257,7 @@ const Fighter = memo(function Fighter({ model }) {
           className="fighter-portrait"
           data-bt="fighter-card"
           data-id={f.id}
-          aria-label={"Карточка " + f.name}
+          aria-label={"Stat card for " + f.name}
           onClick={(event) => {
             event.stopPropagation();
             b.fighterCard(f.id);
@@ -277,13 +277,13 @@ const Fighter = memo(function Fighter({ model }) {
       {summary && (
         <dl
           className="fighter-card-stats"
-          aria-label="Характеристики текущей стороны карты"
+          aria-label="Current card side stats"
         >
           {[
             ["speed", "move", "Move"],
-            ["physical", "physical", "Физическая защита"],
-            ["energy", "energy", "Энергетическая защита"],
-            ["mystic", "mystic", "Мистическая защита"],
+            ["physical", "physical", "Physical defense"],
+            ["energy", "energy", "Energy defense"],
+            ["mystic", "mystic", "Mystic defense"],
           ].map(([icon, key, label]) => (
             <div key={key} data-fighter-stat={key}>
               <dt>
@@ -297,10 +297,10 @@ const Fighter = memo(function Fighter({ model }) {
       )}
       <div className="fighter-counters">
         <div>
-          <span>HP · осталось / {f.maxHp}</span>
+          <span>HP · remaining / {f.maxHp}</span>
           <Counter
             value={f.hp}
-            label={"HP " + f.name}
+            label={f.name + " HP"}
             action="counter"
             attributes={{ "data-id": f.id, "data-field": "hp" }}
             minusDisabled={readonly || f.hp === 0}
@@ -308,10 +308,10 @@ const Fighter = memo(function Fighter({ model }) {
           />
         </div>
         <div>
-          <span>Энергия</span>
+          <span>Power</span>
           <Counter
             value={f.power}
-            label={"энергию " + f.name}
+            label={f.name + " Power"}
             action="counter"
             attributes={{ "data-id": f.id, "data-field": "power" }}
             minusDisabled={readonly || f.power === 0}
@@ -324,7 +324,7 @@ const Fighter = memo(function Fighter({ model }) {
       </div>
       {f.hp === 0 && f.status === "ready" && (
         <div className="fighter-zero">
-          <span>HP закончились</span>
+          <span>Out of HP</span>
           <StateCycle fighter={f} plan={plan} disabled={readonly} showNext />
         </div>
       )}
@@ -336,7 +336,7 @@ const Fighter = memo(function Fighter({ model }) {
             </span>
           ))
         ) : (
-          <small>Без состояний</small>
+          <small>No conditions</small>
         )}
         <button
           className="quiet"
@@ -348,19 +348,19 @@ const Fighter = memo(function Fighter({ model }) {
             b.openDialog("conditions", f.id);
           }}
         >
-          Состояния +
+          Conditions +
         </button>
       </div>
       <div className="fighter-immunities">
-        <span>Иммунен:</span>
+        <span>Immune:</span>
         {immunities.length ? (
           immunities.map((name) => (
             <span key={name} className="tag">
-              {name === "Special Conditions" ? "Все особые состояния" : name}
+              {name === "Special Conditions" ? "All Special Conditions" : name}
             </span>
           ))
         ) : (
-          <small>Нет</small>
+          <small>None</small>
         )}
       </div>
       <button
@@ -374,22 +374,22 @@ const Fighter = memo(function Fighter({ model }) {
         }}
       >
         {f.status !== "ready"
-          ? "Не может активироваться"
+          ? "Cannot activate"
           : f.acted
-            ? "✓ Походил · отменить"
-            : "○ Ещё не походил"}
+            ? "✓ Activated · undo"
+            : "○ Unactivated"}
       </button>
       {summary && (
         <div className="fighter-abilities">
           {[
-            ["attack", "Атаки"],
-            ["power", "Способности"],
+            ["attack", "Attacks"],
+            ["power", "Superpowers"],
           ].map(([kind, label]) => {
             const abilities = summary.abilities.filter((a) => a.kind === kind);
             return abilities.length ? (
               <section
                 className="fighter-ability-group"
-                aria-label={label + " " + f.name}
+                aria-label={f.name + " " + label}
                 key={kind}
               >
                 <h4>{label}</h4>
@@ -411,13 +411,13 @@ const Fighter = memo(function Fighter({ model }) {
             b.fighterCard(f.id);
           }}
         >
-          Карточка ↗
+          Stat card ↗
         </button>
         {(forms.length || reverse.length) > 0 && (
           <span className="fighter-form-controls">
             {forms.length > 0 && (
               <label className="fighter-form-control">
-                <span>Форма</span>
+                <span>Form</span>
                 <Control
                   as="select"
                   data-battle-fighter-form={f.id}
@@ -425,7 +425,7 @@ const Fighter = memo(function Fighter({ model }) {
                     event.stopPropagation();
                     b.changeForm(f.id, Number(event.target.value));
                   }}
-                  aria-label={"Форма в бою " + f.name}
+                  aria-label={"Active form for " + f.name}
                   value={String(f.form)}
                   disabled={readonly}
                 >
@@ -439,7 +439,7 @@ const Fighter = memo(function Fighter({ model }) {
             )}
             {reverse.length > 0 && (
               <label className="fighter-form-control">
-                <span>Сторона</span>
+                <span>Side</span>
                 <Control
                   as="select"
                   data-battle-fighter-face={f.id}
@@ -447,7 +447,7 @@ const Fighter = memo(function Fighter({ model }) {
                     event.stopPropagation();
                     b.changeForm(f.id, null, event.target.value);
                   }}
-                  aria-label={"Сторона в бою " + f.name}
+                  aria-label={"Active side for " + f.name}
                   value={f.face}
                   disabled={readonly}
                 >
@@ -461,7 +461,7 @@ const Fighter = memo(function Fighter({ model }) {
             )}
           </span>
         )}
-        <span>Цели {f.objectives}</span>
+        <span>Objectives {f.objectives}</span>
         <button
           className="quiet"
           data-bt="objectives"
@@ -472,7 +472,7 @@ const Fighter = memo(function Fighter({ model }) {
             b.openDialog("objectives", f.id);
           }}
         >
-          Изменить
+          Edit
         </button>
       </div>
     </article>
@@ -485,13 +485,13 @@ const MatchTile = memo(function MatchTile({ match: m, portraits }) {
     <article className="match-tile">
       <div className="roster-tile-top">
         <span className="eyebrow">
-          {preparing ? "Подготовка" : done ? "Завершён" : "Идёт бой"}
+          {preparing ? "Setup" : done ? "Finished" : "In progress"}
         </span>
         <span className="tag">Threat {m.threat}</span>
       </div>
       <h3>{m.name}</h3>
       <p>
-        {m.opponent.name} · {new Date(m.updatedAt).toLocaleDateString("ru-RU")}
+        {m.opponent.name} · {new Date(m.updatedAt).toLocaleDateString("en-US")}
       </p>
       <div className="roster-portraits">
         {portraits.map((c, i) => (
@@ -501,8 +501,8 @@ const MatchTile = memo(function MatchTile({ match: m, portraits }) {
       <div className="match-tile-bottom">
         <span>
           {preparing
-            ? `${m.mine.fighters.length} бойцов выбрано`
-            : `Раунд ${m.round} · ${m.score.mine} : ${m.score.opponent}`}
+            ? `${count(m.mine.fighters.length, "fighter", "fighters")} selected`
+            : `Round ${m.round} · ${m.score.mine} : ${m.score.opponent}`}
         </span>
         <button
           className={done ? "" : "primary"}
@@ -514,10 +514,10 @@ const MatchTile = memo(function MatchTile({ match: m, portraits }) {
           }}
         >
           {preparing
-            ? "Продолжить подготовку"
+            ? "Continue setup"
             : done
-              ? "Посмотреть"
-              : "Продолжить бой →"}
+              ? "View"
+              : "Continue battle →"}
         </button>
       </div>
     </article>
@@ -528,9 +528,9 @@ export function BattleHome({ pending, history, readError }) {
     <>
       <div className="heading">
         <div>
-          <span className="eyebrow">08 / Бой</span>
-          <h1>За столом</h1>
-          <p>Продолжить партию или собрать отряд для новой.</p>
+          <span className="eyebrow">08 / Battle</span>
+          <h1>At the table</h1>
+          <p>Continue a battle or assemble a squad for a new one.</p>
         </div>
         <button
           className="primary"
@@ -541,17 +541,17 @@ export function BattleHome({ pending, history, readError }) {
             b.chooseRoster();
           }}
         >
-          Новый бой +
+          New battle +
         </button>
       </div>
       <PeerHome />
       {readError && (
         <div className="notice">
-          Сохранение партий не удалось прочитать. Исходная запись не
-          перезаписывается; восстановите резервный JSON через «Данные».
+          Saved battles could not be read. Original data is not overwritten;
+          restore a JSON backup via "Data".
         </div>
       )}
-      <h2 className="sr-only">Локальные партии</h2>
+      <h2 className="sr-only">Local battles</h2>
       {pending.length ? (
         <div className="match-grid">
           {pending.map((item) => (
@@ -561,10 +561,10 @@ export function BattleHome({ pending, history, readError }) {
       ) : (
         <div className="empty roster-empty">
           <EmptyIllustration name="battle" />
-          <h3>Пока нет незавершённых партий</h3>
+          <h3>No active battles yet</h3>
           <p>
-            Выберите свой ростер, отметьте бойцов и начните. Противника можно
-            добавить позже.
+            Choose your roster, pick fighters, and start. You can add the
+            opponent later.
           </p>
           <button
             className="primary"
@@ -574,12 +574,12 @@ export function BattleHome({ pending, history, readError }) {
               b.chooseRoster();
             }}
           >
-            Выбрать ростер →
+            Choose roster →
           </button>
         </div>
       )}
       <div className="section-title battle-history-title">
-        <h2>История партий</h2>
+        <h2>Battle history</h2>
         <span className="muted">{history.length}</span>
       </div>
       {history.length ? (
@@ -589,7 +589,7 @@ export function BattleHome({ pending, history, readError }) {
           ))}
         </div>
       ) : (
-        <p className="muted">Здесь появятся завершённые партии.</p>
+        <p className="muted">Finished battles will appear here.</p>
       )}
     </>
   );
@@ -619,23 +619,23 @@ export function BattlePlay({
         data-bt="team"
         data-side={teamSide === "mine" ? "opponent" : "mine"}
         aria-label={
-          showingMine ? "Показать отряд противника" : "Показать мой отряд"
+          showingMine ? "Show opponent squad" : "Show my squad"
         }
-        title={showingMine ? "Показать отряд противника" : "Показать мой отряд"}
+        title={showingMine ? "Show opponent squad" : "Show my squad"}
         onClick={(event) => {
           event.stopPropagation();
           b.selectTeam(teamSide === "mine" ? "opponent" : "mine");
         }}
       >
-        <span className={showingMine ? "current" : ""}>Я</span>
+        <span className={showingMine ? "current" : ""}>Me</span>
         <span aria-hidden="true">⇄</span>
-        <span className={!showingMine ? "current" : ""}>Противник</span>
+        <span className={!showingMine ? "current" : ""}>Opponent</span>
       </button>
       <PeerHeader />
       <div className="heading">
         <div>
           <span className="eyebrow">
-            11 / {readonly ? "Завершённая партия" : "Бой"}
+            11 / {readonly ? "Finished battle" : "Battle"}
           </span>
           <h1 ref={entryHeading} tabIndex={-1}>
             {m.name}
@@ -643,7 +643,7 @@ export function BattlePlay({
           <p>
             {m[network && ownSide === "opponent" ? "mine" : "opponent"].name} ·
             Threat {m.threat}
-            {readonly ? " · снимок на момент завершения" : ""}
+            {readonly ? " · snapshot when finished" : ""}
           </p>
         </div>
         <button
@@ -653,12 +653,12 @@ export function BattlePlay({
             b.home();
           }}
         >
-          ← К партиям
+          ← Battles
         </button>
       </div>
       <div className="battle-dashboard">
         <div className="round-label">
-          <span>Раунд</span>
+          <span>Round</span>
           <b>{m.round}</b>
         </div>
         {["mine", "opponent"].map((side) => (
@@ -675,7 +675,7 @@ export function BattlePlay({
           </div>
         ))}
         <label className="field">
-          Приоритет
+          Priority
           <Control
             as="select"
             id="battle-priority"
@@ -686,7 +686,7 @@ export function BattlePlay({
             value={m.priority}
             disabled={readonly}
           >
-            <option value="unknown">Не указан</option>
+            <option value="unknown">Not set</option>
             <option value="mine">{labels.mine}</option>
             <option value="opponent">{labels.opponent}</option>
           </Control>
@@ -700,17 +700,17 @@ export function BattlePlay({
             b.undo();
           }}
         >
-          ↶ Отмена
+          ↶ Undo
         </button>
       </div>
       <div className="battle-toolbar">
         {[
-          ["round", "Следующий раунд →"],
+          ["round", "Next round →"],
           ["power", "Power Phase"],
-          ["map", "Карта и расстояния"],
-          ["missions", "Миссии и карты"],
-          ["log", "Журнал"],
-          ["finish", "Завершить"],
+          ["map", "Map & distances"],
+          ["missions", "Crisis & tactics"],
+          ["log", "Log"],
+          ["finish", "Finish"],
         ].map(([action, label]) => (
           <button
             key={action}
@@ -736,7 +736,7 @@ export function BattlePlay({
         className="battle-side-tabs"
         onKeyDown={navigateTabs}
         role="tablist"
-        aria-label="Сторона боя"
+        aria-label="Battle side"
       >
         {["mine", "opponent"].map((side) => (
           <button
@@ -766,7 +766,7 @@ export function BattlePlay({
       >
         <div className="section-title">
           <div>
-            <h2>{labels[teamSide] === "Мои" ? "Мой отряд" : team.name}</h2>
+            <h2>{showingMine ? "My squad" : team.name}</h2>
             <RoleIcons
               slugs={team.fighters}
               tactics={team.tactics}
@@ -777,9 +777,9 @@ export function BattlePlay({
               owner={teamSide}
             />
             <p className="battle-small">
-              {ready} могут походить · {team.affiliation || "Без аффилиации"}
+              {ready} unactivated · {team.affiliation || "Unaffiliated"}
               {team.leader
-                ? " · лидер " +
+                ? " · leader " +
                   (team.fighters.find((f) => f.id === team.leader)?.name || "—")
                 : ""}
             </p>
@@ -797,7 +797,7 @@ export function BattlePlay({
                 b.openPicker(teamSide, "characters");
               }}
             >
-              Изменить состав +
+              Edit squad +
             </button>
           )}
         </div>
@@ -808,10 +808,10 @@ export function BattlePlay({
             ))
           ) : (
             <div className="empty roster-empty">
-              <h3>Противник не указан</h3>
+              <h3>Opponent not set</h3>
               <p>
-                Его счёт уже можно вести. Бойцов и карты добавьте, когда они
-                станут известны.
+                You can already track their score. Add fighters and cards once
+                they are revealed.
               </p>
               {!readonly && (
                 <button
@@ -824,7 +824,7 @@ export function BattlePlay({
                     b.openPicker(teamSide, "characters");
                   }}
                 >
-                  Выбрать бойцов и карты +
+                  Choose fighters &amp; cards +
                 </button>
               )}
             </div>
@@ -832,7 +832,7 @@ export function BattlePlay({
         </div>
         <div className="section-title battle-tactics-title">
           <h3>
-            Тактики · {team.tactics.filter((t) => !t.played).length} в руке
+            Tactics · {team.tactics.filter((t) => !t.played).length} in hand
           </h3>
           {!readonly && (
             <PhotoButton type="battle" side={teamSide} kind="tactics" />
@@ -847,16 +847,16 @@ export function BattlePlay({
                 b.openPicker(teamSide, "tactics");
               }}
             >
-              Изменить карты +
+              Edit cards +
             </button>
           )}
         </div>
         <TacticStrip team={team} side={teamSide} readonly={readonly} />
       </div>
       <p className="battle-rule-note">
-        HP, энергию, цели и эффекты меняете вы. Повреждение не начисляет энергию
-        автоматически. Изменения партии сохраняются сразу; ↶ отменяет последнюю
-        правку.
+        You manage HP, Power, objectives, and conditions manually. Suffering
+        damage does not add Power automatically. Battle changes are saved
+        immediately; ↶ undoes the last edit.
       </p>
     </>
   );

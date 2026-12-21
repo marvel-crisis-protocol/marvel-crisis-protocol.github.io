@@ -2,7 +2,7 @@
 export const ALBUM_SHEETS = 20,
   ALBUM_POCKETS = 8,
   ALBUM_PAGES = ALBUM_SHEETS * 2;
-export const GENERAL_GROUP = "Общие карты";
+export const GENERAL_GROUP = "General Cards";
 const ART_HOST = "https://d15s9aja3f2wkq.cloudfront.net/card_backs/";
 export const artUrl = (art) => (art ? ART_HOST + encodeURIComponent(art) + ".png" : "");
 const characterKeys = [
@@ -35,7 +35,7 @@ function namedCharacter(requirements, characters) {
   return null;
 }
 export const pageLabel = (page) =>
-  `Лист ${Math.ceil(page / 2)} · сторона ${page % 2 ? "А" : "Б"}`;
+  `Sheet ${Math.ceil(page / 2)} · Side ${page % 2 ? "A" : "B"}`;
 /**
  * @param {string[]} codes purchased box codes
  * @param {(code: string) => object|undefined} box box with `tactics: [{slug,name,amount,artwork}]`
@@ -54,7 +54,7 @@ function namedForSearch(requirements, characters) {
   return names.filter(Boolean).join(" ");
 }
 /** Owned Team Tactics in canonical order, one entry per distinct artwork (`key`). */
-export const LOOSE_BOX = "Вне наборов";
+export const LOOSE_BOX = "Outside box sets";
 export function collectTactics(codes, box, card, characters, loose = []) {
   // One pocket per distinct artwork: copies with the same picture share a slot.
   const slots = [],
@@ -164,7 +164,7 @@ export function numberAlbum(sorted, order = []) {
         number,
         page,
         sheet: Math.ceil(page / 2),
-        side: page % 2 ? "А" : "Б",
+        side: page % 2 ? "A" : "B",
         pocket: ((number - 1) % ALBUM_POCKETS) + 1,
       };
     })

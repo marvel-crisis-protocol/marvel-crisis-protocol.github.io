@@ -130,13 +130,7 @@ function RoleBadge({ role, aggregate, pressed, onToggle }) {
             <strong>
               {role.label}
               {aggregate &&
-                " · " +
-                  count(
-                    role.members.length,
-                    "персонаж",
-                    "персонажа",
-                    "персонажей",
-                  )}
+                " · " + count(role.members.length, "character", "characters")}
             </strong>
             <p>{role.description}</p>
             {role.members.map((m) => (
@@ -170,10 +164,10 @@ export const RoleIcons = observer(function RoleIcons({
       role="group"
       aria-label={
         slug
-          ? "Роли персонажа"
+          ? "Character roles"
           : context === "roster"
-            ? "Роли ростера"
-            : "Роли отряда"
+            ? "Roster roles"
+            : "Squad roles"
       }
       data-role-context={context}
       data-role-owner={owner || slug}
@@ -189,11 +183,11 @@ export const RoleIcons = observer(function RoleIcons({
 export function RoleFilterChoices({ selected, onToggle }) {
   return (
     <fieldset className="catalog-choice-field">
-      <legend>Роли персонажа</legend>
+      <legend>Character Roles</legend>
       <div
         className="character-roles role-filter-options"
         role="group"
-        aria-label="Фильтр по ролям"
+        aria-label="Filter by role"
       >
         {CHARACTER_ROLES.map((r) => (
           <RoleBadge

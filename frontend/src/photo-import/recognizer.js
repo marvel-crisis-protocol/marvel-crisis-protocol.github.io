@@ -5,7 +5,7 @@ const asset = (path) => new URL(`assets/ocr/${path}`, document.baseURI).href;
 const MAX_BYTES = 35 * 1024 * 1024;
 export const PHOTO_LIMIT = 12;
 const cancelled = () =>
-  Object.assign(new Error("Распознавание отменено."), {
+  Object.assign(new Error("Scan cancelled."), {
     code: "SCAN_CANCELLED",
   });
 let libraryPromise;
@@ -18,12 +18,12 @@ function loadLocalOCR() {
       script.onload = () =>
         window.Tesseract
           ? resolve(window.Tesseract)
-          : reject(Error("Не удалось загрузить распознавание текста."));
+          : reject(Error("Failed to load text recognition."));
       script.onerror = () => {
         script.remove();
         reject(
           Error(
-            "Не удалось загрузить локальное распознавание. Обновите приложение и повторите.",
+            "Failed to load local text recognition. Refresh the app and try again.",
           ),
         );
       };
@@ -62,16 +62,16 @@ export class PhotoRecognizer {
       native: true,
       rotation: 0,
       preview: Capacitor.convertFileSrc(p.path),
-      name: p.name || "Фото",
+      name: p.name || "Photo",
     }));
   }
   fromFiles(files) {
     const selected = [...files];
     for (const file of selected) {
       if (!file || !/^image\//.test(file.type) || file.type === "image/svg+xml")
-        throw Error("Выберите фотографию в формате JPEG, PNG, WebP или HEIC.");
+        throw Error("Choose a photo in JPEG, PNG, WebP, or HEIC format.");
       if (!file.size || file.size > MAX_BYTES)
-        throw Error("Размер одной фотографии должен быть не больше 35 МБ.");
+        throw Error("Each photo must be 35 MB or smaller.");
     }
     return selected.map((file) => {
       return {
@@ -80,7 +80,7 @@ export class PhotoRecognizer {
         file,
         rotation: 0,
         preview: URL.createObjectURL(file),
-        name: file.name || "Фото",
+        name: file.name || "Photo",
       };
     });
   }

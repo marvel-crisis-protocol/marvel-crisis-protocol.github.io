@@ -586,9 +586,9 @@ export class TournamentStore {
   async share() {
     try {
       await navigator.clipboard.writeText(location.href);
-      this.ui.notify("Ссылка на персонажа скопирована");
+      this.ui.notify("Character link copied");
     } catch {
-      this.ui.notify("Ссылка на персонажа находится в адресной строке");
+      this.ui.notify("Character link is in the address bar");
     }
   }
 }

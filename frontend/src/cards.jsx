@@ -350,7 +350,7 @@ function Art({ mode, image, fallback, name, settings = {} }) {
         />
       )}
       <p className="sc-art-status" role="status" hidden={!failed}>
-        Иллюстрация недоступна в источнике.
+        Artwork is unavailable from the source.
       </p>
     </div>
   );
@@ -367,7 +367,7 @@ export const StatCard = observer(function StatCard({ view: v, cardControls }) {
   if (!card || !face)
     return (
       <div className="sc-unavailable" role="status">
-        Эта сторона карточки недоступна.
+        This side of the card is unavailable.
       </div>
     );
   const candidate = metadata.skins?.[slug],
@@ -546,7 +546,7 @@ export const StatCard = observer(function StatCard({ view: v, cardControls }) {
       </div>
       {card.erratas?.length > 0 && (
         <details data-ui-disclosure className="sc-errata">
-          <summary>Обновления правил · {card.erratas.length}</summary>
+          <summary>Rules updates · {card.erratas.length}</summary>
           {card.erratas.map((e, i) => (
             <div key={i}>
               <time>{e.createdOn}</time>
@@ -603,7 +603,7 @@ export const StatControls = observer(function StatControls({
     onSwitch?.(field, value);
   };
   const formName = (c) =>
-    c?.frontSide?.nameOverride || c?.name || "Другая форма";
+    c?.frontSide?.nameOverride || c?.name || "Other form";
   const control = (field, value, label, selected) => (
     <button
       key={String(value)}
@@ -623,45 +623,39 @@ export const StatControls = observer(function StatControls({
   return (
     <div className="stat-card-controls">
       {v.detail?.secondStatCard && (
-        <div className="side-switch" role="group" aria-label="Форма персонажа">
+        <div className="side-switch" role="group" aria-label="Character form">
           {control("form", 0, formName(v.detail.statCard), v.form === 0)}
           {control("form", 1, formName(v.detail.secondStatCard), v.form === 1)}
         </div>
       )}
-      <div className="side-switch" role="group" aria-label="Сторона карточки">
+      <div className="side-switch" role="group" aria-label="Card side">
         {control(
           "side",
           "front",
-          card?.frontSide?.type === "injured"
-            ? "Injured · ранен"
-            : "Healthy · здоров",
+          card?.frontSide?.type === "injured" ? "Injured" : "Healthy",
           v.side === "front",
         )}
         {(card?.backSide || reverseArt) &&
           control(
             "side",
             "back",
-            card.backSide?.type === "injured"
-              ? "Injured · ранен"
-              : "Обратная сторона",
+            card.backSide?.type === "injured" ? "Injured" : "Back",
             v.side === "back",
           )}
       </div>
       {matching && (
         <fieldset className="stat-card-skin-controls">
-          <legend>Оформление · {skin.label || "Альтернативное"}</legend>
+          <legend>Artwork style · {skin.label || "Alternative"}</legend>
           {[
-            ["name", "Название"],
-            ["background", "Фон"],
-            ["character", "Изображение"],
+            ["name", "Name"],
+            ["background", "Background"],
+            ["character", "Character art"],
           ].map(([key, label]) => (
             <label
               key={key}
               className="check"
               title={
-                !available[key]
-                  ? "Альтернативный слой пока не добавлен"
-                  : undefined
+                !available[key] ? "Alternative layer not added yet" : undefined
               }
             >
               <input
@@ -690,7 +684,7 @@ export const StatControls = observer(function StatControls({
               });
             }}
           >
-            Оригинал
+            Original
           </button>
         </fieldset>
       )}
@@ -891,7 +885,7 @@ export function CrisisDiagram({ card: c, data }) {
       className="gc-map"
       viewBox="0 0 304 304"
       role="img"
-      aria-label={`Расстановка ${c.setup}: ${points.length} жетонов`}
+      aria-label={`Setup ${c.setup}: ${points.length} tokens`}
       data-setup={c.setup}
     >
       <image href={data.assets?.board || ""} width="304" height="304" />
@@ -1160,7 +1154,7 @@ export const GameCardModal = observer(function GameCardModal() {
                 type="button"
                 className="quiet close"
                 data-rs="close-card"
-                aria-label="Закрыть игровую карту"
+                aria-label="Close game card"
                 onClick={cardViews.closeGame}
               >
                 ×
@@ -1170,11 +1164,11 @@ export const GameCardModal = observer(function GameCardModal() {
               <div
                 className="gc-controls side-switch"
                 role="group"
-                aria-label="Сторона игровой карты"
+                aria-label="Game card side"
               >
                 {[
-                  ["front", "Лицевая сторона"],
-                  ["back", "Обратная сторона"],
+                  ["front", "Front"],
+                  ["back", "Back"],
                 ].map(([side, label]) => (
                   <button
                     key={side}
@@ -1193,7 +1187,7 @@ export const GameCardModal = observer(function GameCardModal() {
               </div>
               <div className="source-line">
                 <a href={source} target="_blank" rel="noopener">
-                  Карта на Jarvis ↗
+                  Card on Jarvis ↗
                 </a>
               </div>
             </div>
@@ -1220,7 +1214,7 @@ export const ConditionModal = observer(function ConditionModal() {
           <button
             type="button"
             className="sc-condition-close"
-            aria-label="Закрыть описание состояния"
+            aria-label="Close special condition description"
             onClick={cardViews.closeCondition}
           >
             ×
@@ -1262,13 +1256,13 @@ const ReferencedCharacter = observer(function ReferencedCharacter({ slug }) {
   if (error)
     return (
       <p role="alert">
-        {error} <button onClick={() => retry(attempt + 1)}>Повторить</button>
+        {error} <button onClick={() => retry(attempt + 1)}>Retry</button>
       </p>
     );
   return detail ? (
     <StatSurface view={view} />
   ) : (
-    <p role="status">Загружаем карту…</p>
+    <p role="status">Loading card…</p>
   );
 });
 export const RuleReferenceModal = observer(function RuleReferenceModal() {
@@ -1294,7 +1288,7 @@ export const RuleReferenceModal = observer(function RuleReferenceModal() {
             <h2 id="sc-reference-title">{name}</h2>
             <button
               type="button"
-              aria-label="Закрыть пояснение"
+              aria-label="Close reference"
               onClick={cardViews.closeReference}
             >
               ×
@@ -1363,12 +1357,12 @@ export const StatSurface = observer(function StatSurface({
             }
             aria-hidden="true"
           />
-          {readable ? "Вписать карту" : "Увеличить карту"}
+          {readable ? "Fit card" : "Zoom card"}
         </button>
       </div>
       {readable && (
         <p className="stat-zoom-hint">
-          Прокрутите карту в сторону, чтобы прочитать все способности.
+          Scroll sideways to read all abilities on the card.
         </p>
       )}
       <div className="stat-card-surface">

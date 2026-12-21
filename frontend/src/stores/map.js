@@ -82,13 +82,15 @@ export class MapStore {
     return p.kind === "objective" ? p.code + " · " + p.name : p.name;
   }
   zoneLabel(side) {
-    return side === this.battle.ownSide ? "Моя зона" : "Зона противника";
+    return side === this.battle.ownSide
+      ? "My Deployment"
+      : "Opponent Deployment";
   }
   text(n) {
     return (
-      (this.unit === "cm" ? n * 2.54 : n).toLocaleString("ru-RU", {
+      (this.unit === "cm" ? n * 2.54 : n).toLocaleString("en-US", {
         maximumFractionDigits: 2,
-      }) + (this.unit === "cm" ? " см" : "″")
+      }) + (this.unit === "cm" ? " cm" : "″")
     );
   }
   open() {
@@ -123,7 +125,7 @@ export class MapStore {
   }
   setEdge(edge) {
     this.battle.edit(
-      "Карта: выбран мой край",
+      "Map: deployment edge selected",
       (next) => (this.ensure(next).edge = edge),
     );
   }
@@ -133,7 +135,7 @@ export class MapStore {
   move(id, position) {
     const p = this.points.find((p) => p.id === id);
     if (!p || this.match.status === "finished") return;
-    this.battle.edit("Карта: перемещена " + this.pointName(p), (next) => {
+    this.battle.edit("Map: moved " + this.pointName(p), (next) => {
       const state = this.ensure(next);
       if (p.kind === "objective") state.objectives[p.id] = position;
       else
@@ -154,17 +156,17 @@ export class MapStore {
     const id = "pin:" + crypto.randomUUID(),
       names = new Set(this.state.pins.map((p) => p.name));
     let n = 1;
-    while (names.has("Доп. точка " + n)) n++;
+    while (names.has("Pin " + n)) n++;
     const count = this.state.pins.length,
       position = {
         x: Math.min(30, 18 + (count % 4) * 2),
         y: Math.min(30, 18 + (Math.floor(count / 4) % 4) * 2),
       };
     if (
-      this.battle.edit("Карта: дополнительная точка добавлена", (next) =>
+      this.battle.edit("Map: pin added", (next) =>
         this.ensure(next).pins.push({
           id,
-          name: "Доп. точка " + n,
+          name: "Pin " + n,
           ...position,
         }),
       )
@@ -180,7 +182,7 @@ export class MapStore {
     if (!p || p.kind !== "pin" || this.match.status === "finished")
       return false;
     if (
-      this.battle.edit("Карта: удалена " + p.name, (next) => {
+      this.battle.edit("Map: removed " + p.name, (next) => {
         const state = this.ensure(next);
         state.pins = state.pins.filter((p) => p.id !== id);
       })
@@ -202,7 +204,7 @@ export class MapStore {
       this.y === "" ||
       ![x, y].every((n) => Number.isFinite(n) && n >= 0 && n <= 36)
     ) {
-      this.ui.notify("Координаты должны находиться внутри поля 36″ × 36″.");
+      this.ui.notify("Coordinates must be within the 36″ × 36″ battlefield.");
       return;
     }
     this.move(p.id, { x: rounded(x), y: rounded(y) });
@@ -211,7 +213,7 @@ export class MapStore {
     const p = this.origin;
     if (p)
       this.battle.edit(
-        "Карта: восстановлена цель " + p.code,
+        "Map: reset objective " + p.code,
         (next) => delete this.ensure(next).objectives[p.id],
       );
     this.updateCoordinates();
@@ -228,7 +230,7 @@ export class MapStore {
     if (!name || !id) return;
     if (
       this.battle.edit(
-        "Карта: название метки изменено",
+        "Map: pin renamed",
         (next) => (this.ensure(next).pins.find((p) => p.id === id).name = name),
       )
     )

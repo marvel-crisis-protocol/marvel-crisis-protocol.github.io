@@ -53,21 +53,21 @@ test("import reviews the file and counts, keeps invalid-file errors visible, and
   await expect(dialog.locator(".import-file-name")).toHaveText(
     "large-audit.json",
   );
-  const summary = dialog.getByLabel("Содержимое файла");
+  const summary = dialog.getByLabel("File contents");
   await expect(summary).toContainText("210");
   await expect(summary).toContainText("40");
   await expect(summary).toContainText("24");
   await dialog
-    .getByRole("button", { name: "Выбрать другой файл", exact: true })
+    .getByRole("button", { name: "Choose another file", exact: true })
     .click();
   await expect(
-    dialog.getByRole("button", { name: "Импорт JSON", exact: true }),
+    dialog.getByRole("button", { name: "Import JSON", exact: true }),
   ).toBeVisible();
   const noMatches = fixture();
   delete noMatches.battles;
   await upload(page, noMatches);
-  await expect(summary).toContainText("останутся текущие");
-  await dialog.getByRole("button", { name: "Отмена", exact: true }).click();
+  await expect(summary).toContainText("keep current");
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
   expect(
     await page.evaluate(
       () =>
@@ -78,7 +78,7 @@ test("import reviews the file and counts, keeps invalid-file errors visible, and
   await dataDialog(page);
   const downloadP = page.waitForEvent("download");
   await dialog
-    .getByRole("button", { name: "Экспорт JSON", exact: true })
+    .getByRole("button", { name: "Export JSON", exact: true })
     .click();
   const download = await downloadP;
   const value = JSON.parse(fs.readFileSync(await download.path(), "utf8"));
@@ -92,11 +92,11 @@ test("long group manager has search, retained edit context and usable deletion w
   await page.setViewportSize({ width: 820, height: 1180 });
   await seeded(page);
   await page.goto(origin + "#screen=rosters");
-  await page.getByRole("button", { name: "Группы", exact: true }).click();
+  await page.getByRole("button", { name: "Groups", exact: true }).click();
   const dialog = page.locator("#roster-action-dialog");
   await dialog.locator(".group-row").last().scrollIntoViewIfNeeded();
   const close = await dialog
-      .getByRole("button", { name: "Закрыть окно", exact: true })
+      .getByRole("button", { name: "Close dialog", exact: true })
       .boundingBox(),
     bounds = await dialog.boundingBox();
   expect(close.y).toBeGreaterThan(bounds.y);
@@ -108,23 +108,23 @@ test("long group manager has search, retained edit context and usable deletion w
   expect(Math.abs(actions[0].y - actions[1].y)).toBeLessThan(2);
   expect(actions[1].height).toBeGreaterThanOrEqual(44);
   await dialog
-    .getByRole("searchbox", { name: "Найти группу", exact: true })
-    .fill("Группа 07");
+    .getByRole("searchbox", { name: "Search groups", exact: true })
+    .fill("Group 07");
   await expect(dialog.locator(".group-row")).toHaveCount(1);
   await dialog.locator('[data-rs="rename-group"]').click();
-  await dialog.locator('input[name="name"]').fill("Группа 07 обновлена");
+  await dialog.locator('input[name="name"]').fill("Group 07 updated");
   await dialog
-    .getByRole("button", { name: "Сохранить название", exact: true })
+    .getByRole("button", { name: "Save Name", exact: true })
     .click();
   await expect(dialog.locator(".group-manager")).toBeVisible();
-  await expect(dialog.getByRole("searchbox")).toHaveValue("Группа 07");
-  await expect(dialog.locator(".group-row")).toContainText("обновлена");
+  await expect(dialog.getByRole("searchbox")).toHaveValue("Group 07");
+  await expect(dialog.locator(".group-row")).toContainText("updated");
   await dialog.locator('[data-rs="rename-group"]').click();
-  await dialog.getByRole("button", { name: "Отмена", exact: true }).click();
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(dialog.locator(".group-manager")).toBeVisible();
   await dialog.locator('[data-rs="delete-group"]').click();
   await dialog
-    .getByRole("button", { name: "Удалить группу", exact: true })
+    .getByRole("button", { name: "Delete Group", exact: true })
     .click();
   await expect(dialog.locator(".group-row")).toHaveCount(0);
   expect(await page.evaluate(() => MCPStores.rosters.records.length)).toBe(40);
@@ -137,24 +137,24 @@ test("large collection retains its stage filter and updates results after a mode
   await seeded(page);
   await page.goto(origin + "#screen=catalog&collection=owned");
   await page
-    .getByRole("button", { name: "Моя коллекция", exact: true })
+    .getByRole("button", { name: "My Collection", exact: true })
     .click();
   await page
-    .getByRole("combobox", { name: "Этап модели", exact: true })
+    .getByRole("combobox", { name: "Model stage", exact: true })
     .selectOption("painted");
   const count = await page.locator("#characters .character-row").count();
   expect(count).toBeGreaterThan(40);
   const row = page.locator("#characters .row-open").first();
   await row.click();
   const stage = page.locator(
-    '#character-dialog select[aria-label^="Этап модели"]',
+    '#character-dialog select[aria-label^="Model stage"]',
   );
   await stage.selectOption("primed");
   await page
-    .getByRole("button", { name: "Закрыть карточку", exact: true })
+    .getByRole("button", { name: "Close stat card", exact: true })
     .click();
   await expect(
-    page.getByRole("combobox", { name: "Этап модели", exact: true }),
+    page.getByRole("combobox", { name: "Model stage", exact: true }),
   ).toHaveValue("painted");
   await expect(page.locator("#characters .character-row")).toHaveCount(
     count - 1,
@@ -172,37 +172,37 @@ test("200-event journal filters by round and text and keeps close visible after 
   await page.setViewportSize({ width: 1194, height: 834 });
   await seeded(page);
   await page.goto(origin + "#screen=battle&match=audit-match&view=active");
-  await page.getByRole("button", { name: "Журнал", exact: true }).click();
+  await page.getByRole("button", { name: "Log", exact: true }).click();
   const dialog = page.locator("#battle-dialog");
   await expect(dialog.locator(".battle-log-list > p")).toHaveCount(200);
   await dialog.locator(".battle-log-list > p").last().scrollIntoViewIfNeeded();
   const close = await dialog
-    .getByRole("button", { name: "Закрыть окно партии", exact: true })
+    .getByRole("button", { name: "Close battle dialog", exact: true })
     .boundingBox();
   expect(close.y).toBeGreaterThan(0);
   expect(close.y).toBeLessThan(180);
   await dialog
-    .getByRole("combobox", { name: "Раунд журнала", exact: true })
+    .getByRole("combobox", { name: "Log round filter", exact: true })
     .selectOption("2");
   await expect(dialog.locator(".battle-log-list > p")).toHaveCount(50);
   await dialog
-    .getByRole("searchbox", { name: "Поиск по журналу", exact: true })
-    .fill("Событие 80 ");
+    .getByRole("searchbox", { name: "Search battle log", exact: true })
+    .fill("Event 80 ");
   await expect(dialog.locator(".battle-log-list > p")).toHaveCount(1);
-  await dialog.getByRole("searchbox").fill("нет-такого");
+  await dialog.getByRole("searchbox").fill("no-such-event");
   await expect(dialog.locator(".battle-log-list")).toContainText(
-    "Ничего не найдено",
+    "Nothing found",
   );
   await dialog
-    .getByRole("button", { name: "Сбросить поиск и раунд", exact: true })
+    .getByRole("button", { name: "Reset search & round", exact: true })
     .click();
   await expect(dialog.locator(".battle-log-list > p")).toHaveCount(200);
   await page.screenshot({ path: "previews/complete-audit/journal.png" });
   await dialog
-    .getByRole("button", { name: "Закрыть окно партии", exact: true })
+    .getByRole("button", { name: "Close battle dialog", exact: true })
     .click();
   await page
-    .getByRole("button", { name: "Карточка Amazing Spider-Man", exact: true })
+    .getByRole("button", { name: "Stat card for Amazing Spider-Man", exact: true })
     .click();
   const frame = await dialog.boundingBox(),
     title = await dialog.locator(".battle-character-heading h2").boundingBox();
@@ -231,19 +231,19 @@ for (const width of [820, 1194])
     await page.locator("#map-origin").selectOption("audit-pin0");
     await page.locator('[data-ma="rename-pin"]').click();
     const dialog = page.getByRole("dialog", {
-      name: "Название точки",
+      name: "Pin name",
       exact: true,
     });
-    await dialog.locator("input").fill("Не сохранять");
-    await dialog.getByRole("button", { name: "Отмена", exact: true }).click();
+    await dialog.locator("input").fill("Do not save");
+    await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(dialog).not.toBeVisible();
-    await expect(page.locator("#map-origin")).toContainText("Точка 1");
+    await expect(page.locator("#map-origin")).toContainText("Pin 1");
     if (width === 820) {
       await page
-        .getByRole("button", { name: "К карте ↑", exact: true })
+        .getByRole("button", { name: "To map ↑", exact: true })
         .click();
       await page
-        .getByRole("button", { name: "К точке и расстояниям ↓", exact: true })
+        .getByRole("button", { name: "To point & distances ↓", exact: true })
         .click();
       const point = await page.locator("#map-origin").boundingBox();
       expect(point.y).toBeGreaterThan(114);
@@ -252,7 +252,7 @@ for (const width of [820, 1194])
     await page.locator(".map-configuration > summary").click();
     await page.locator("#map-unit").selectOption("cm");
     await expect(page.locator(".map-configuration > summary")).toContainText(
-      "сантиметры",
+      "centimeters",
     );
     await page.screenshot({ path: `previews/complete-audit/map-${width}.png` });
   });

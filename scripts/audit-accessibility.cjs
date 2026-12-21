@@ -118,7 +118,7 @@ fs.mkdirSync("previews/acceptance", { recursive: true });
       await audit(name);
     }
     await page.goto(base + "#screen=rosters");
-    await page.getByRole("button", { name: "Группы", exact: true }).click();
+    await page.getByRole("button", { name: "Groups", exact: true }).click();
     await audit("groups-dialog");
     await page.keyboard.press("Escape");
     await page.locator('nav [data-action="data"]').click();
@@ -135,7 +135,7 @@ fs.mkdirSync("previews/acceptance", { recursive: true });
     await page.keyboard.press("Escape");
     await page.goto(base + "#screen=battle&match=audit-match&view=play");
     await page
-      .getByRole("button", { name: "Состояния +", exact: true })
+      .getByRole("button", { name: "Conditions +", exact: true })
       .first()
       .click();
     for (const item of await page.locator(".condition-grid button").all())
@@ -143,14 +143,14 @@ fs.mkdirSync("previews/acceptance", { recursive: true });
         await item.click();
     await audit("conditions-dialog");
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Журнал", exact: true }).click();
+    await page.getByRole("button", { name: "Log", exact: true }).click();
     await audit("log-dialog");
     await page.keyboard.press("Escape");
     await page.locator('[data-bt="activate"]').first().click();
     await audit("battle-acted");
     await page.goto(base + "#screen=battle");
     await page
-      .getByRole("button", { name: "Создать совместный бой", exact: true })
+      .getByRole("button", { name: "Create peer battle", exact: true })
       .click();
     await audit("peer-dialog");
     await page.keyboard.press("Escape");

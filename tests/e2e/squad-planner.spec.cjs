@@ -53,7 +53,7 @@ async function seed(page, records = [roster]) {
 }
 const planner = (p) => p.locator(".squad-planner");
 async function openControls(page) {
-  const toggle = planner(page).getByRole("button", { name: /Условия отряда/ });
+  const toggle = planner(page).getByRole("button", { name: /Squad Criteria/ });
   if ((await toggle.getAttribute("aria-expanded")) === "false")
     await toggle.click();
 }
@@ -70,7 +70,7 @@ test("minimum five and locked Spider-Men produce the exact squads; groups, links
   await page.goto(origin + "#screen=rosters&roster=squad-web");
   await planner(page).locator("summary").click();
   await expect(
-    planner(page).getByLabel("Минимум персонажей", { exact: true }),
+    planner(page).getByLabel("Min characters", { exact: true }),
   ).toHaveValue("5");
   await lock(page, "amazing-spider-man");
   await lock(page, "ultimate-spider-man");
@@ -89,7 +89,7 @@ test("minimum five and locked Spider-Men produce the exact squads; groups, links
   ).toBe(true);
   expect(await page.evaluate(() => MCPStores.rosters.dirty)).toBe(false);
   await planner(page)
-    .getByLabel("Минимум персонажей", { exact: true })
+    .getByLabel("Min characters", { exact: true })
     .fill("6");
   await planner(page).locator('[data-squad-threat="19"]').click();
   await expect(planner(page).locator("[data-squad-variant]")).toHaveCount(3);
@@ -97,7 +97,7 @@ test("minimum five and locked Spider-Men produce the exact squads; groups, links
   await expect(page).toHaveURL(/squad-required=amazing-spider-man/);
   await page.reload();
   await expect(
-    planner(page).getByLabel("Минимум персонажей", { exact: true }),
+    planner(page).getByLabel("Min characters", { exact: true }),
   ).toHaveValue("6");
   await expect(planner(page).locator("[data-squad-variant]")).toHaveCount(3);
   await planner(page)
@@ -179,24 +179,24 @@ test("conflicting alter egos, empty rosters and invalid threat ranges have clear
   await expect(planner(page).getByRole("alert")).toContainText("Peter Parker");
   await expect(planner(page).locator("[data-squad-variant]")).toHaveCount(0);
   await planner(page)
-    .getByRole("button", { name: "Снять все закрепления" })
+    .getByRole("button", { name: "Clear all required" })
     .click();
-  await planner(page).getByLabel("Threat: от", { exact: true }).fill("25");
+  await planner(page).getByLabel("Threat: from", { exact: true }).fill("25");
   await expect(planner(page).getByRole("alert")).toContainText(
-    "Начало диапазона",
+    "Threat range start",
   );
-  await planner(page).getByLabel("Threat: до", { exact: true }).fill("30");
+  await planner(page).getByLabel("Threat: to", { exact: true }).fill("30");
   await expect(planner(page).getByRole("alert")).toHaveCount(0);
   await expect(planner(page).locator(".squad-empty")).toContainText(
-    "В ростере 3",
+    "The roster has 3",
   );
   await page.goto(origin + "#screen=rosters");
   await page
-    .getByRole("button", { name: "Новый ростер +", exact: true })
+    .getByRole("button", { name: "New Roster +", exact: true })
     .click();
   await planner(page).locator("summary").click();
   await expect(planner(page).locator(".squad-required")).toContainText(
-    "Добавь персонажей",
+    "Add characters",
   );
 });
 test("paging keeps the list and scroll; opening a character restores the same list position", async ({
@@ -209,7 +209,7 @@ test("paging keeps the list and scroll; opening a character restores the same li
   await list.evaluate((el) => (el.scrollTop = el.scrollHeight));
   const before = await list.evaluate((el) => el.scrollTop);
   await planner(page)
-    .getByRole("button", { name: "Показать ещё 30", exact: true })
+    .getByRole("button", { name: "Show 30 more", exact: true })
     .click();
   await expect(list.locator("[data-squad-variant]")).toHaveCount(60);
   expect(
@@ -289,7 +289,7 @@ test("excluded models stay in the roster but leave every variant; exclusion and 
     ),
   ).toBe(true);
   await root
-    .getByRole("button", { name: "Снять все исключения", exact: true })
+    .getByRole("button", { name: "Clear all excluded", exact: true })
     .click();
   await expect(root.locator("[data-squad-variant]")).toHaveCount(9);
 });
@@ -327,14 +327,14 @@ test("wide tablet keeps the answer beside conditions and actions clear of the sa
   await lock(page, "ultimate-spider-man");
   await expect(results.locator("[data-squad-variant]")).toHaveCount(9);
   await expect(
-    results.getByLabel("Действующие ограничения отряда"),
+    results.getByLabel("Active squad constraints"),
   ).toContainText("Amazing Spider-Man");
   await expect(
-    results.getByLabel("Действующие ограничения отряда"),
+    results.getByLabel("Active squad constraints"),
   ).toContainText("Ultimate Spider-Man");
   await results
     .getByRole("button", {
-      name: "Снять закрепление: Amazing Spider-Man",
+      name: "Remove required: Amazing Spider-Man",
       exact: true,
     })
     .click();
@@ -355,13 +355,13 @@ test("portrait tablet starts with results and opens the editable conditions with
       "#screen=rosters&roster=squad-web&squads=1&squad-required=amazing-spider-man&squad-required=ultimate-spider-man",
   );
   const root = planner(page),
-    toggle = root.getByRole("button", { name: /Условия отряда/ });
+    toggle = root.getByRole("button", { name: /Squad Criteria/ });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(root.locator("#squad-controls-body")).not.toBeVisible();
   await expect(root.locator("[data-squad-variant]")).toHaveCount(9);
   await root
     .locator(".squad-results-heading")
-    .getByRole("button", { name: "Изменить условия", exact: true })
+    .getByRole("button", { name: "Edit Criteria", exact: true })
     .click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   const button = await toggle.boundingBox();
@@ -370,7 +370,7 @@ test("portrait tablet starts with results and opens the editable conditions with
   await root.locator('[data-squad-exclude="ghost-spider"]').click();
   await expect(
     root.locator('[data-squad-exclude="ghost-spider"]'),
-  ).toHaveAccessibleName("Вернуть в варианты: Ghost-Spider");
+  ).toHaveAccessibleName("Include back in variants: Ghost-Spider");
   await toggle.evaluate((el) => el.scrollIntoView({ block: "start" }));
   const beforeCollapse = await toggle.boundingBox();
   await toggle.click();
@@ -379,12 +379,12 @@ test("portrait tablet starts with results and opens the editable conditions with
       Math.abs((await toggle.boundingBox()).y - beforeCollapse.y),
     )
     .toBeLessThan(2);
-  await expect(root.getByLabel("Действующие ограничения отряда")).toContainText(
+  await expect(root.getByLabel("Active squad constraints")).toContainText(
     "Ghost-Spider",
   );
   await root
     .getByRole("button", {
-      name: "Вернуть в подбор: Ghost-Spider",
+      name: "Include back: Ghost-Spider",
       exact: true,
     })
     .click();
@@ -405,11 +405,11 @@ test("empty groups offer a valid nearby Threat and condition reset retains the s
   );
   const root = planner(page);
   await expect(root.locator(".squad-empty")).toContainText(
-    "Нет подходящих составов",
+    "No matching squads",
   );
   await root
     .getByRole("button", {
-      name: "Показать 16 Threat · 3 варианта",
+      name: "Show 16 Threat · 3 squads",
       exact: true,
     })
     .click();
@@ -420,10 +420,10 @@ test("empty groups offer a valid nearby Threat and condition reset retains the s
   await page.goBack();
   await expect(root.locator(".squad-empty")).toBeVisible();
   await root
-    .getByRole("button", { name: "Сбросить условия", exact: true })
+    .getByRole("button", { name: "Reset Criteria", exact: true })
     .click();
   await expect(
-    root.getByLabel("Минимум персонажей", { exact: true }),
+    root.getByLabel("Min characters", { exact: true }),
   ).toHaveValue("5");
   await expect(
     root.locator('[data-squad-required="amazing-spider-man"]'),
@@ -447,10 +447,10 @@ test("empty groups offer a valid nearby Threat and condition reset retains the s
     await root.locator(`[data-squad-exclude="${slug}"]`).click();
   }
   await root
-    .getByRole("button", { name: "Минимум 4 персонажа", exact: true })
+    .getByRole("button", { name: "Min 4 characters", exact: true })
     .click();
   await expect(
-    root.getByLabel("Минимум персонажей", { exact: true }),
+    root.getByLabel("Min characters", { exact: true }),
   ).toHaveValue("4");
   await expect(root.locator("[data-squad-variant]")).toHaveCount(1);
   expect(await page.evaluate(() => MCPStores.rosters.dirty)).toBe(false);

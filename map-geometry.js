@@ -4,7 +4,7 @@ const MapGeometry=(()=>{
   // Jarvis Mission Previewer: 8.4444 units per inch, token radius 4.2222.
   const SIZE=36,DEPLOYMENT=6,OBJECTIVE_DIAMETER_MM=25.4;
   const palette={secure:'#7c3aed',extract:'#d97706',researcher:'#0d9488',evac:'#ea580c',herb:'#16a34a',vessel:'#4f46e5',cloud:'#db2777',zone:'#7c3aed',mine:'#0891b2',opponent:'#e11d48',pin:'#0284c7'};
-  const roleNames={secure:'Secure',extract:'Extract',researcher:'Researcher',evac:'Evac Point',herb:'Herb',vessel:'Vessel',cloud:'Terrigen Cloud',zone:'Zone',mine:'Мой боец',opponent:'Противник',pin:'Доп. точка'};
+  const roleNames={secure:'Secure',extract:'Extract',researcher:'Researcher',evac:'Evac Point',herb:'Herb',vessel:'Vessel',cloud:'Terrigen Cloud',zone:'Zone',mine:'My fighter',opponent:'Opponent',pin:'Custom pin'};
   const opposite={north:'south',south:'north',east:'west',west:'east'};
   function missionPoints(card,kind,layouts){
     if(!card)return [];
@@ -54,7 +54,7 @@ const MapGeometry=(()=>{
   }
   function validate(state){
     if(state===undefined)return;
-    const fail=()=>{throw new Error('Некорректная расстановка на карте.');};
+    const fail=()=>{throw new Error('Invalid map layout.');};
     const point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=36&&p.y>=0&&p.y<=36;
     if(!state||typeof state!=='object'||Array.isArray(state)||!['north','south','east','west'].includes(state.edge))fail();
     for(const field of ['positions','objectives']){if(!state[field]||typeof state[field]!=='object'||Array.isArray(state[field])||Object.values(state[field]).some(p=>!point(p)))fail();}

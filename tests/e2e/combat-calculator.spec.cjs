@@ -21,15 +21,15 @@ test.afterAll(async () => {
   }
 });
 const workspace = (page) =>
-  page.getByRole("region", { name: "Калькулятор атак", exact: true });
+  page.getByRole("region", { name: "Combat Calculator", exact: true });
 const first = (page) =>
   workspace(page).getByRole("combobox", {
-    name: "Первый персонаж",
+    name: "First character",
     exact: true,
   });
 const second = (page) =>
   workspace(page).getByRole("combobox", {
-    name: "Второй персонаж",
+    name: "Second character",
     exact: true,
   });
 async function pick(page, input, slug) {
@@ -48,7 +48,7 @@ async function open(page, slug = "malekith-the-accursed") {
   await page.goto(origin + "#screen=catalog&card=" + slug);
   await page
     .locator("#character-dialog")
-    .getByRole("button", { name: "Калькулятор", exact: true })
+    .getByRole("button", { name: "Calculator", exact: true })
     .click();
   await expect(workspace(page)).toBeVisible();
   await expect(page).toHaveURL(/screen=calculator/);
@@ -85,7 +85,7 @@ test("one searchable combobox per character supports alter ego, keyboard selecti
   await expect(page).toHaveURL(new RegExp("calculator=" + slug));
   const selectedUrl = page.url();
   await first(page).fill("nothing-matches-xyz");
-  await expect(workspace(page).getByText("Персонажи не найдены")).toBeVisible();
+  await expect(workspace(page).getByText("No characters found")).toBeVisible();
   await expect(page).toHaveURL(selectedUrl);
   await first(page).press("Escape");
   await expect(first(page)).toHaveValue(chosen.name);
@@ -135,7 +135,7 @@ test("sidebar opens a real page with two independent selectors and no character/
       .first()
       .locator(".combat-outcome strong")
       .allTextContents()
-  ).map((v) => Number(v.replace(/[^\d,]/g, "").replace(",", ".")));
+  ).map((v) => Number(v.replace(/[^\d.]/g, "")));
   expect(numbers[1]).toBeGreaterThan(numbers[0]);
   await forward.locator(".combat-attack").first().locator("summary").click();
   await expect(forward).toContainText("Cloak of Shadows");
@@ -161,33 +161,33 @@ test("character shortcut preselects the first character, both picks and contexts
   await expect(second(page)).toHaveValue("");
   await pick(page, second(page), "hood");
   await complete(page);
-  await workspace(page).getByLabel("Форма Hood").selectOption("1");
+  await workspace(page).getByLabel("Form for Hood").selectOption("1");
   await complete(page);
-  await workspace(page).getByLabel("Урон на Hulk").fill("8");
+  await workspace(page).getByLabel("Damage on Hulk").fill("8");
   await complete(page);
   await pick(page, first(page), "wong");
   await complete(page);
-  await expect(workspace(page).getByLabel("Урон на Wong")).toHaveValue("0");
-  await expect(workspace(page).getByLabel("Форма Hood")).toHaveValue("1");
+  await expect(workspace(page).getByLabel("Damage on Wong")).toHaveValue("0");
+  await expect(workspace(page).getByLabel("Form for Hood")).toHaveValue("1");
   await page.goBack();
   await complete(page);
   await expect(first(page)).toHaveValue("Hulk");
-  await expect(workspace(page).getByLabel("Урон на Hulk")).toHaveValue("8");
+  await expect(workspace(page).getByLabel("Damage on Hulk")).toHaveValue("8");
   const mean = await workspace(page)
     .locator('[data-combat-slot="first"] .combat-outcome strong')
     .first()
     .textContent();
   await workspace(page)
-    .getByLabel("Дистанция", { exact: true })
+    .getByLabel("Range", { exact: true })
     .selectOption("4");
   await complete(page);
   await expect(
     workspace(page).locator(".combat-unavailable").first(),
-  ).toContainText("Вне дальности");
+  ).toContainText("Out of attack range");
   await page.goBack();
   await complete(page);
   await expect(
-    workspace(page).getByLabel("Дистанция", { exact: true }),
+    workspace(page).getByLabel("Range", { exact: true }),
   ).toHaveValue("2");
   await expect(
     workspace(page)
@@ -196,8 +196,8 @@ test("character shortcut preselects the first character, both picks and contexts
   ).toHaveText(mean);
   await page.reload();
   await complete(page);
-  await expect(workspace(page).getByLabel("Урон на Hulk")).toHaveValue("8");
-  await expect(workspace(page).getByLabel("Форма Hood")).toHaveValue("1");
+  await expect(workspace(page).getByLabel("Damage on Hulk")).toHaveValue("8");
+  await expect(workspace(page).getByLabel("Form for Hood")).toHaveValue("1");
   await page.keyboard.press("Escape");
   await expect(workspace(page)).toBeVisible();
   await page.evaluate(() => history.go(-4));
@@ -220,7 +220,7 @@ test("failed loads retry; both searches and rapid choices cancel stale work; mob
   await expect(workspace(page).getByRole("alert")).toBeVisible();
   fail = false;
   await workspace(page)
-    .getByRole("button", { name: "Повторить расчёт" })
+    .getByRole("button", { name: "Retry calculation" })
     .click();
   await complete(page);
   await pick(page, first(page), "amazing-spider-man");
@@ -237,7 +237,7 @@ test("failed loads retry; both searches and rapid choices cancel stale work; mob
   ).toBe(true);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await workspace(page)
-    .getByRole("heading", { name: "Калькулятор атак", exact: true })
+    .getByRole("heading", { name: "Combat Calculator", exact: true })
     .scrollIntoViewIfNeeded();
   await page.screenshot({ path: "previews/calculator-page-mobile.png" });
 });
@@ -252,7 +252,7 @@ test("legacy URLs become a standalone page; invalid selections are sanitized, pa
   await expect(page).not.toHaveURL(/card=/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   const row = workspace(page).locator(".combat-attack").first();
-  await expect(row.locator("summary")).toContainText("Частичный расчёт");
+  await expect(row.locator("summary")).toContainText("Partial calculation");
   await row.locator("summary").click();
   await expect(row).toContainText("Chronokinesis");
   await page.goto(
@@ -279,25 +279,23 @@ test("same character can occupy both slots with independent damage; leaving duri
   await pick(page, second(page), "hulk");
   await complete(page);
   const left = workspace(page).getByRole("group", {
-    name: "Первый персонаж: выбор и настройки",
+    name: "First character: selection and settings",
     exact: true,
   });
   const right = workspace(page).getByRole("group", {
-    name: "Второй персонаж: выбор и настройки",
+    name: "Second character: selection and settings",
     exact: true,
   });
-  await left.getByLabel("Урон на Hulk").fill("8");
+  await left.getByLabel("Damage on Hulk").fill("8");
   await complete(page);
-  await expect(right.getByLabel("Урон на Hulk")).toHaveValue("0");
+  await expect(right.getByLabel("Damage on Hulk")).toHaveValue("0");
   const a = Number(
     (
       await workspace(page)
         .locator('[data-combat-slot="first"] .combat-outcome strong')
         .first()
         .textContent()
-    )
-      .replace(/[^\d,]/g, "")
-      .replace(",", "."),
+    ).replace(/[^\d.]/g, ""),
   );
   const b = Number(
     (
@@ -305,12 +303,10 @@ test("same character can occupy both slots with independent damage; leaving duri
         .locator('[data-combat-slot="second"] .combat-outcome strong')
         .first()
         .textContent()
-    )
-      .replace(/[^\d,]/g, "")
-      .replace(",", "."),
+    ).replace(/[^\d.]/g, ""),
   );
   expect(a).toBeGreaterThan(b);
-  await left.getByLabel("Урон на Hulk").fill("4");
+  await left.getByLabel("Damage on Hulk").fill("4");
   await page.locator('nav [data-action="all"]').click();
   await expect(workspace(page)).not.toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -321,13 +317,13 @@ test("same character can occupy both slots with independent damage; leaving duri
   await expect(
     workspace(page)
       .getByRole("group", {
-        name: "Первый персонаж: выбор и настройки",
+        name: "First character: selection and settings",
         exact: true,
       })
-      .getByLabel("Урон на Hulk"),
+      .getByLabel("Damage on Hulk"),
   ).toHaveValue("4");
   await workspace(page)
-    .getByRole("heading", { name: "Калькулятор атак", exact: true })
+    .getByRole("heading", { name: "Combat Calculator", exact: true })
     .scrollIntoViewIfNeeded();
   await page.screenshot({ path: "previews/calculator-page.png" });
 });
@@ -360,19 +356,19 @@ test("calculator shortcut honors unsaved roster guard before leaving the charact
   await page.locator('.selected-character[data-slug="hulk"]').click();
   const detail = page.locator("#character-dialog");
   await detail
-    .getByRole("button", { name: "Калькулятор", exact: true })
+    .getByRole("button", { name: "Calculator", exact: true })
     .click();
   await expect(page.locator("#roster-action-dialog")).toContainText(
-    "несохранённые",
+    "Unsaved Changes",
   );
   await expect(workspace(page)).not.toBeVisible();
   await page
-    .getByRole("button", { name: "Продолжить редактирование", exact: true })
+    .getByRole("button", { name: "Continue Editing", exact: true })
     .click();
   await expect(detail).toBeVisible();
   await expect(page.locator("#editor-name")).toHaveValue("Unsaved roster");
   await detail
-    .getByRole("button", { name: "Калькулятор", exact: true })
+    .getByRole("button", { name: "Calculator", exact: true })
     .click();
   await page.locator('[data-rs="discard-leave"]').click();
   await expect(workspace(page)).toBeVisible();
@@ -412,7 +408,7 @@ test("calculator shows closed-form means and no sampling count, approximation ma
   for (let i = 0; i < ap.length; i++)
     for (let j = 0; j < dp.length; j++)
       mean += ap[i] * dp[j] * Math.max(0, i - j);
-  const printed = mean.toLocaleString("ru-RU", {
+  const printed = mean.toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
@@ -420,11 +416,11 @@ test("calculator shows closed-form means and no sampling count, approximation ma
   for (let i = 0; i < (await values.count()); i++)
     await expect(values.nth(i)).toHaveText(printed);
   await expect(workspace(page)).not.toContainText(
-    /60\s*000|95%|Погрешность|±|≈/,
+    /60[\s,]*000|95%|margin of error|±|≈/i,
   );
   await workspace(page).locator(".combat-method summary").click();
   await expect(workspace(page).locator(".combat-method")).toContainText(
-    "Вероятности всех исходов",
+    "Probabilities of all dice outcomes",
   );
   await workspace(page)
     .locator('[data-combat-slot="first"]')

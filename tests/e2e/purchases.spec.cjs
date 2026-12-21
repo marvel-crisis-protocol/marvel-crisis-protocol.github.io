@@ -107,7 +107,7 @@ test("tournament arrow opens catalog; box contents, wishlist, reload, tabs and J
       )
       .toBe(true);
     await expect(box.locator('a[href*="asmodee"]')).toHaveCount(0);
-    await expect(box.getByText("Купить", { exact: true })).toHaveCount(0);
+    await expect(box.getByText("Buy", { exact: true })).toHaveCount(0);
     const plan = box.locator('[data-wishlist-code="CP170"]');
     await expect(plan).toHaveAttribute("aria-pressed", "false");
     await plan.click();
@@ -120,7 +120,7 @@ test("tournament arrow opens catalog; box contents, wishlist, reload, tabs and J
       fullPage: false,
     });
     await box
-      .getByRole("button", { name: "Закрыть набор", exact: true })
+      .getByRole("button", { name: "Close box set", exact: true })
       .click();
     await page.locator('#character-dialog [data-action="purchases"]').click();
     await expect(page.locator("#purchases-screen")).toBeVisible();
@@ -171,7 +171,7 @@ test("tournament arrow opens catalog; box contents, wishlist, reload, tabs and J
     await expect(page.locator("#character-dialog .detail-name h2")).toHaveText("Silk");
     await expect(box).not.toBeVisible();
     await page
-      .getByRole("button", { name: "Закрыть карточку", exact: true })
+      .getByRole("button", { name: "Close stat card", exact: true })
       .click();
     await page.locator('nav [data-action="purchases"]').click();
     await page
@@ -183,7 +183,7 @@ test("tournament arrow opens catalog; box contents, wishlist, reload, tabs and J
     await page.locator('nav [data-action="data"]').click();
     const download = page.waitForEvent("download");
     await page
-      .getByRole("button", { name: "Экспорт JSON", exact: true })
+      .getByRole("button", { name: "Export JSON", exact: true })
       .click();
     const file = await download;
     const fs = require("node:fs");
@@ -198,7 +198,7 @@ test("tournament arrow opens catalog; box contents, wishlist, reload, tabs and J
         buffer: Buffer.from(JSON.stringify(seed)),
       });
     await page
-      .getByRole("button", { name: "Восстановить", exact: true })
+      .getByRole("button", { name: "Restore", exact: true })
       .click();
     expect((await saved(page)).wishlist).toEqual([]);
     await expect(
@@ -255,12 +255,12 @@ test("planned labels follow the theme, purchased boxes own their characters, and
     await page.goto(origin + "#character=silk");
     await expect(page.locator('nav [data-action="purchases"]')).toBeEnabled();
     const status = page.locator("#at-character-overview .at-ownership-tag");
-    await expect(status).toHaveText("Запланирован");
+    await expect(status).toHaveText("Planned");
     await expect(status).toHaveCSS("background-color", "rgb(60, 48, 33)");
     await expect(status).toHaveCSS("color", "rgb(241, 199, 127)");
-    await page.getByRole("button", { name: "Включить светлую тему", exact: true }).click();
+    await page.getByRole("button", { name: "Switch to light theme", exact: true }).click();
     await expect(status).toHaveCSS("background-color", "rgb(255, 241, 184)");
-    await page.getByRole("button", { name: "Включить тёмную тему", exact: true }).click();
+    await page.getByRole("button", { name: "Switch to dark theme", exact: true }).click();
     await expect(status).toHaveCSS("background-color", "rgb(60, 48, 33)");
     expect((await saved(page)).owned).not.toContain("silk");
     const rosterId = await page
@@ -281,7 +281,7 @@ test("planned labels follow the theme, purchased boxes own their characters, and
       .locator("li")
       .filter({ has: page.locator('[data-character="silk"]') });
     await expect(silkRow.locator(".at-ownership-tag")).toHaveText(
-      "Запланирован",
+      "Planned",
     );
     await silkRow.scrollIntoViewIfNeeded();
     await page.screenshot({
@@ -300,8 +300,8 @@ test("planned labels follow the theme, purchased boxes own their characters, and
         box.locator(
           `.box-set-member[data-slug="${slug}"] .character-collection-status`,
         );
-    await expect(member("silk")).toHaveText("Запланирован");
-    await expect(member("spider-man-noir")).toHaveText("Есть у меня");
+    await expect(member("silk")).toHaveText("Planned");
+    await expect(member("spider-man-noir")).toHaveText("Owned");
     const bought = box.locator('[data-purchased-code="CP170"]');
     await bought.click();
     await expect(bought).toHaveAttribute("aria-pressed", "true");
@@ -328,10 +328,10 @@ test("planned labels follow the theme, purchased boxes own their characters, and
     await other.goto(origin + "#screen=mine");
     await expect(other.locator("#characters .character-row")).toHaveCount(4);
     await box
-      .getByRole("button", { name: "Закрыть набор", exact: true })
+      .getByRole("button", { name: "Close box set", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Закрыть карточку", exact: true })
+      .getByRole("button", { name: "Close stat card", exact: true })
       .click();
     await page.locator('nav [data-action="purchases"]').click();
     await page.locator('[data-purchase-tab="purchased"]').click();
@@ -342,14 +342,14 @@ test("planned labels follow the theme, purchased boxes own their characters, and
     await page.locator('[data-purchase-tab="purchased"]').click();
     await page.locator('#purchases-screen [data-box-code="CP170"]').click();
     await box.locator('[data-purchased-code="CP170"]').click();
-    await expect(member("silk")).toHaveText("Нет в коллекции");
-    await expect(member("spider-man-noir")).toHaveText("Есть у меня");
+    await expect(member("silk")).toHaveText("Not Owned");
+    await expect(member("spider-man-noir")).toHaveText("Owned");
     expect((await saved(page)).owned).toEqual(initial.owned);
     await expect(other.locator("#characters .character-row")).toHaveCount(2);
     await other.close();
     await box.locator('[data-wishlist-code="CP170"]').click();
-    await expect(member("silk")).toHaveText("Запланирован");
-    await expect(member("spider-man-noir")).toHaveText("Есть у меня");
+    await expect(member("silk")).toHaveText("Planned");
+    await expect(member("spider-man-noir")).toHaveText("Owned");
     expect((await saved(page)).owned).toEqual(initial.owned);
     expect(errors).toEqual([]);
   } finally {

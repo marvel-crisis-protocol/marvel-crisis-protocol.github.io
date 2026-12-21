@@ -125,7 +125,7 @@ test("setup catches Threat overflow, repeated alter ego and too many tactics", (
   const errors = Core.errors(m);
   assert(errors.some((e) => e.includes("Threat")));
   assert(errors.some((e) => e.includes("alter ego")));
-  assert(errors.some((e) => e.includes("пяти")));
+  assert(errors.some((e) => e.includes("five")));
 });
 test("roundtrip includes battle state, rejects bad HP, and undo history stays bounded", () => {
   let m = fixture();

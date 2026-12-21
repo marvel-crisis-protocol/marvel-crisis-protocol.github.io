@@ -125,7 +125,7 @@ async function connect(a, b, offer, { resume = false } = {}) {
   }
   for (const p of [a, b])
     await expect(p.page.locator(".network-connection")).toHaveText(
-      "● Прямая связь",
+      "● Direct link",
     );
 }
 async function pick(p, s, slug, kind = "characters") {
@@ -139,7 +139,7 @@ async function pick(p, s, slug, kind = "characters") {
   );
   await box.check();
   await expect(box).toBeChecked();
-  await p.page.getByRole("button", { name: "Готово", exact: true }).click();
+  await p.page.getByRole("button", { name: "Done", exact: true }).click();
 }
 async function side(p, s) {
   await p.page
@@ -163,7 +163,7 @@ async function pair(browser, { tablet = false, capture = false } = {}) {
   await Promise.all([pick(a, "mine", a.slug), pick(b, "opponent", b.slug)]);
   await a.page.locator('[data-peer="ready"]').click();
   await expect(a.page.locator('[data-peer="ready"]')).toHaveText(
-    "Отменить готовность",
+    "Cancel ready",
   );
   await b.page.locator('[data-peer="ready"]').click();
   for (const p of [a, b])
@@ -188,25 +188,25 @@ test("WebRTC: handshake, host authority, concurrent actions and reconnect", asyn
     expect(diagnostics.connection.local).toBe("host");
     expect(diagnostics.connection.remote).toBe("host");
     await side(b, "mine");
-    const hp = a.page.locator('strong[aria-label="HP Captain America"]'),
+    const hp = a.page.locator('strong[aria-label="Captain America HP"]'),
       initial = Number(await hp.innerText());
     await Promise.all([
       a.page
         .getByRole("button", {
-          name: "Уменьшить HP Captain America",
+          name: "Decrease Captain America HP",
           exact: true,
         })
         .click(),
       b.page
         .getByRole("button", {
-          name: "Уменьшить HP Captain America",
+          name: "Decrease Captain America HP",
           exact: true,
         })
         .click(),
     ]);
     for (const p of [a, b])
       await expect(
-        p.page.locator('strong[aria-label="HP Captain America"]'),
+        p.page.locator('strong[aria-label="Captain America HP"]'),
       ).toHaveText(String(initial - 2));
     const score = (p) =>
         p.page
@@ -249,17 +249,17 @@ test("WebRTC: handshake, host authority, concurrent actions and reconnect", asyn
     await side(b, "mine");
     for (const p of [a, b])
       await expect(
-        p.page.locator('strong[aria-label="HP Captain America"]'),
+        p.page.locator('strong[aria-label="Captain America HP"]'),
       ).toHaveText(String(initial - 2));
     await b.page
       .getByRole("button", {
-        name: "Уменьшить HP Captain America",
+        name: "Decrease Captain America HP",
         exact: true,
       })
       .click();
     for (const p of [a, b])
       await expect(
-        p.page.locator('strong[aria-label="HP Captain America"]'),
+        p.page.locator('strong[aria-label="Captain America HP"]'),
       ).toHaveText(String(initial - 3));
     expect(a.errors).toEqual([]);
     expect(b.errors).toEqual([]);
@@ -307,7 +307,7 @@ test("WebRTC: lost acknowledgement is deduplicated after reconnect; 10-second sn
       )
       .toBe(1);
     await expect(a.page.locator(".network-connection")).not.toHaveText(
-      "● Прямая связь",
+      "● Direct link",
     );
     a.page.once("dialog", (d) => d.accept());
     await a.page.reload();

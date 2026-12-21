@@ -157,7 +157,7 @@ test("selecting a tactic retains the picker, scroll position and focused checkbo
     await page.goto(origin + "#screen=rosters");
     await page.locator('[data-rs="edit"]').first().click();
     await page
-      .getByRole("button", { name: "Добавить карты Hulk", exact: true })
+      .getByRole("button", { name: "Add cards for Hulk", exact: true })
       .click();
     await page.locator("#roster-picker-related").uncheck();
     const last = page

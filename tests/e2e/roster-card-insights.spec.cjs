@@ -58,7 +58,7 @@ test("character cards open with the character cohort, contextual scores and sele
     await page.locator('nav [data-action="rosters"]').click();
     await page.locator('#rosters-screen [data-rs="edit"]').first().click();
     await page
-      .getByRole("button", { name: "Добавить карты Hulk", exact: true })
+      .getByRole("button", { name: "Add cards for Hulk", exact: true })
       .click();
     await expect(page.locator("#roster-picker-character")).toHaveValue("hulk");
     await expect(page.locator("#roster-picker-related")).toBeChecked();
@@ -73,7 +73,7 @@ test("character cards open with the character cohort, contextual scores and sele
       await page.locator('.picker-result[data-card-slug="fall-back"]').count(),
     ).toBe(0);
     await expect(gamma.locator(".picker-card-stats")).toContainText(
-      "популярность",
+      "pick rate",
     );
     const allPoints = await gamma.getAttribute("data-points");
     await page
@@ -91,7 +91,7 @@ test("character cards open with the character cohort, contextual scores and sele
     // Owned tactics show their pocket number from the tactics album.
     await expect(
       page.locator(".picker-result [data-album-number]").first(),
-    ).toHaveText(/^№ \d+/);
+    ).toHaveText(/^#\d+/);
     if (process.env.PICKER_SHOT)
       await page
         .locator("#roster-picker-dialog")
@@ -103,9 +103,9 @@ test("character cards open with the character cohort, contextual scores and sele
       page.locator(
         '.picker-result[data-card-slug="ultimate-sacrifice"] .picker-card-owners',
       ),
-    ).toHaveText("Персонаж: Angel");
+    ).toHaveText("Character: Angel");
     await expect(gamma.locator(".picker-card-owners")).toHaveText(
-      "Персонаж: Hulk",
+      "Character: Hulk",
     );
     expect(
       await page
@@ -116,7 +116,7 @@ test("character cards open with the character cohort, contextual scores and sele
     ).toBe(0);
     await expect(page.locator("#roster-picker-character")).toHaveValue("");
     await page
-      .getByRole("combobox", { name: "Персонаж карты", exact: true })
+      .getByRole("combobox", { name: "Card character", exact: true })
       .selectOption("angel");
     await expect(page.locator("#roster-picker-related")).toBeChecked();
     await expect(
@@ -159,9 +159,8 @@ test("character cards open with the character cohort, contextual scores and sele
         rows.map((r) =>
           Number(
             r.lastElementChild.textContent
-              .replace("ср.", "")
-              .replace(/\s/g, "")
-              .replace(",", "."),
+              .replace("avg", "")
+              .replace(/[,\s]/g, ""),
           ),
         ),
       );
@@ -182,11 +181,11 @@ test("character cards open with the character cohort, contextual scores and sele
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    const done = page.getByRole("button", { name: "Готово", exact: true });
+    const done = page.getByRole("button", { name: "Done", exact: true });
     await expect(done).toBeVisible();
     await done.click();
     await expect(
-      page.getByRole("button", { name: "Добавить карты Hulk", exact: true }),
+      page.getByRole("button", { name: "Add cards for Hulk", exact: true }),
     ).toBeVisible();
     await page.locator('[data-rs="tab"][data-tab="tactics"]').click();
     await expect(page.locator(".selected-items")).toContainText("Gamma Launch");
@@ -198,7 +197,7 @@ test("character cards open with the character cohort, contextual scores and sele
     );
     await expect(page.locator(".picker-card-stats").first()).toBeVisible();
     const challenger = page.getByRole("checkbox", {
-      name: "Только Challenger",
+      name: "Challenger only",
       exact: true,
     });
     await expect(challenger).toBeChecked();
@@ -227,7 +226,7 @@ test("character cards open with the character cohort, contextual scores and sele
     await expect(outside).toHaveCount(0);
     await challenger.uncheck();
     await expect(outside).toBeAttached();
-    await expect(outside).toContainText("Вне Challenger");
+    await expect(outside).toContainText("Non-Challenger");
     await outside.locator('input[type="checkbox"]').check();
     await challenger.check();
     await expect(outside).toHaveCount(0);
@@ -257,7 +256,7 @@ test("character cards open with the character cohort, contextual scores and sele
       .selectOption("ultimate-spider-man");
     await expect(alien).not.toHaveAttribute("data-points", allCrisisPoints);
     await expect(alien.locator(".picker-card-stats")).toContainText(
-      "популярность",
+      "pick rate",
     );
     await alien.locator('input[type="checkbox"]').check();
     await page.locator("#roster-picker-sort").selectOption("points");
@@ -274,9 +273,8 @@ test("character cards open with the character cohort, contextual scores and sele
         rows.map((r) =>
           Number(
             r.lastElementChild.textContent
-              .replace("ср.", "")
-              .replace(/\s/g, "")
-              .replace(",", "."),
+              .replace("avg", "")
+              .replace(/[,\s]/g, ""),
           ),
         ),
       );
@@ -378,7 +376,7 @@ test("roster tactics tab shows an ordered list of album pocket numbers and sorts
       "185–189",
       "217–220",
     ]);
-    await expect(summary).toContainText("вне альбома: 1");
+    await expect(summary).toContainText("not in album: 1");
     expect(
       await page
         .locator(".selected-items .selected-card")
@@ -392,7 +390,7 @@ test("roster tactics tab shows an ordered list of album pocket numbers and sorts
     ]);
     await expect(
       page.locator(".selected-items [data-album-number]"),
-    ).toHaveText(["№ 1", "№ 18, 19", "№ 185–189", "№ 217–220"]);
+    ).toHaveText(["#1", "#18, 19", "#185–189", "#217–220"]);
     expect(errors).toEqual([]);
   } finally {
     await context.close();

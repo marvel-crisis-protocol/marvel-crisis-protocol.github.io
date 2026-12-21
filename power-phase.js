@@ -31,19 +31,19 @@ const PowerPhase = (() => {
     const rows=[];
     for(const side of ['mine','opponent'])for(const fighter of match[side].fighters){
       const row={id:fighter.id,side,name:fighter.name,before:fighter.power,after:fighter.power,steps:[],excluded:[],notes:[]};
-      if(fighter.status!=='ready'){row.notes.push(fighter.status==='ko'?'KO: начисление пропущено':'Dazed: начисление пропущено');rows.push(row);continue;}
+      if(fighter.status!=='ready'){row.notes.push(fighter.status==='ko'?'KO: power gain skipped':'Dazed: power gain skipped');rows.push(row);continue;}
       const powers=(Core.face(match,fighter)?.superPowers||[]).filter(p=>p.type!=='leadership'&&isPhase(p));
       const bonuses=powers.map(p=>({name:p.name,amount:fixedBonus(p)})).filter(p=>p.amount>0);
       row.excluded=powers.filter(p=>!fixedBonus(p)).map(p=>p.name);
       const leadership=fixedLeadership(match,side);
       let gain=1+bonuses.reduce((n,p)=>n+p.amount,0)+leadership.length;
-      row.steps.push({label:'Базовая энергия',amount:1});
+      row.steps.push({label:'Base Power',amount:1});
       for(const bonus of bonuses)row.steps.push({label:bonus.name,amount:bonus.amount});
       for(const power of leadership)row.steps.push({label:power.name,amount:1});
-      for(const condition of ['Stun','Poison'])if(fighter.conditions.includes(condition)&&immune(match,fighter,condition))row.notes.push(`Immunity: ${condition} не действует`);
-      if(fighter.conditions.includes('Stun')&&!immune(match,fighter,'Stun')&&gain>1){row.steps.push({label:'Stun: всё фиксированное начисление ограничено до 1',amount:1-gain});gain=1;}
+      for(const condition of ['Stun','Poison'])if(fighter.conditions.includes(condition)&&immune(match,fighter,condition))row.notes.push(`Immunity: ${condition} has no effect`);
+      if(fighter.conditions.includes('Stun')&&!immune(match,fighter,'Stun')&&gain>1){row.steps.push({label:'Stun: all fixed power gains capped at 1',amount:1-gain});gain=1;}
       const clamped=Math.min(10,fighter.power+gain);
-      if(clamped<fighter.power+gain)row.steps.push({label:'Лимит 10 энергии',amount:clamped-(fighter.power+gain)});
+      if(clamped<fighter.power+gain)row.steps.push({label:'10 Power limit',amount:clamped-(fighter.power+gain)});
       row.after=clamped;
       if(fighter.conditions.includes('Poison')&&!immune(match,fighter,'Poison')){
         const loss=Math.min(1,row.after);row.after-=loss;row.steps.push({label:'Poison',amount:-loss});

@@ -20,84 +20,84 @@ const sides = ["p1", "p2"];
 const attackRange = (card, option) =>
   option?.range ?? Number(String(card.range || "").replace(/^[AB]/, ""));
 const phases = {
-  priority: "Бросок за Priority",
-  "crisis-type": "Выбор типа кризиса",
-  "first-crisis": "Выбор первого кризиса",
-  "second-crisis": "Выбор второго кризиса",
-  threat: "Лимит Threat",
-  edge: "Выбор края",
-  squad: "Сбор отрядов",
-  deployment: "Расстановка",
-  leadership: "Выбор Leadership",
-  "round-priority": "Priority первого раунда",
-  activation: "Активация",
-  finished: "Матч завершён",
+  priority: "Priority Roll",
+  "crisis-type": "Choose Crisis Type",
+  "first-crisis": "Choose First Crisis",
+  "second-crisis": "Choose Second Crisis",
+  threat: "Threat Level",
+  edge: "Choose Deployment Edge",
+  squad: "Build Squads",
+  deployment: "Deployment",
+  leadership: "Choose Leadership",
+  "round-priority": "Round 1 Priority",
+  activation: "Activation",
+  finished: "Match Finished",
 };
 const decisionLabels = {
-  "modify-dice": "Изменение кубиков",
-  "choose-condition": "Выбор состояния",
-  "granted-attack": "Выбор атаки",
-  "bonus-attack": "Выбор дополнительной атаки",
-  "granted-move": "Перемещение бойца",
-  "bonus-move": "Дополнительное перемещение",
-  "grunt-deploy": "Расстановка бойца",
-  "throw-terrain": "Бросок террейна",
-  transform: "Трансформация бойца",
-  "spawn-drones": "Размещение дронов",
-  "place-construct": "Размещение Metal Construct",
-  "move-reaction": "Реакция перед Move",
-  "strike-order": "Порядок Dash и Velocity",
-  "magnetic-crush": "Выбор террейна · Magnetic Crush",
-  "from-the-ruins": "Выбор получателя Power · From the Ruins",
-  "xavier-school": "Выбор получателя Power · Xavier's School",
-  frenzy: "Frenzy · Advance и Adamantium Slash",
-  "phase-tactic": "Розыгрыш тактики",
+  "modify-dice": "Modify Dice",
+  "choose-condition": "Choose Condition",
+  "granted-attack": "Choose Attack",
+  "bonus-attack": "Choose Bonus Attack",
+  "granted-move": "Move Character",
+  "bonus-move": "Bonus Move",
+  "grunt-deploy": "Deploy Character",
+  "throw-terrain": "Throw Terrain",
+  transform: "Transform Character",
+  "spawn-drones": "Place Drones",
+  "place-construct": "Place Metal Construct",
+  "move-reaction": "Reaction Before Move",
+  "strike-order": "Dash & Velocity Order",
+  "magnetic-crush": "Choose Terrain · Magnetic Crush",
+  "from-the-ruins": "Choose Power Recipient · From the Ruins",
+  "xavier-school": "Choose Power Recipient · Xavier's School",
+  frenzy: "Frenzy · Advance & Adamantium Slash",
+  "phase-tactic": "Play Tactic",
 };
 
 function matchStatus(state) {
-  if (!state) return "Настройка матча";
+  if (!state) return "Match Setup";
   const { phase, awaitingSide, decisionSide, active, pendingAttack } = state;
   if (phase === "finished") return phases.finished;
 
   const effect = state.effects?.[0];
   let activity = phases[phase];
-  if (pendingAttack) activity = "Реакция на атаку";
+  if (pendingAttack) activity = "Attack Reaction";
   else if (effect) {
     activity =
       decisionLabels[effect.type] ||
-      (effect.type === "displace" ? "Перемещение бойца" : "Выбор эффекта");
-  } else if (state.drops?.length) activity = "Размещение жетона";
-  else if (state.volley) activity = "Выбор цели";
+      (effect.type === "displace" ? "Move Character" : "Choose Effect");
+  } else if (state.drops?.length) activity = "Place Token";
+  else if (state.volley) activity = "Choose Target";
   else if (phase === "activation") {
     const fighter = state.fighters.find((item) => item.id === active);
-    activity = fighter ? "Активация: " + fighter.name : "Выбор бойца";
+    activity = fighter ? "Activation: " + fighter.name : "Choose Character";
   }
 
   if (!awaitingSide) return activity;
   const player = awaitingSide === "p1" ? 1 : 2;
   const prefix =
     phase !== "activation"
-      ? "Игрок " + player
+      ? "Player " + player
       : awaitingSide === decisionSide
-        ? "Ход игрока " + player
-        : "Решение игрока " + player;
+        ? "Player " + player + " Turn"
+        : "Player " + player + " Decision";
   return prefix + " · " + activity;
 }
 
 const labels = {
-  roll: "Бросить кубики",
+  roll: "Roll Dice",
   advance: "Advance",
   climb: "Climb",
-  undo: "Отменить действие",
-  end: "Завершить ход",
-  pass: "Пас",
-  shake: "Снять состояние",
+  undo: "Undo Action",
+  end: "End Activation",
+  pass: "Pass",
+  shake: "Shake Condition",
   secure: "Secure",
   extract: "Extraction",
-  north: "Верх",
-  south: "Низ",
-  east: "Справа",
-  west: "Слева",
+  north: "North",
+  south: "South",
+  east: "East",
+  west: "West",
 };
 async function request(route, body, signal) {
   const response = await fetch(base + route, {
@@ -112,7 +112,7 @@ async function request(route, body, signal) {
     !(response.headers.get("Content-Type") || "").includes("application/json")
   )
     throw Error(
-      "Запустите локальный сервер MCP Companion через npm run serve.",
+      "Start the local MCP Companion server via npm run serve.",
     );
   const result = await response.json();
   if (!response.ok) throw Error(result.error);
@@ -167,7 +167,7 @@ function RosterSetup({ catalog, records, onStart }) {
           )
         }
       >
-        Начать матч
+        Start Match
       </button>
     </div>
   );
@@ -210,7 +210,7 @@ function SquadForm({ roster, catalog, maximum, onSubmit }) {
     <div className="game-squad">
       <fieldset>
         <legend>
-          Персонажи · {threat}/{maximum} Threat
+          Characters · {threat}/{maximum} Threat
         </legend>
         {roster.characters.map((id) => {
           const card = catalog.characters[id];
@@ -236,13 +236,13 @@ function SquadForm({ roster, catalog, maximum, onSubmit }) {
         })}
       </fieldset>
       <fieldset>
-        <legend>Аффилиация и тактики · {selectedTactics.length}/5</legend>
+        <legend>Affiliation & Tactics · {selectedTactics.length}/5</legend>
         <select
-          aria-label="Аффилиация"
+          aria-label="Affiliation"
           value={selectedAffiliation}
           onChange={(event) => setAffiliation(event.target.value)}
         >
-          <option value="">Без аффилиации</option>
+          <option value="">Unaffiliated</option>
           {affiliations.map((name) => (
             <option key={name}>{name}</option>
           ))}
@@ -270,7 +270,7 @@ function SquadForm({ roster, catalog, maximum, onSubmit }) {
           })
         }
       >
-        Подтвердить выбор
+        Confirm Selection
       </button>
     </div>
   );
@@ -597,7 +597,7 @@ function GamePanel() {
               onClick={() => command({ type, value: opt.value })}
             >
               {type === "shake"
-                ? "Снять " + opt.label
+                ? "Remove " + opt.label
                 : labels[opt.value] || opt.label}
             </DecisionButton>
           );
@@ -619,28 +619,28 @@ function GamePanel() {
       <div>
         <strong>{aim?.name || chosenPower?.value}</strong>
         <button className="game-quiet" onClick={clearSelection}>
-          Сбросить
+          Clear
         </button>
       </div>
       <p>
         {aim
           ? !attackOption
-            ? "Сейчас нет доступной цели или не хватает ресурса."
+            ? "No valid target available or not enough Power."
             : attackOption.shape === "beam"
-              ? "Наведи луч на поле и щёлкни, чтобы зафиксировать направление."
-              : "Выбери подсвеченную цель на поле."
+              ? "Aim the beam on the battlefield and click to lock direction."
+              : "Select a highlighted target on the battlefield."
           : !selectedPower
-            ? "Сейчас способность недоступна."
+            ? "This superpower is currently unavailable."
             : position
-              ? "Выбери подсвеченную точку на поле."
+              ? "Select a highlighted point on the battlefield."
               : selectedPower.effect === "transfer-extract"
-                ? "Выбери жетон, который держит союзник."
+                ? "Select a token held by an ally."
                 : selectedPower.targets
-                  ? "Выбери подсвеченную цель."
-                  : "Подтверди применение способности."}
+                  ? "Select a highlighted target."
+                  : "Confirm superpower use."}
       </p>
       {attackOption?.types.length > 1 && (
-        <div className="game-action-chips" aria-label="Тип атаки">
+        <div className="game-action-chips" aria-label="Attack Type">
           {attackOption.types.map((type) => (
             <button
               key={type}
@@ -654,13 +654,13 @@ function GamePanel() {
       )}
       {attackOption?.boostMax > 0 && (
         <label>
-          Доплата Power{" "}
+          Extra Power{" "}
           <select value={boost} onChange={(e) => setBoost(e.target.value)}>
             <option value="">0</option>
             {Array.from({ length: attackOption.boostMax }, (_, i) => i + 1).map(
               (amount) => (
                 <option key={amount} value={amount}>
-                  {amount} · +{amount} куб.
+                  {amount} · +{amount} dice
                 </option>
               ),
             )}
@@ -674,7 +674,7 @@ function GamePanel() {
             checked={decree}
             onChange={(e) => setDecree(e.target.checked)}
           />{" "}
-          Бонус союзника: Death‘s Decree / Talons / Ferocity
+          Ally bonus: Death‘s Decree / Talons / Ferocity
         </label>
       )}
       {attackOption?.flareMax > 0 && (
@@ -685,7 +685,7 @@ function GamePanel() {
             {Array.from({ length: attackOption.flareMax }, (_, i) => i + 1).map(
               (amount) => (
                 <option key={amount} value={amount}>
-                  {amount} · +{amount} куб.
+                  {amount} · +{amount} dice
                 </option>
               ),
             )}
@@ -694,12 +694,12 @@ function GamePanel() {
       )}
       {currentPayers.length > 0 && (
         <label>
-          Платит{" "}
+          Paid by{" "}
           <select
             value={currentPayer || ""}
             onChange={(e) => setPayer(e.target.value)}
           >
-            <option value="">Активный боец</option>
+            <option value="">Active character</option>
             {currentPayers.map((f) => (
               <option key={f.value} value={f.value}>
                 {f.label}
@@ -711,12 +711,12 @@ function GamePanel() {
       {attackOption?.shape === "beam" && (
         <div className="game-action-chips">
           <label>
-            Угол{" "}
+            Angle{" "}
             <input
               type="number"
               min="0"
               max="359"
-              aria-label="Угол луча"
+              aria-label="Beam angle"
               value={Math.round(aim.angle)}
               onChange={(event) =>
                 setAim({ ...aim, angle: Number(event.target.value) })
@@ -724,17 +724,17 @@ function GamePanel() {
             />
           </label>
           <button disabled={busy} onClick={() => fire(undefined, aim.angle)}>
-            Запустить луч
+            Fire Beam
           </button>
         </div>
       )}
       {attackOption?.shape === "area" && (
         <button disabled={busy} onClick={() => fire()}>
-          Атаковать по области
+          Fire Area Attack
         </button>
       )}
       {attackOption?.shape === "single" && (
-        <div className="game-action-chips" aria-label="Цели атаки">
+        <div className="game-action-chips" aria-label="Attack targets">
           {attackTargets.map((t) => (
             <button key={t.value} disabled={busy} onClick={() => fire(t.value)}>
               {t.label}
@@ -751,7 +751,7 @@ function GamePanel() {
           >
             <option value="">
               {selectedPower.targets
-                ? "Минимум для цели"
+                ? "Minimum for target"
                 : 1 + selectedPower.tax + " Power"}
             </option>
             {Array.from(
@@ -778,11 +778,11 @@ function GamePanel() {
             })
           }
         >
-          Применить
+          Use
         </button>
       )}
       {selectedPower?.targets && (
-        <div className="game-action-chips" aria-label="Цели способности">
+        <div className="game-action-chips" aria-label="Superpower targets">
           {powerTargets.map((t) => (
             <button
               key={t.value}
@@ -817,17 +817,17 @@ function GamePanel() {
         </div>
         <div className="game-title-tools">
           <button aria-pressed={feedback.sound} onClick={feedback.toggleSound}>
-            Звук {feedback.sound ? "вкл." : "выкл."}
+            Sound {feedback.sound ? "On" : "Off"}
           </button>
           {state && state.phase !== "finished" && (
             <details className="game-match-menu">
-              <summary>Матч</summary>
+              <summary>Match</summary>
               {state.controllers[side] === "cli" && (
                 <button
                   disabled={busy}
                   onClick={() => command({ type: "take" })}
                 >
-                  Вернуть управление
+                  Take Control
                 </button>
               )}
               {confirmFinish ? (
@@ -836,15 +836,15 @@ function GamePanel() {
                     disabled={busy}
                     onClick={() => mutate("finish", { id: state.id })}
                   >
-                    Завершить без результата
+                    End Without Result
                   </button>
                   <button onClick={() => setConfirmFinish(false)}>
-                    Продолжить матч
+                    Resume Match
                   </button>
                 </>
               ) : (
                 <button onClick={() => setConfirmFinish(true)}>
-                  Завершить матч
+                  End Match
                 </button>
               )}
             </details>
@@ -856,7 +856,7 @@ function GamePanel() {
           {error}
         </p>
       )}
-      {!catalog && !error && <p>Подключение к локальному движку…</p>}
+      {!catalog && !error && <p>Connecting to local engine…</p>}
       {catalog && (!state || state.phase === "finished") && (
         <RosterSetup
           catalog={catalog}
@@ -879,7 +879,7 @@ function GamePanel() {
             }}
           />
           <div className="game-layout">
-            <section className="game-stage" aria-label="Поле боя">
+            <section className="game-stage" aria-label="Battlefield">
               <div className="game-stage-head">
                 <div>
                   <span className="game-eyebrow">
@@ -892,10 +892,10 @@ function GamePanel() {
                   data-side={state.awaitingSide}
                 >
                   {state.awaitingSide
-                    ? "Ход " + state.awaitingSide.toUpperCase()
+                    ? state.awaitingSide.toUpperCase() + " Turn"
                     : state.phase === "finished"
-                      ? "Матч закрыт"
-                      : "Выбор сторон"}
+                      ? "Match Closed"
+                      : "Both Players"}
                 </span>
               </div>
               <Board
@@ -943,7 +943,7 @@ function GamePanel() {
             <div className="game-sideboard">
               <section
                 className="game-prompt game-turn-controls"
-                aria-label="Управление ходом"
+                aria-label="Turn Controls"
               >
                 <div
                   className="game-last-action"
@@ -952,12 +952,12 @@ function GamePanel() {
                 >
                   <span className="game-eyebrow">
                     {latest?.side
-                      ? latest.side.toUpperCase() + " · СОБЫТИЕ"
-                      : "СОБЫТИЕ"}
+                      ? latest.side.toUpperCase() + " · EVENT"
+                      : "EVENT"}
                   </span>
                   <strong>
                     {pending
-                      ? "Ответ на атаку · " +
+                      ? "Attack Reaction · " +
                         (fighters.find((f) => f.id === pending.target)?.name ||
                           "")
                       : latest?.text || phase}
@@ -966,7 +966,7 @@ function GamePanel() {
                 <div className="game-action-chips">
                   {state.active && (
                     <output className="game-action-count">
-                      Осталось действий <strong>{state.actionsLeft}</strong>
+                      Actions left <strong>{state.actionsLeft}</strong>
                     </output>
                   )}
                   {["advance", "climb"]
@@ -994,7 +994,7 @@ function GamePanel() {
                       disabled={busy}
                       onClick={() => command({ type: "undo" })}
                     >
-                      Отменить
+                      Undo
                     </button>
                   )}
                   {state.active &&
@@ -1008,7 +1008,7 @@ function GamePanel() {
                             disabled={busy}
                             onClick={() => command({ type: "shake", value })}
                           >
-                            Снять {label}
+                            Remove {label}
                           </button>
                         ))}
                       </details>
@@ -1028,7 +1028,7 @@ function GamePanel() {
                   {ownActions.some((a) => a.type === "pass") && (
                     <button
                       disabled={busy}
-                      title="Передать ход, сохранив активацию бойца"
+                      title="Pass turn while keeping character activation"
                       onClick={() => command({ type: "pass" })}
                     >
                       {labels.pass}
@@ -1040,7 +1040,7 @@ function GamePanel() {
                       disabled={busy}
                       onClick={() => command({ type: "end" })}
                     >
-                      Завершить ход
+                      End Activation
                     </button>
                   )}
                 </div>
@@ -1065,13 +1065,13 @@ function GamePanel() {
                 (position && !selectedPower)) && (
                 <section
                   className="game-prompt game-match-prompt"
-                  aria-label="Действия матча"
+                  aria-label="Match Actions"
                 >
                   <span className="game-eyebrow">
-                    {setup ? "ПОДГОТОВКА" : "РЕШЕНИЕ"}
+                    {setup ? "SETUP" : "DECISION"}
                   </span>
                   {state.committed[side] && (
-                    <p>Выбор принят. Ждём вторую сторону.</p>
+                    <p>Selection submitted. Waiting for the other player.</p>
                   )}
                   {setup && state.roll && (
                     <div className="game-dice-line">
@@ -1090,7 +1090,7 @@ function GamePanel() {
                   )}
                   {deploy && (
                     <label>
-                      Расставить{" "}
+                      Deploy{" "}
                       <select
                         value={deployFighter}
                         onChange={(event) => setSelected(event.target.value)}
@@ -1114,8 +1114,8 @@ function GamePanel() {
                   )}
                   {direction && (
                     <p>
-                      {direction.mode === "push" ? "Толчок" : "Бросок"} ·{" "}
-                      {direction.name}. Выбери направление на поле.
+                      {direction.mode === "push" ? "Push" : "Throw"} ·{" "}
+                      {direction.name}. Choose a direction on the battlefield.
                     </p>
                   )}
                   {modifier && (
@@ -1144,7 +1144,7 @@ function GamePanel() {
                     />
                   )}
                   {position && !selectedPower && (
-                    <p>Выбери подсвеченную точку на поле.</p>
+                    <p>Select a highlighted point on the battlefield.</p>
                   )}
                 </section>
               )}

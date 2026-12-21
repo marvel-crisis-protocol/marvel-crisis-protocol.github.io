@@ -395,7 +395,7 @@ export function createRoutes(s) {
             } else if (saved) rosters.setDraft(saved, true);
             else if (p.get("roster").startsWith("new:"))
               rosters.setDraft({ id, name: "", characters: [] });
-            else ui.notify("Ростер больше не существует.");
+            else ui.notify("Roster no longer exists.");
           }
           if (rosters.draft) {
             const excluded = [...new Set(p.getAll("squad-excluded"))].filter(
@@ -577,7 +577,7 @@ export function createRoutes(s) {
           } else {
             b.setLocation("matchId", null);
             b.setLocation("view", "home");
-            ui.notify("Партия больше не существует.");
+            ui.notify("Battle no longer exists.");
           }
         } else {
           b.setLocation("matchId", null);

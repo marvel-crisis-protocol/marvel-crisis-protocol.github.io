@@ -3,62 +3,62 @@
   "roles": [
     {
       "id": "extract-runner",
-      "label": "Курьер Extract",
-      "description": "Забирает жетоны Extract, сохраняет их и приносит очки.",
+      "label": "Extract Runner",
+      "description": "Picks up Extract tokens, keeps them safe, and scores points.",
       "icon": "person-running"
     },
     {
       "id": "extract-hunter",
-      "label": "Охотник за носителями",
-      "description": "Отбирает Extract или заставляет носителя уронить жетон.",
+      "label": "Extract Hunter",
+      "description": "Steals Extract tokens or forces carriers to drop them.",
       "icon": "crosshairs"
     },
     {
       "id": "secure-holder",
-      "label": "Держатель Secure",
-      "description": "Удерживает точку за счёт живучести, позиции или угрозы противнику.",
+      "label": "Secure Holder",
+      "description": "Holds Secure objectives through durability, positioning, or threat.",
       "icon": "flag"
     },
     {
       "id": "secure-flipper",
-      "label": "Специалист по переключению точек",
-      "description": "Быстро меняет точки или надёжно взаимодействует с Secure.",
+      "label": "Secure Flipper",
+      "description": "Quickly flips objectives or reliably interacts with Secures.",
       "icon": "arrows-rotate"
     },
     {
       "id": "brawler",
-      "label": "Боец",
-      "description": "Ведёт затяжную драку в нужной зоне, сочетая урон и живучесть.",
+      "label": "Brawler",
+      "description": "Fights sustained engagements in key zones with both damage and durability.",
       "icon": "hand-fist"
     },
     {
       "id": "striker",
-      "label": "Ударник",
-      "description": "Создаёт угрозу быстрого большого урона ключевой цели.",
+      "label": "Striker",
+      "description": "Threatens fast, heavy burst damage against key targets.",
       "icon": "bolt"
     },
     {
       "id": "shooter",
-      "label": "Стрелок",
-      "description": "Давит атаками с дистанции и помогает добивать цели.",
+      "label": "Shooter",
+      "description": "Applies ranged pressure and helps finish off targets.",
       "icon": "bullseye"
     },
     {
       "id": "controller",
-      "label": "Контроллер",
-      "description": "Сдвигает противника, накладывает состояния и ограничивает его действия.",
+      "label": "Controller",
+      "description": "Displaces enemies, applies conditions, and restricts their actions.",
       "icon": "magnet"
     },
     {
       "id": "support",
-      "label": "Поддержка",
-      "description": "Помогает союзникам энергией, перемещением, лечением или перебросами.",
+      "label": "Support",
+      "description": "Helps allies with power, movement, healing, or rerolls.",
       "icon": "hand-holding-heart"
     },
     {
       "id": "protector",
-      "label": "Защитник",
-      "description": "Сохраняет ключевых союзников и мешает удобному выбору цели.",
+      "label": "Protector",
+      "description": "Keeps key allies alive and disrupts opponent targeting.",
       "icon": "shield-halved"
     }
   ],
@@ -222,7 +222,7 @@
         "support"
       ],
       "notes": {
-        "support": "Передача энергии союзникам доступна с лидерством King of the Inhumans."
+        "support": "Transferring power to allies requires the King of the Inhumans leadership."
       },
       "requires": {
         "support": {
@@ -238,7 +238,7 @@
         "controller"
       ],
       "notes": {
-        "extract-hunter": "Кража через Master Cat Burglar требует энергии и близкой дистанции."
+        "extract-hunter": "Stealing with Master Cat Burglar requires power and close range."
       }
     },
     "black-dwarf": {
@@ -398,7 +398,7 @@
         "controller"
       ],
       "notes": {
-        "controller": "Контроль поддерживает атаку; персонаж не работает как обычный держатель целей."
+        "controller": "Control supports his offense; he does not work as a standard objective holder."
       }
     },
     "crimson-dynamo": {
@@ -652,7 +652,7 @@
         "protector"
       ],
       "notes": {
-        "protector": "Защищает Rocket Raccoon благодаря Personal Bodyguard на карточке Ракеты."
+        "protector": "Protects Rocket Raccoon via Personal Bodyguard on Rocket's card."
       },
       "requires": {
         "protector": {
@@ -721,7 +721,7 @@
         "support"
       ],
       "notes": {
-        "support": "Лечение союзников доступно в обычной форме."
+        "support": "Ally healing is available in Normal form."
       }
     },
     "hulk": {
@@ -1095,7 +1095,7 @@
         "striker"
       ],
       "notes": {
-        "striker": "Сфокусирована на атаке; не может удерживать Extract или Secure."
+        "striker": "Focused on offense; cannot hold Extract or contest Secure objectives."
       }
     },
     "nick-fury": {
@@ -1253,8 +1253,8 @@
         "extract-hunter"
       ],
       "notes": {
-        "extract-runner": "Speedster сбрасывает удерживаемые жетоны: переносить их нужно другими перемещениями.",
-        "extract-hunter": "Кража доступна через тактику Can I Borrow That?; учитывай тип жетона."
+        "extract-runner": "Speedster drops held tokens; carry them with other movement abilities.",
+        "extract-hunter": "Stealing requires the Can I Borrow That? tactic; check token type."
       },
       "requires": {
         "extract-hunter": {
@@ -1315,7 +1315,7 @@
         "extract-hunter"
       ],
       "notes": {
-        "extract-hunter": "Кража через тактику This is a Robbery; без карты этой роли в составе нет."
+        "extract-hunter": "Steals via the This is a Robbery tactic; without this card the role is inactive."
       },
       "requires": {
         "extract-hunter": {
@@ -1428,7 +1428,7 @@
         "secure-flipper"
       ],
       "notes": {
-        "extract-runner": "Phase Rush стоит 2 энергии; учитывай ресурс на перемещение."
+        "extract-runner": "Phase Rush costs 2 power; plan your power for movement."
       }
     },
     "shadow-king": {
@@ -1587,7 +1587,7 @@
         "support"
       ],
       "notes": {
-        "support": "Перебросы союзникам даёт лидерство Winging It."
+        "support": "Ally rerolls come from the Winging It leadership."
       },
       "requires": {
         "support": {
@@ -1611,7 +1611,7 @@
         "shooter"
       ],
       "notes": {
-        "support": "Перемещение и защитный переброс союзников доступны с лидерством X-Men Gold."
+        "support": "Ally movement and defensive rerolls require the X-Men Gold leadership."
       },
       "requires": {
         "support": {
@@ -1633,7 +1633,7 @@
         "protector"
       ],
       "notes": {
-        "secure-holder": "Устойчива к физическим атакам, но другие типы урона обходят Ethereal."
+        "secure-holder": "Resilient against Physical attacks, but other damage types bypass Ethereal."
       }
     },
     "taskmaster": {
@@ -1749,7 +1749,7 @@
         "controller"
       ],
       "notes": {
-        "controller": "Контроль через атаки и контратаку; учитывай энергию, дальность и размер цели."
+        "controller": "Control via attacks and counter-attacks; mind power, range, and target size."
       }
     },
     "ultron": {
@@ -1854,7 +1854,7 @@
         "striker"
       ],
       "notes": {
-        "striker": "Роль атаки: не рассчитывай на перенос Extract."
+        "striker": "Purely offensive role; do not rely on him to carry Extracts."
       }
     },
     "werewolf-by-night": {
@@ -1884,7 +1884,7 @@
         "brawler"
       ],
       "notes": {
-        "brawler": "На раненой стороне есть ограничения на работу с целями."
+        "brawler": "Has objective interaction restrictions on his Injured side."
       }
     },
     "wong": {
@@ -1893,7 +1893,7 @@
         "support"
       ],
       "notes": {
-        "support": "Передаёт энергию, лечит и снимает состояния; лечение требует действия."
+        "support": "Passes power, heals, and removes conditions; healing requires an action."
       }
     },
     "x-23": {

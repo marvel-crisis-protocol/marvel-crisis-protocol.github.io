@@ -6,12 +6,12 @@ import { Avatar } from "../common.jsx";
 import { CONDITIONS, contextFields, immunities, profile } from "./profile.js";
 import { calculate } from "./client.js";
 const types = {
-  physical: "Физическая",
-  energy: "Энергетическая",
-  mystic: "Мистическая",
+  physical: "Physical",
+  energy: "Energy",
+  mystic: "Mystic",
 };
 const digits = (n) =>
-  n.toLocaleString("ru-RU", {
+  n.toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
@@ -35,9 +35,9 @@ function CharacterSettings({ character, detail, value, onChange }) {
       <div className="combat-controls">
         {detail?.secondStatCard && (
           <label className="field">
-            Форма
+            Form
             <select
-              aria-label={`Форма ${character.name}`}
+              aria-label={`Form for ${character.name}`}
               value={value.form}
               onChange={(e) =>
                 onChange({ ...value, form: +e.target.value, side: "front" })
@@ -55,9 +55,9 @@ function CharacterSettings({ character, detail, value, onChange }) {
           </label>
         )}
         <label className="field">
-          Сторона
+          Side
           <select
-            aria-label={`Сторона ${character.name}`}
+            aria-label={`Side for ${character.name}`}
             value={value.side}
             onChange={(e) => set("side", e.target.value)}
           >
@@ -68,9 +68,9 @@ function CharacterSettings({ character, detail, value, onChange }) {
           </select>
         </label>
         <label className="field">
-          Получено урона
+          Damage taken
           <input
-            aria-label={`Урон на ${character.name}`}
+            aria-label={`Damage on ${character.name}`}
             type="number"
             min="0"
             max={maxDamage}
@@ -82,7 +82,7 @@ function CharacterSettings({ character, detail, value, onChange }) {
         </label>
         {fields.stance && (
           <label className="field">
-            Режим
+            Stance
             <select
               value={value.stance}
               onChange={(e) => set("stance", e.target.value)}
@@ -97,13 +97,13 @@ function CharacterSettings({ character, detail, value, onChange }) {
         )}
       </div>
       <details data-ui-disclosure className="combat-context">
-        <summary>Условия и способности</summary>
+        <summary>Conditions &amp; abilities</summary>
         <div className="combat-checks">
           {[
-            ["cover", "Есть укрытие (дистанция >2)"],
-            ["moved", "Уже двигался / был размещён"],
-            ["attacked", "Уже атаковал этого противника"],
-            ["objective", "Держит / оспаривает цель"],
+            ["cover", "Has Cover (Range >2)"],
+            ["moved", "Already moved / Placed"],
+            ["attacked", "Already attacked this target"],
+            ["objective", "Holding / contesting an objective"],
             ...(fields.special ? [["special", fields.special]] : []),
           ].map(([k, label]) => (
             <label className="check" key={k}>
@@ -130,7 +130,7 @@ function CharacterSettings({ character, detail, value, onChange }) {
         )}
         <div
           className="combat-conditions"
-          aria-label={`Состояния ${character.name}`}
+          aria-label={`Conditions for ${character.name}`}
         >
           {CONDITIONS.map((key) => (
             <label className="check" key={key}>
@@ -141,7 +141,7 @@ function CharacterSettings({ character, detail, value, onChange }) {
                 }
                 disabled={immune.includes(key)}
                 title={
-                  immune.includes(key) ? "Иммунитет к состоянию" : undefined
+                  immune.includes(key) ? "Immune to this condition" : undefined
                 }
                 onChange={(e) =>
                   set(
@@ -163,10 +163,10 @@ function CharacterSettings({ character, detail, value, onChange }) {
 function Outcome({ value }) {
   return (
     <div className="combat-outcome">
-      <strong title={`Матожидание: ${value.mean.toPrecision(12)}`}>
+      <strong title={`Expected damage: ${value.mean.toPrecision(12)}`}>
         {digits(value.mean)}
       </strong>
-      <small>Урон ≥1: {Math.round(value.chance * 100)}%</small>
+      <small>Damage ≥1: {Math.round(value.chance * 100)}%</small>
     </div>
   );
 }
@@ -180,12 +180,12 @@ function RuleList({ label, entries }) {
           {unique.map((e) => (
             <li key={e.name}>
               {e.name}
-              {e.cost ? ` · ${e.cost} энергии` : " · пассивно / бесплатно"}
+              {e.cost ? ` · ${e.cost} Power` : " · innate / free"}
             </li>
           ))}
         </ul>
       ) : (
-        <p>Без дополнительных правил для этого броска.</p>
+        <p>No additional rules apply to this roll.</p>
       )}
     </div>
   );
@@ -198,15 +198,15 @@ function Direction({ value, attacker, defender, index }) {
       data-combat-slot={index === 0 ? "first" : "second"}
     >
       <p className="eyebrow">
-        {index === 0 ? "Первый → Второй" : "Второй → Первый"}
+        {index === 0 ? "First → Second" : "Second → First"}
       </p>
       <h2>
         {attacker.name} <span aria-hidden="true">→</span> {defender.name}
       </h2>
       <div className="combat-result-head">
-        <span>Атака</span>
-        <span>Без допэнергии</span>
-        <span>Полная энергия</span>
+        <span>Attack</span>
+        <span>No extra Power</span>
+        <span>Full Power</span>
       </div>
       {value.attacks.map((a) => (
         <article className="combat-attack" key={a.id}>
@@ -214,7 +214,7 @@ function Direction({ value, attacker, defender, index }) {
             <div>
               <strong>{a.name}</strong>
               <small>
-                {types[a.type]} · сила {a.strength} · дальность {a.range} · цена{" "}
+                {types[a.type]} · Strength {a.strength} · Range {a.range} · Cost{" "}
                 {a.cost}
               </small>
             </div>
@@ -229,12 +229,12 @@ function Direction({ value, attacker, defender, index }) {
           </div>
           <details data-ui-disclosure className="combat-explanation">
             <summary>
-              {a.warnings.length ? "Частичный расчёт · " : ""}Способности и
-              пояснения
+              {a.warnings.length ? "Partial calculation · " : ""}Abilities &amp;
+              notes
             </summary>
             {a.warnings.length > 0 && (
               <div className="combat-warning">
-                <b>Не учтено:</b>
+                <b>Not accounted for:</b>
                 <ul>
                   {a.warnings.map((w) => (
                     <li key={w}>{w}</li>
@@ -250,21 +250,21 @@ function Direction({ value, attacker, defender, index }) {
               </ul>
             )}
             <div className="combat-rule-columns">
-              <RuleList label="Атакующий" entries={a.rules.attacker} />
-              <RuleList label="Защитник" entries={a.rules.defender} />
+              <RuleList label="Attacker" entries={a.rules.attacker} />
+              <RuleList label="Defender" entries={a.rules.defender} />
             </div>
             <p className="muted">
-              Платные способности доступны только при достаточном остатке
-              энергии. Сначала усиление пула, затем Cloak / Probability
-              Manipulation, перебросы и снижение урона. Перебрасываем неудачные
-              результаты; полный переброс используем, если он повышает ожидаемые
-              успехи. Расчёт точен для этого порядка применения способностей.
+              Paid superpowers are used only when enough Power remains. Dice pool
+              boosts apply first, followed by Cloak / Probability Manipulation,
+              rerolls, and damage reduction. Unsuccessful dice are rerolled; a
+              full reroll is used when it increases expected successes. The
+              calculation is exact for this order of superpower resolution.
             </p>
           </details>
         </article>
       ))}
       {!value.attacks.length && (
-        <p className="empty">У этой стороны карты нет атак.</p>
+        <p className="empty">This card side has no attacks.</p>
       )}
     </section>
   );
@@ -342,7 +342,7 @@ const CharacterPicker = observer(function CharacterPicker({
               ? `${id}-${candidates[active].slug}`
               : undefined
           }
-          placeholder="Имя персонажа или alter ego…"
+          placeholder="Character name or alter ego…"
           value={query ?? selected?.name ?? ""}
           onFocus={(e) => {
             setOpen(true);
@@ -387,7 +387,7 @@ const CharacterPicker = observer(function CharacterPicker({
           <button
             type="button"
             className="combat-picker-clear"
-            aria-label={`Очистить: ${label}`}
+            aria-label={`Clear: ${label}`}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => choose("")}
           >
@@ -425,7 +425,7 @@ const CharacterPicker = observer(function CharacterPicker({
               </button>
             ))}
           </div>
-          {!candidates.length && <p role="status">Персонажи не найдены</p>}
+          {!candidates.length && <p role="status">No characters found</p>}
         </div>
       )}
     </div>
@@ -455,7 +455,7 @@ const CalculatorContent = observer(function CalculatorContent({ config }) {
       .then(([a, b]) => {
         if (!live) return;
         if ((first && !a?.statCard) || (second && !b?.statCard))
-          throw Error("Не удалось загрузить полные карты");
+          throw Error("Could not load full stat cards");
         if (!first || !second) return;
         timer = setTimeout(() => {
           try {
@@ -490,17 +490,17 @@ const CalculatorContent = observer(function CalculatorContent({ config }) {
     <>
       <header className="heading">
         <div>
-          <span className="eyebrow">07 / КАЛЬКУЛЯТОР</span>
-          <h1>Калькулятор атак</h1>
+          <span className="eyebrow">07 / CALCULATOR</span>
+          <h1>Combat Calculator</h1>
           <p>
-            Выберите двух персонажей и сравните средний прямой урон каждой
-            атакой в обе стороны.
+            Choose two characters and compare expected direct damage for each
+            attack in both directions.
           </p>
         </div>
         <label className="field combat-distance">
-          Дистанция
+          Range
           <select
-            aria-label="Дистанция"
+            aria-label="Range"
             value={config.distance}
             onChange={(e) =>
               cardViews.setCalculator("distance", e.target.value)
@@ -516,10 +516,10 @@ const CalculatorContent = observer(function CalculatorContent({ config }) {
       </header>
 
       <div className="combat-characters">
-        <div role="group" aria-label="Первый персонаж: выбор и настройки">
+        <div role="group" aria-label="First character: selection and settings">
           <CharacterPicker
             field="source"
-            label="Первый персонаж"
+            label="First character"
             value={config.source}
           />
           <CharacterSettings
@@ -529,10 +529,10 @@ const CalculatorContent = observer(function CalculatorContent({ config }) {
             onChange={(v) => cardViews.setCalculator("first", v)}
           />
         </div>
-        <div role="group" aria-label="Второй персонаж: выбор и настройки">
+        <div role="group" aria-label="Second character: selection and settings">
           <CharacterPicker
             field="opponent"
-            label="Второй персонаж"
+            label="Second character"
             value={config.opponent}
           />
           <CharacterSettings
@@ -544,17 +544,17 @@ const CalculatorContent = observer(function CalculatorContent({ config }) {
         </div>
       </div>
       <details data-ui-disclosure className="combat-assumptions">
-        <summary>Режимы энергии</summary>
+        <summary>Power modes</summary>
         <div className="combat-assumptions-body">
           <p>
-            <b>Без допэнергии:</b> цена атаки уже оплачена, после оплаты у
-            атакующего 0 энергии, у защитника тоже 0. Бесплатные и пассивные
-            способности работают.
+            <b>No extra Power:</b> the attack's Power cost is already paid,
+            leaving the attacker with 0 Power and the defender with 0 Power.
+            Free and innate superpowers still apply.
           </p>
           <p>
-            <b>Полная энергия:</b> оба начинают с 10; цена атаки и усиления
-            расходуют этот запас. Для каждой строки запас восстанавливается.
-            Энергия, получаемая в процессе, не добавляется.
+            <b>Full Power:</b> both characters start with 10 Power; the attack
+            cost and superpowers spend from this pool. Each row resets to full
+            Power. Power gained during the attack is not added.
           </p>
         </div>
       </details>
@@ -562,19 +562,19 @@ const CalculatorContent = observer(function CalculatorContent({ config }) {
         <div className="empty" role="alert">
           <p>{error}</p>
           <button onClick={() => setRetry((v) => v + 1)}>
-            Повторить расчёт
+            Retry calculation
           </button>
         </div>
       ) : !first || !second ? (
         <div className="empty combat-empty">
           <EmptyIllustration name="compare" />
-          <p>Выберите двух персонажей для сравнения.</p>
+          <p>Choose two characters to compare.</p>
         </div>
       ) : !result ? (
         <p className="loading" role="status">
           {firstDetail && secondDetail
-            ? "Считаем броски и способности…"
-            : "Загружаем карты…"}
+            ? "Calculating dice rolls and superpowers…"
+            : "Loading stat cards…"}
         </p>
       ) : (
         result.map((value, index) => (
@@ -588,19 +588,19 @@ const CalculatorContent = observer(function CalculatorContent({ config }) {
         ))
       )}
       <details data-ui-disclosure className="combat-method">
-        <summary>Что именно считаем</summary>
+        <summary>What is calculated</summary>
         <p>
-          Вероятности всех исходов кубиков рассчитываются напрямую и
-          объединяются по равнозначным состояниям. Случайная выборка не
-          используется. Средний урон и вероятность нанесения урона округлены для
-          отображения.
+          Probabilities of all dice outcomes are calculated directly and merged
+          across equivalent states. No random sampling is used. Expected damage
+          and the chance to deal damage are rounded for display.
         </p>
         <p>
-          Один бросок атаки по одной цели; без союзников, лидерства, тактик,
-          Infinity Gems, внешних аур, столкновений, контратак, повторных атак и
-          последующего урона от состояний. Урон не ограничен оставшимся
-          здоровьем. Особые неподдержанные правила отмечены у конкретной атаки.
-          Условия вроде полученного урона и предыдущей атаки задаются выше.
+          Single attack roll against a single target; excludes allies,
+          leaderships, Team Tactic Cards, Infinity Gems, external auras,
+          collisions, counterattacks, follow-up attacks, and subsequent
+          condition damage. Damage is not capped by remaining Stamina.
+          Unsupported special rules are flagged on the specific attack. Context
+          such as damage taken or prior attacks can be set above.
         </p>
       </details>
     </>
@@ -610,7 +610,7 @@ export const CalculatorPage = observer(function CalculatorPage() {
   // Unmount the worker-owning component on navigation; inputs remain in the store.
   if (ui.screen !== "calculator") return null;
   if (!ui.ready || !cardViews.calculator)
-    return <p className="loading">Загружаем калькулятор…</p>;
+    return <p className="loading">Loading calculator…</p>;
   return (
     <div id="combat-calculator" className="combat-page">
       <CalculatorContent config={cardViews.calculator} />

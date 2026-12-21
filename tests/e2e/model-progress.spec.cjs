@@ -53,16 +53,16 @@ test("owned models edit stages only in detail; reload and JSON export retain the
   await expect(detail).toHaveValue("painted");
   await detail.selectOption("primed");
   await page
-    .getByRole("button", { name: "Закрыть карточку", exact: true })
+    .getByRole("button", { name: "Close stat card", exact: true })
     .click();
   await expect(page.locator("#characters [data-model-progress]")).toHaveCount(
     0,
   );
   await page
-    .getByRole("button", { name: "Данные и экспорт", exact: true })
+    .getByRole("button", { name: "Data & Export", exact: true })
     .click();
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Экспорт JSON", exact: true }).click();
+  await page.getByRole("button", { name: "Export JSON", exact: true }).click();
   const file = await download,
     data = JSON.parse(fs.readFileSync(await file.path(), "utf8"));
   expect(data.hobbyProgress).toEqual({ wong: "primed" });
@@ -94,7 +94,7 @@ test("each model in a bought box has independent progress, syncs to another tab 
       .locator(`#character-dialog [data-model-progress="${slug}"]`)
       .selectOption(stage);
     await other
-      .getByRole("button", { name: "Закрыть карточку", exact: true })
+      .getByRole("button", { name: "Close stat card", exact: true })
       .click();
     await expect
       .poll(() =>

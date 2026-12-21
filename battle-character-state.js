@@ -19,21 +19,21 @@ const BattleCharacterState = (() => {
     const incinerate=affected('Incinerate'),slow=affected('Slow'),shock=affected('Shock'),root=affected('Root');
     const damage=Math.max(0,fighter.maxHp-fighter.hp),attackReasons=[];
     let attackDelta=shock?-1:0;
-    if(shock)attackReasons.push('Shock: −1 кубик');
+    if(shock)attackReasons.push('Shock: −1 die');
     for(const power of face.superPowers||[]){
       if(power.type!=='innate')continue;
       const text=Phase.plain(power.body).replace(/[’‘]/g,"'");
       const rule=text.match(/^Add (?:one|1) die to this character's attack rolls for (?:every (\d+)|each) damage it has\./i);
       if(!rule)continue;
       const bonus=Math.floor(damage/Number(rule[1]||1));
-      if(bonus){attackDelta+=bonus;attackReasons.push(`${power.name}: +${bonus} (${damage} повреждений)`);}
+      if(bonus){attackDelta+=bonus;attackReasons.push(`${power.name}: +${bonus} (${damage} damage)`);}
     }
     const stats={
-      physical:numeric(face.physicalDefense,incinerate?-1:0,incinerate?['Incinerate: −1 кубик']:[]),
-      energy:numeric(face.energyDefense,incinerate?-1:0,incinerate?['Incinerate: −1 кубик']:[]),
-      mystic:numeric(face.mysticDefense,incinerate?-1:0,incinerate?['Incinerate: −1 кубик']:[]),
-      speed:value(face.speed,slow?'S':face.speed,slow?['Slow: только короткое перемещение']:[]),
-      stamina:{...value(face.stamina,`${fighter.hp}/${fighter.maxHp}`,[`${damage} повреждений`]),changed:fighter.hp!==fighter.maxHp},
+      physical:numeric(face.physicalDefense,incinerate?-1:0,incinerate?['Incinerate: −1 die']:[]),
+      energy:numeric(face.energyDefense,incinerate?-1:0,incinerate?['Incinerate: −1 die']:[]),
+      mystic:numeric(face.mysticDefense,incinerate?-1:0,incinerate?['Incinerate: −1 die']:[]),
+      speed:value(face.speed,slow?'S':face.speed,slow?['Slow: short movement only']:[]),
+      stamina:{...value(face.stamina,`${fighter.hp}/${fighter.maxHp}`,[`${damage} damage`]),changed:fighter.hp!==fighter.maxHp},
     };
     return {
       stats,
@@ -43,7 +43,7 @@ const BattleCharacterState = (() => {
         const surcharge=root&&['active','reactive'].includes(power.type);
         if(!surcharge)return {cost:value(cost.kind==='variable'?cost.cost:power.powerCost)};
         const base=cost.kind==='variable'?cost.cost:Number(power.powerCost||0);
-        return {cost:value(base,cost.kind==='variable'?`${base} + 1`:base+1,['Root: перед применением дополнительно 1 энергия'])};
+        return {cost:value(base,cost.kind==='variable'?`${base} + 1`:base+1,['Root: costs 1 additional power to use'])};
       }),
       affected:fighter.conditions.filter(c=>!Phase.immune(match,fighter,c)),
       immuneConditions:fighter.conditions.filter(c=>Phase.immune(match,fighter,c)),

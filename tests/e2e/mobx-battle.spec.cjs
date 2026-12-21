@@ -63,14 +63,14 @@ function match() {
     score: { mine: 0, opponent: 0 },
     priority: "unknown",
     mine: {
-      name: "Я",
+      name: "Me",
       affiliation: "Avengers",
       leader: null,
       fighters: [],
       tactics: [],
     },
     opponent: {
-      name: "Противник",
+      name: "Opponent",
       affiliation: "",
       leader: null,
       fighters: [],
@@ -132,10 +132,10 @@ test("native local battle: stable fighter DOM, conditions, red live stats, portr
     window.__tactic = document.querySelector(".gc-card");
   });
   await cap
-    .getByRole("button", { name: "Уменьшить HP Captain America", exact: true })
+    .getByRole("button", { name: "Decrease Captain America HP", exact: true })
     .click();
   await expect(
-    cap.locator('strong[aria-label="HP Captain America"]'),
+    cap.locator('strong[aria-label="Captain America HP"]'),
   ).toHaveText(String(initial.mine.fighters[0].hp - 1));
   expect(
     await page.evaluate(
@@ -169,13 +169,13 @@ test("native local battle: stable fighter DOM, conditions, red live stats, portr
     index: history.state.mcpNavigation.index,
   }));
   await dialog
-    .getByRole("button", { name: "Калькулятор", exact: true })
+    .getByRole("button", { name: "Calculator", exact: true })
     .click();
   const calculator = page.getByRole("region", {
-    name: "Калькулятор атак",
+    name: "Combat Calculator",
     exact: true,
   });
-  await expect(calculator.getByLabel("Урон на Captain America")).toHaveValue(
+  await expect(calculator.getByLabel("Damage on Captain America")).toHaveValue(
     "1",
   );
   await calculator.locator(".combat-context summary").first().click();
@@ -186,7 +186,7 @@ test("native local battle: stable fighter DOM, conditions, red live stats, portr
     calculator.getByRole("checkbox", { name: "root", exact: true }),
   ).toBeChecked();
   await calculator
-    .getByRole("combobox", { name: "Второй персонаж", exact: true })
+    .getByRole("combobox", { name: "Second character", exact: true })
     .fill("Malekith");
   await calculator
     .getByRole("option")
@@ -195,7 +195,7 @@ test("native local battle: stable fighter DOM, conditions, red live stats, portr
   await expect(calculator.locator(".combat-direction")).toHaveCount(2, {
     timeout: 30000,
   });
-  await calculator.getByLabel("Урон на Captain America").fill("3");
+  await calculator.getByLabel("Damage on Captain America").fill("3");
   await page.evaluate(
     (index) => history.go(index - history.state.mcpNavigation.index),
     battleLocation.index,
@@ -211,7 +211,10 @@ test("native local battle: stable fighter DOM, conditions, red live stats, portr
   await expect(page.locator("#sc-condition-dialog")).toBeVisible();
   await expect(page.locator("#sc-condition-dialog")).toContainText("short");
   await page
-    .getByRole("button", { name: "Закрыть описание состояния", exact: true })
+    .getByRole("button", {
+      name: "Close special condition description",
+      exact: true,
+    })
     .click();
   await dialog
     .locator('[data-bt="fighter-card"][data-id="hulk-fighter"]')
@@ -235,7 +238,7 @@ test("native local battle: stable fighter DOM, conditions, red live stats, portr
   await page.locator('[data-bt="power"]').click();
   await expect(dialog.locator(".power-preview-row")).toHaveCount(2);
   await dialog.locator('[data-bt="confirm-power"]').click();
-  await expect(page.locator('strong[aria-label="энергию Hulk"]')).toHaveText(
+  await expect(page.locator('strong[aria-label="Hulk Power"]')).toHaveText(
     "3",
   );
   await page.locator('[data-bt="round"]').click();
@@ -248,7 +251,7 @@ test("native local battle: stable fighter DOM, conditions, red live stats, portr
   ).toHaveAttribute("aria-selected", "true");
   await page.locator("#battle-side-switch").click();
   await page.locator('[data-bt="log"]').click();
-  await expect(dialog.locator(".battle-log")).toContainText("Начат раунд 2");
+  await expect(dialog.locator(".battle-log")).toContainText("Started Round 2");
   await dialog.locator('[data-bt="close-dialog"]').click();
   await page.reload();
   await expect(page).toHaveURL(/match=local-match/);
@@ -279,7 +282,9 @@ test("native SVG map: selection, distances, coordinate validation, pointer drag,
     .click();
   await expect(svg.locator(".map-reference-line")).toHaveCount(6);
   await expect(svg.locator(".map-distance-line")).toHaveCount(0);
-  await expect(page.locator(".map-details")).toContainText("До стартовых зон");
+  await expect(page.locator(".map-details")).toContainText(
+    "To deployment zones",
+  );
   const bases = await svg.locator(".map-reference-label").allTextContents();
   await page.locator(".map-configuration > summary").click();
   await page.locator("#map-mode").selectOption("centers");
@@ -287,7 +292,7 @@ test("native SVG map: selection, distances, coordinate validation, pointer drag,
     .poll(() => svg.locator(".map-reference-label").allTextContents())
     .not.toEqual(bases);
   await page.locator("#map-unit").selectOption("cm");
-  await expect(page.locator(".map-details")).toContainText("см");
+  await expect(page.locator(".map-details")).toContainText("cm");
   await page
     .locator('[data-ma="distance-mode"][data-distance-mode="objects"]')
     .click();
@@ -298,14 +303,16 @@ test("native SVG map: selection, distances, coordinate validation, pointer drag,
   await page.locator('[data-ma="rename-pin"]').click();
   await page.locator("#map-pin-form input").fill("Marker");
   await page
-    .getByRole("button", { name: "Сохранить название", exact: true })
+    .getByRole("button", { name: "Save name", exact: true })
     .click();
   await expect(pin).toContainText("Marker");
   await expect(page.locator("#map-origin")).toHaveValue(id);
   await page.locator(".map-coordinate-editor summary").click();
   await page.locator("#map-x").fill("999");
   await page.locator('[data-ma="apply-coords"]').click();
-  await expect(page.locator("#toast")).toContainText("внутри поля");
+  await expect(page.locator("#toast")).toContainText(
+    "within the 36″ × 36″ battlefield",
+  );
   await page.locator("#map-x").fill("25.4");
   await page.locator("#map-y").fill("25.4");
   await page.locator('[data-ma="apply-coords"]').click();
@@ -347,7 +354,7 @@ test("new local game loads final fighter, starts, and preserves saved roster", a
     library,
   );
   await page.goto(origin + "#screen=battle");
-  await page.getByRole("button", { name: "Новый бой +", exact: true }).click();
+  await page.getByRole("button", { name: "New battle +", exact: true }).click();
   await page
     .locator('#battle-dialog [data-bt="prepare"][data-roster="local-r"]')
     .click();
@@ -358,7 +365,7 @@ test("new local game loads final fighter, starts, and preserves saved roster", a
   await expect(
     page.locator('[data-battle-pick="captain-america"]'),
   ).toBeChecked();
-  await page.getByRole("button", { name: "Готово", exact: true }).click();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await expect(page.locator('[data-bt="start"]')).toBeEnabled();
   await page.locator('[data-bt="start"]').click();
   await expect(page.locator(".battle-dashboard")).toBeVisible();

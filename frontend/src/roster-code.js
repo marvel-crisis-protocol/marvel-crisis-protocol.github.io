@@ -1,7 +1,7 @@
 const MAX_CODE_LENGTH = 20000;
 const MAX_ITEMS = 200;
 const kinds = ["characters", "tactics", "crises"];
-const labels = { characters: "Персонаж", tactics: "Тактика", crises: "Кризис" };
+const labels = { characters: "Character", tactics: "Tactic", crises: "Crisis" };
 
 // Exchange only roster membership and labels, never local IDs, groups or ownership.
 export function createRosterCodeCodec({
@@ -38,7 +38,7 @@ export function createRosterCodeCodec({
       typeof roster.affiliation !== "string" ||
       roster.affiliation.length > 150
     )
-      throw Error("В коде некорректное название или аффилиация ростера.");
+      throw Error("Invalid roster name or affiliation in code.");
     const result = {
       name: roster.name,
       affiliation: roster.affiliation,
@@ -51,18 +51,18 @@ export function createRosterCodeCodec({
         ids.length > MAX_ITEMS ||
         ids.some((id) => typeof id !== "string" || id.length > 150)
       )
-        throw Error("В коде некорректный состав ростера.");
+        throw Error("Invalid roster contents in code.");
       result[kind] = [];
       for (const id of ids) {
         const row = bySlug.get(kind + ":" + id);
-        if (!row) throw Error(`${labels[kind]} не найден в каталоге: ${id}`);
+        if (!row) throw Error(`${labels[kind]} not found in catalog: ${id}`);
         if (row.isGrunt || row.isInfinityGem)
           throw Error(
-            "Эта карта не поддерживается в составе ростера: " + row.name,
+            "This card is not supported in a roster: " + row.name,
           );
         if (result[kind].includes(row.slug)) {
           if (kind === "characters")
-            throw Error("Повторяется персонаж: " + row.name);
+            throw Error("Duplicate character: " + row.name);
           continue; // Different printings of a tactic/crisis are one roster member.
         }
         result[kind].push(row.slug);
@@ -83,7 +83,7 @@ export function createRosterCodeCodec({
         ]),
       );
       if (bytes.length > MAX_CODE_LENGTH)
-        throw Error("Ростер слишком большой для кода.");
+        throw Error("Roster is too large for a code.");
       code =
         "MCP1." +
         btoa(String.fromCharCode(...bytes))
@@ -102,29 +102,29 @@ export function createRosterCodeCodec({
       );
       if (missing.length)
         throw Error(
-          "Нет кода Jarvis для: " +
+          "No Jarvis code for: " +
             missing.join(", ") +
-            ". Выберите формат MCP Companion.",
+            ". Choose the MCP Companion format.",
         );
       if (!tokens.length)
-        throw Error("Сначала добавьте в ростер персонажей или карты.");
+        throw Error("Add characters or cards to the roster first.");
       if (tokens.length > MAX_ITEMS)
-        throw Error("Ростер слишком большой для кода Jarvis.");
+        throw Error("Roster is too large for a Jarvis code.");
       code = tokens.join(",");
-    } else throw Error("Неизвестный формат кода ростера.");
+    } else throw Error("Unknown roster code format.");
     if (code.length > MAX_CODE_LENGTH)
-      throw Error("Ростер слишком большой для кода.");
+      throw Error("Roster is too large for a code.");
     return code;
   }
 
   function decode(text) {
     if (typeof text !== "string" || text.length > MAX_CODE_LENGTH)
-      throw Error("Код ростера слишком длинный.");
+      throw Error("Roster code is too long.");
     let code = text.trim();
-    if (!code) throw Error("Вставьте код ростера.");
+    if (!code) throw Error("Paste a roster code.");
     if (/^MCP\d+\./.test(code)) {
       if (!code.startsWith("MCP1."))
-        throw Error("Эта версия кода ростера пока не поддерживается.");
+        throw Error("This roster code version is not supported yet.");
       let value;
       try {
         if (!/^MCP1\.[A-Za-z0-9_-]+$/.test(code)) throw Error();
@@ -137,10 +137,10 @@ export function createRosterCodeCodec({
           ),
         );
       } catch {
-        throw Error("Код MCP Companion повреждён. Скопируйте его целиком.");
+        throw Error("MCP Companion code is corrupted. Copy the entire code.");
       }
       if (!Array.isArray(value) || value.length !== 5)
-        throw Error("В коде некорректный состав ростера.");
+        throw Error("Invalid roster contents in code.");
       const [name, affiliation, characters, tactics, crises] = value;
       return normalize({ name, affiliation, characters, tactics, crises });
     }
@@ -154,7 +154,7 @@ export function createRosterCodeCodec({
           throw Error();
         code = url.searchParams.get("mctCode") || "";
       } catch {
-        throw Error("Вставьте код ростера или ссылку Jarvis с mctCode.");
+        throw Error("Paste a roster code or a Jarvis link with mctCode.");
       }
     }
     const tokens = code.split(",").map((token) => token.trim());
@@ -163,13 +163,13 @@ export function createRosterCodeCodec({
       tokens.some((token) => !/^\d{8}$/.test(token))
     )
       throw Error(
-        "Код Jarvis — восемь цифр на карту, разделённых запятыми. Проверьте, что скопирован весь код.",
+        "A Jarvis code consists of comma-separated 8-digit card codes. Make sure the full code was copied.",
       );
     const unknown = tokens.filter((token) => !byCode.has(token));
     if (unknown.length)
-      throw Error("Неизвестные коды карт: " + [...new Set(unknown)].join(", "));
+      throw Error("Unknown card codes: " + [...new Set(unknown)].join(", "));
     const roster = {
-      name: "Ростер по коду",
+      name: "Imported Roster",
       affiliation: "",
       characters: [],
       tactics: [],
@@ -177,10 +177,10 @@ export function createRosterCodeCodec({
     };
     for (const token of tokens) {
       const item = byCode.get(token);
-      if (item.ambiguous) throw Error("Неоднозначный код карты: " + token);
+      if (item.ambiguous) throw Error("Ambiguous card code: " + token);
       if (item.unsupported)
         throw Error(
-          "Эта карта не поддерживается в составе ростера: " + item.name,
+          "This card is not supported in a roster: " + item.name,
         );
       roster[item.kind].push(item.slug);
     }

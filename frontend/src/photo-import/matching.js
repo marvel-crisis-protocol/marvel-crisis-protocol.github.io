@@ -153,7 +153,7 @@ function spansFrom(result) {
   return spans;
 }
 export function findPhotoCards(index, kind, result = {}, photoId = "photo") {
-  if (!PHOTO_KINDS.includes(kind)) throw Error("Неизвестный тип карт.");
+  if (!PHOTO_KINDS.includes(kind)) throw Error("Unknown card type.");
   const spans = spansFrom(result),
     hits = [];
   for (const span of spans) {
