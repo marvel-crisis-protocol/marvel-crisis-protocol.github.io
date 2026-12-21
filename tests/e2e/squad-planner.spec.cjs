@@ -30,10 +30,10 @@ test.beforeAll(async () => {
     return;
   }
   const app = express();
-  app.use("/mcp-companion", express.static(path.resolve(__dirname, "../..")));
+  app.use("/", express.static(path.resolve(__dirname, "../..")));
   server = http.createServer(app);
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  origin = `http://127.0.0.1:${server.address().port}/mcp-companion/`;
+  origin = `http://127.0.0.1:${server.address().port}/`;
 });
 test.afterAll(async () => {
   if (server) {

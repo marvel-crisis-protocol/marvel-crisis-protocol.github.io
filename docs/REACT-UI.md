@@ -4,7 +4,7 @@ The entire interactive application is native React JSX. One `createRoot` mounts 
 
 ## Source and build
 
-This repository is the source of truth. Install dependencies with `npm ci` in the root, build with `npm run build`, run domain/store/native-render tests with `npm test`, and browser tests with `npm run test:e2e` after `npx playwright install chromium`. `npm run serve` serves http://127.0.0.1:4173/mcp-companion/. The workspace lockfile is the root package-lock.json.
+This repository is the source of truth. Install dependencies with `npm ci` in the root, build with `npm run build`, run domain/store/native-render tests with `npm test`, and browser tests with `npm run test:e2e` after `npx playwright install chromium`. `npm run serve` serves http://127.0.0.1:4173/. The workspace lockfile is the root package-lock.json.
 
 `frontend/src` contains all application UI and state. Root battle-core, room-core, power-phase, map-geometry, tournament core/import and card-insight files are shared pure domain modules, bundled with the client. The large read-only artwork/layout/tournament snapshots load as separate relative assets. `react-ui.js` and hashed index URLs are generated. GitHub Pages serves the checked-in static build; no backend, Google account or runtime package CDN is required.
 

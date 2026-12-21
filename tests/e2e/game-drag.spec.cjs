@@ -25,12 +25,12 @@ test("drag keeps the grabbed point under the cursor at the movement limit", asyn
   writeFileSync(save, JSON.stringify(match));
   const app = express();
   app.use("/__mcp_game", gameRouter(save));
-  app.use("/mcp-companion", express.static(path.resolve(__dirname, "../..")));
+  app.use("/", express.static(path.resolve(__dirname, "../..")));
   const server = app.listen(0, "127.0.0.1");
   await new Promise((resolve) => server.once("listening", resolve));
   try {
     const origin = "http://127.0.0.1:" + server.address().port;
-    await page.goto(origin + "/mcp-companion/#screen=game");
+    await page.goto(origin + "/#screen=game");
     const board = page.locator(".game-board");
     await board.locator("image").waitFor();
     await board.scrollIntoViewIfNeeded();

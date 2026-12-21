@@ -43,7 +43,7 @@ def dispatch(payload):
             assert not remaining(runner.status['completed'])
             runner.write(state='ready_to_publish', stage='review', error=None)
         elif operation == 'finalize':
-            runner.finalize(payload['commit'], payload.get('origin', 'https://aslanator-toloka.github.io/mcp-companion/'))
+            runner.finalize(payload['commit'], payload.get('origin', 'https://marvel-crisis-protocol.github.io/'))
         else:
             raise ValueError('Unknown operation: '+operation)
         return {'run_dir': str(directory), 'state': runner.status['state']}

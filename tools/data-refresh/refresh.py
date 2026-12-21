@@ -217,7 +217,7 @@ def main():
     parser.add_argument('--scraper')
     parser.add_argument('--from-stage', choices=STAGES)
     parser.add_argument('--commit')
-    parser.add_argument('--origin', default='https://aslanator-toloka.github.io/mcp-companion/')
+    parser.add_argument('--origin', default='https://marvel-crisis-protocol.github.io/')
     args = parser.parse_args()
     directory = Path(args.run_dir).resolve()
     if args.action == 'start':

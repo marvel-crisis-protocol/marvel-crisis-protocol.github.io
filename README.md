@@ -1,6 +1,6 @@
 # MCP Companion
 
-[Open the app](https://aslanator-toloka.github.io/mcp-companion/).
+[Open the app](https://marvel-crisis-protocol.github.io/).
 
 Native React + MobX companion for Marvel Crisis Protocol: character/tactic/crisis cards, collection, boxes and wishlist, roster builder, tournament archive and local/direct multiplayer battles. Data lives in this browser; use **Данные → Экспорт JSON / Импорт JSON** for backups and device transfers. No Google account or backend is required.
 
@@ -21,14 +21,14 @@ npm run test:e2e
 npm run serve
 ```
 
-The local URL is http://127.0.0.1:4173/mcp-companion/. All UI and stores are in `frontend/src`; root pure domain modules are shared with tests. One root npm workspace lockfile pins React 19.3.1, MobX 7.1.0 and mobx-react-lite 5.1.0. Build scripts emit the production bundle and hash entry URLs. GitHub Pages publishes the checked-in root of main. [Architecture and verification](docs/REACT-UI.md).
+The local URL is http://127.0.0.1:4173/. All UI and stores are in `frontend/src`; root pure domain modules are shared with tests. One root npm workspace lockfile pins React 19.3.1, MobX 7.1.0 and mobx-react-lite 5.1.0. Build scripts emit the production bundle and hash entry URLs. GitHub Pages publishes the checked-in root of main. [Architecture and verification](docs/REACT-UI.md).
 
 Two-player battles use WebRTC DataChannel, a browser-hosted authority and manual invitation/answer exchange. There is no signaling, STUN or TURN service. Changes are sent immediately, with a full snapshot every 10 seconds. After reload exchange new connection texts for the saved room. Direct connectivity depends on browser/network permissions and Wi-Fi peer access; two physical iPads remain a manual test.
 
 ## Local Game
 
 Run `npm run build` and `npm run serve`, then open **Game** at
-[127.0.0.1:4173/mcp-companion](http://127.0.0.1:4173/mcp-companion/#screen=game).
+[127.0.0.1:4173](http://127.0.0.1:4173/#screen=game).
 The Avengers and Cabal roster presets use local card data for stat cards,
 mission rules, attacks, superpowers, and tactics. Game shows pending decisions
 from both sides, including attacks with multiple targets and reactions.

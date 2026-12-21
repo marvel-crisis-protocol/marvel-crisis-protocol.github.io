@@ -4,7 +4,7 @@ const fs = require("node:fs"),
   path = require("node:path");
 const fixture = require("../tests/helpers/remaining-ux.cjs");
 const base =
-  process.env.MCP_AUDIT_ORIGIN || "http://127.0.0.1:4173/mcp-companion/";
+  process.env.MCP_AUDIT_ORIGIN || "http://127.0.0.1:4173/";
 fs.mkdirSync("previews/acceptance", { recursive: true });
 (async () => {
   const browser = await chromium.launch();

@@ -3,7 +3,7 @@
 Вопрос: какая иерархия уменьшает перегруз и сохраняет быстрый доступ к игровым действиям?
 
 Запуск из `pages`: `npm run prototype`.
-URL: http://127.0.0.1:4186/mcp-companion/?prototype=ui&variant=A
+URL: http://127.0.0.1:4186/?prototype=ui&variant=A
 
 Один существующий маршрут приложения, два варианта через `variant=A|B`:
 
