@@ -156,6 +156,13 @@ test("print PDF dialog selects cards, pages or all cards and builds mirrored 2-s
     await expect(
       page.locator('#album-print-root [data-print-side="back"] [data-print-number]'),
     ).toHaveText(["#2", "#1"]);
+    // Verify empty print cells stay completely transparent (zero ink in dark theme too).
+    await page.emulateMedia({ media: "print" });
+    const emptyBg = await page
+      .locator('#album-print-root [data-print-side="front"] .album-print-blank')
+      .first()
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(emptyBg).toBe("rgba(0, 0, 0, 0)");
     // Generate an actual Chromium PDF and confirm it produces valid PDF bytes.
     const pdfBuffer = await page.pdf({
       format: "A4",

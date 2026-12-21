@@ -572,7 +572,7 @@ export const AlbumPrintSheet = observer(function AlbumPrintSheet() {
               ) : (
                 <div
                   key={"empty-" + idx}
-                  className="album-print-cell empty"
+                  className="album-print-cell album-print-blank"
                 />
               ),
             )}

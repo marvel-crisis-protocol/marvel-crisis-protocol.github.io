@@ -89,7 +89,7 @@
 .album-print-root.paper-letter .album-print-page{width:8.5in;height:11in}
 .album-print-grid{display:grid;grid-template-columns:repeat(3,62mm);grid-template-rows:repeat(3,89mm);gap:0}
 .album-print-cell{position:relative;width:62mm;height:89mm;box-sizing:border-box;overflow:hidden;outline:0.2mm dashed rgba(15,23,42,.35);outline-offset:-0.1mm;background:#fff}
-.album-print-cell.empty{background:transparent;outline:none}
+.album-print-cell.album-print-blank{background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important}
 .album-print-cell .gc-stage{margin:0}
 .album-print-cell .gc-card{border-radius:2.5mm}
 .album-print-badge{position:absolute;z-index:5;padding:0.8mm 2.2mm;border-radius:1.8mm;background:rgba(15,23,42,.92);color:#fff;border:0.35mm solid rgba(255,255,255,.85);font:800 9.5pt/1.1 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 0.5mm 1.5mm rgba(0,0,0,.35);pointer-events:none}
