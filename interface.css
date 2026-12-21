@@ -194,6 +194,9 @@ main {
   .stat-zoom-toggle {
     display: none;
   }
+  .stat-view-tools:not(:has(> :not(.stat-zoom-toggle))) {
+    display: none;
+  }
 }
 dialog {
   overscroll-behavior: contain;

@@ -78,3 +78,22 @@
 .sc-reference-character{width:min(900px,calc(100vw - 24px));padding:12px}
 .sc-reference-character .stat-card-viewer{margin:0}
 .sc-reference-dialog .gc-map{max-width:100%;height:auto}
+
+/* Clickable bottom-right peeled corner to flip card side (Healthy/Injured/Back). */
+.sc-side-corner{position:absolute;right:0;bottom:0;z-index:4;width:64px;height:64px;min-height:48px;padding:0;margin:0;border:0;border-radius:0;background:transparent;color:#fff;cursor:pointer;display:block;transform-origin:bottom right;transition:transform .16s ease}
+.sc-side-corner:hover{background:transparent;border-color:transparent;transform:scale(1.1)}
+.sc-side-corner:focus-visible{outline:3px solid #60a5fa;outline-offset:-3px;border-radius:10px 0 0 0}
+.sc-side-corner-art{display:block;width:100%;height:100%}
+.sc-corner-under{fill:#1d4ed8;transition:fill .16s ease}
+.sc-side-corner[data-target-face="injured"] .sc-corner-under{fill:#c2410c}
+.sc-side-corner[data-target-face="injured"]:hover .sc-corner-under{fill:#ea580c}
+.sc-side-corner[data-target-face="healthy"] .sc-corner-under{fill:#1d4ed8}
+.sc-side-corner[data-target-face="healthy"]:hover .sc-corner-under{fill:#2563eb}
+.sc-side-corner[data-target-face="back"] .sc-corner-under{fill:#2b4c7e}
+.sc-side-corner[data-target-face="back"]:hover .sc-corner-under{fill:#1d4ed8}
+.sc-corner-crease{fill:rgba(15,23,42,.26)}
+.sc-corner-flap-shadow{fill:rgba(15,23,42,.22)}
+.sc-corner-flap{fill:#f8fafc}
+.sc-injured~.sc-side-corner .sc-corner-flap{fill:#fff7ed}
+@media(max-width:600px){.sc-side-corner{width:48px;height:48px}}
+@media(prefers-reduced-motion:reduce){.sc-side-corner,.sc-corner-under{transition:none}.sc-side-corner:hover{transform:none}}

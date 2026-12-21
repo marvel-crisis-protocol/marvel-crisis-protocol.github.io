@@ -83,7 +83,7 @@ test("Noir skin layers are independent, persist, restore the original, and never
     await name.check();
     await background.check();
     await viewer
-      .getByRole("button", { name: "Injured", exact: true })
+      .getByRole("button", { name: "Switch to Injured side", exact: true })
       .click();
     await expect(viewer.locator(".sc-injured")).toBeVisible();
     await expect(name).toBeChecked();
@@ -91,7 +91,7 @@ test("Noir skin layers are independent, persist, restore the original, and never
     await page.reload();
     await expect(viewer.locator(".sc-injured")).toBeVisible();
     await viewer
-      .getByRole("button", { name: "Healthy", exact: true })
+      .getByRole("button", { name: "Switch to Healthy side", exact: true })
       .click();
     await expect(name).toBeChecked();
     await expect(background).toBeChecked();

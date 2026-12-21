@@ -161,6 +161,18 @@ test("native local battle: stable fighter DOM, conditions, red live stats, portr
   await expect(
     dialog.locator(".battle-fighter-strip .battle-character-portrait"),
   ).toHaveCount(2);
+  await expect(
+    dialog.getByRole("group", { name: "Card side", exact: true }),
+  ).toHaveCount(0);
+  await dialog
+    .getByRole("button", { name: "Switch to Injured side", exact: true })
+    .click();
+  await expect(dialog.locator(".sc-injured")).toBeVisible();
+  await expect(dialog.locator(".battle-card-preview-note")).toBeVisible();
+  await dialog
+    .getByRole("button", { name: "Switch to Healthy side", exact: true })
+    .click();
+  await expect(dialog.locator(".sc-healthy")).toBeVisible();
   await dialog
     .locator('.battle-condition-chip[data-card-condition="slow"]')
     .click();

@@ -129,7 +129,7 @@ function CharacterPage({ c, owned, inRoster, onOwned, onAdd, onBack, returnScree
         <button className="primary" onClick={onAdd}>{inRoster ? "Open roster" : "+ Add to roster"}<Icon name="arrow" size={17} /></button>
       </div>
     </div>
-    {error ? <p role="alert">{error}</p> : detail ? <StatSurface view={view}>
+    {error ? <p role="alert">{error}</p> : detail ? <StatSurface view={view} onSideSwitch={side => setFace(previous => ({ ...previous, side }))}>
       <StatControls view={view} onSwitch={(field, value) => setFace(previous => field === "form" ? { form: value, side: "front" } : { ...previous, side: value })} />
     </StatSurface> : <div className="empty-state" role="status">Loading card…</div>}
     <div className="native-card-source"><a href={c.sourceUrl} target="_blank" rel="noreferrer">Jarvis ↗</a></div>

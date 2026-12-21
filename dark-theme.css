@@ -60,12 +60,12 @@
 :root[data-theme="dark"] #app-root :is(a, .source-line a):not(:where(.sc-card *, .gc-card *)) {
   color: #a0c5ff;
 }
-:root[data-theme="dark"] #app-root button:not(:where(.sc-card *, .gc-card *)) {
+:root[data-theme="dark"] #app-root button:not(:where(.sc-card *, .gc-card *, .sc-side-corner)) {
   color: var(--ui-ink);
   border-color: var(--ui-border);
   background-color: var(--ui-surface);
 }
-:root[data-theme="dark"] #app-root button:hover:not(:where(.sc-card *, .gc-card *, :disabled)) {
+:root[data-theme="dark"] #app-root button:hover:not(:where(.sc-card *, .gc-card *, .sc-side-corner, :disabled)) {
   background-color: var(--ui-subtle);
   border-color: var(--ui-border-strong);
 }

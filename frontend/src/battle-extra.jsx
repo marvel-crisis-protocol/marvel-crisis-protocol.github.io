@@ -903,7 +903,10 @@ const FighterDetail = observer(function FighterDetail() {
               </button>
             </div>
           )}
-          <StatSurface view={view} />
+          <StatSurface
+            view={view}
+            onSideSwitch={(nextSide) => b.preview(form, nextSide)}
+          />
           <p className="stat-card-view-note">
             {live
               ? "Red highlights modified HP, stats, and costs. Hover over a value to see why."

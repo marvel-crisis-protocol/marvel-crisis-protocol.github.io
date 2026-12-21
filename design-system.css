@@ -162,7 +162,7 @@ body {
 }
 
 /* Command hierarchy: primary action, outlined action, quiet utility. */
-#app-root button:not(:where(.sc-card *, .gc-card *)) {
+#app-root button:not(:where(.sc-card *, .gc-card *, .sc-side-corner)) {
   box-shadow: none;
 }
 #app-root

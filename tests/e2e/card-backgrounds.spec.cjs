@@ -73,9 +73,24 @@ test("Jarvis textures load for Healthy, Injured, classic and grunt cards; custom
       path: path.resolve(__dirname, "../../previews/card-texture-healthy.png"),
       fullPage: false,
     });
-    await page
-      .getByRole("button", { name: "Injured", exact: true })
-      .click();
+    await expect(
+      page.getByRole("group", { name: "Card side", exact: true }),
+    ).toHaveCount(0);
+    const corner = page.getByRole("button", {
+      name: "Switch to Injured side",
+      exact: true,
+    });
+    const stageBox = await page.locator(".sc-card-stage").boundingBox();
+    const cornerBox = await corner.boundingBox();
+    expect(
+      Math.abs(cornerBox.x + cornerBox.width - (stageBox.x + stageBox.width)),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(
+        cornerBox.y + cornerBox.height - (stageBox.y + stageBox.height),
+      ),
+    ).toBeLessThanOrEqual(1);
+    await corner.click();
     await background("injured-2023.png", "2023");
     await expect
       .poll(() =>
@@ -94,7 +109,7 @@ test("Jarvis textures load for Healthy, Injured, classic and grunt cards; custom
     await open("shuri");
     await background("healthy-classic.png", "classic");
     await page
-      .getByRole("button", { name: "Injured", exact: true })
+      .getByRole("button", { name: "Switch to Injured side", exact: true })
       .click();
     await background("injured-classic.png", "classic");
     await page
@@ -103,7 +118,7 @@ test("Jarvis textures load for Healthy, Injured, classic and grunt cards; custom
     await open("hand-ninjas-grunts");
     await background("grunt.png", "grunt");
     await page
-      .getByRole("button", { name: "Back", exact: true })
+      .getByRole("button", { name: "Switch to Back side", exact: true })
       .click();
     await background("grunt.png", "grunt");
     await page

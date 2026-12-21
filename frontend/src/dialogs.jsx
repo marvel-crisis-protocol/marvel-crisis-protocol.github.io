@@ -92,7 +92,10 @@ const CharacterCard = observer(function CharacterCard() {
       </div>
     );
   return (
-    <StatSurface view={view}>
+    <StatSurface
+      view={view}
+      onSideSwitch={(side) => catalog.selectFace("side", side)}
+    >
       <StatControls view={view} onSwitch={catalog.selectFace} />
     </StatSurface>
   );

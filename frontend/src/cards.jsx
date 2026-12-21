@@ -355,7 +355,11 @@ function Art({ mode, image, fallback, name, settings = {} }) {
     </div>
   );
 }
-export const StatCard = observer(function StatCard({ view: v, cardControls }) {
+export const StatCard = observer(function StatCard({
+  view: v,
+  cardControls,
+  onSideSwitch,
+}) {
   const { slug, detail, form = 0, side = "front", battle } = v,
     character = catalog.byId.get(slug) || {},
     metadata = cardViews.metadata || {},
@@ -363,7 +367,24 @@ export const StatCard = observer(function StatCard({ view: v, cardControls }) {
     metrics = metadata.layout?.[slug]?.[form]?.[side] || {},
     sourceFace = side === "back" ? card?.backSide : card?.frontSide,
     artOnly = !sourceFace && metrics.art?.mode === "grunt",
-    face = sourceFace || (artOnly ? { type: "artwork" } : null);
+    face = sourceFace || (artOnly ? { type: "artwork" } : null),
+    reverseArt = metadata.layout?.[slug]?.[form]?.back?.art?.mode === "grunt",
+    canSwitchSide = !!(onSideSwitch && (card?.backSide || reverseArt)),
+    nextSide = side === "back" ? "front" : "back",
+    nextFace =
+      nextSide === "front"
+        ? card?.frontSide?.type === "injured"
+          ? "injured"
+          : "healthy"
+        : card?.backSide?.type === "injured"
+          ? "injured"
+          : "back",
+    nextLabel =
+      nextFace === "injured"
+        ? "Injured"
+        : nextFace === "healthy"
+          ? "Healthy"
+          : "Back";
   if (!card || !face)
     return (
       <div className="sc-unavailable" role="status">
@@ -542,6 +563,50 @@ export const StatCard = observer(function StatCard({ view: v, cardControls }) {
             {(side === "back" && card.secondSideArtist) || card.artist || ""}
           </footer>
         </article>
+        {canSwitchSide && (
+          <button
+            type="button"
+            className="sc-side-corner"
+            data-cv="side"
+            data-side={nextSide}
+            data-target-face={nextFace}
+            aria-label={`Switch to ${nextLabel} side`}
+            title={`Switch to ${nextLabel} side`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onSideSwitch(nextSide);
+            }}
+          >
+            <svg
+              className="sc-side-corner-art"
+              viewBox="0 0 64 64"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path className="sc-corner-under" d="M64 0 L64 64 L0 64 Z" />
+              <path className="sc-corner-crease" d="M64 0 L0 64 L7 64 L64 7 Z" />
+              <path
+                className="sc-corner-flap-shadow"
+                d="M64 0 C49 12, 36 18, 22 19 Q17 17, 19 22 C18 36, 12 49, 0 64 Z"
+              />
+              <path
+                className="sc-corner-flap"
+                d="M64 0 C50 14, 38 20, 24 21 Q19 19, 21 24 C20 38, 14 50, 0 64 Z"
+              />
+              <g
+                className="sc-corner-icon"
+                transform="translate(36 36)"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M3 7h14m-4-4 4 4-4 4M17 13H3m4-4-4 4 4 4" />
+              </g>
+            </svg>
+          </button>
+        )}
         {cardControls}
       </div>
       {card.erratas?.length > 0 && (
@@ -587,11 +652,7 @@ export const StatControls = observer(function StatControls({
   view: v,
   onSwitch,
 }) {
-  const card = v.form === 1 ? v.detail?.secondStatCard : v.detail?.statCard,
-    reverseArt =
-      cardViews.metadata?.layout?.[v.slug]?.[v.form]?.back?.art?.mode ===
-      "grunt",
-    skin = cardViews.metadata?.skins?.[v.slug],
+  const skin = cardViews.metadata?.skins?.[v.slug],
     layers = cardViews.layers.get(v.slug) || {},
     matching = skin && Number(skin.form || 0) === (v.form || 0),
     available = {
@@ -599,6 +660,7 @@ export const StatControls = observer(function StatControls({
       background: !!skin?.background,
       character: !!skin?.character?.[v.side || "front"],
     };
+  if (!v.detail?.secondStatCard && !matching) return null;
   const change = (field, value) => {
     onSwitch?.(field, value);
   };
@@ -628,21 +690,6 @@ export const StatControls = observer(function StatControls({
           {control("form", 1, formName(v.detail.secondStatCard), v.form === 1)}
         </div>
       )}
-      <div className="side-switch" role="group" aria-label="Card side">
-        {control(
-          "side",
-          "front",
-          card?.frontSide?.type === "injured" ? "Injured" : "Healthy",
-          v.side === "front",
-        )}
-        {(card?.backSide || reverseArt) &&
-          control(
-            "side",
-            "back",
-            card.backSide?.type === "injured" ? "Injured" : "Back",
-            v.side === "back",
-          )}
-      </div>
       {matching && (
         <fieldset className="stat-card-skin-controls">
           <legend>Artwork style · {skin.label || "Alternative"}</legend>
@@ -1239,15 +1286,17 @@ export const ConditionModal = observer(function ConditionModal() {
 });
 const ReferencedCharacter = observer(function ReferencedCharacter({ slug }) {
   const [error, setError] = useState(""),
-    [attempt, retry] = useState(0);
+    [attempt, retry] = useState(0),
+    [side, setSide] = useState("front");
   const detail = catalog.details.get(slug);
   const view = useMemo(
-    () => ({ key: "reference-" + slug, slug, detail, form: 0, side: "front" }),
-    [slug, detail],
+    () => ({ key: "reference-" + slug, slug, detail, form: 0, side }),
+    [slug, detail, side],
   );
   useEffect(() => {
     let active = true;
     setError("");
+    setSide("front");
     catalog.detail(slug).catch((e) => {
       if (active) setError(e.message);
     });
@@ -1262,7 +1311,7 @@ const ReferencedCharacter = observer(function ReferencedCharacter({ slug }) {
       </p>
     );
   return detail ? (
-    <StatSurface view={view} />
+    <StatSurface view={view} onSideSwitch={setSide} />
   ) : (
     <p role="status">Loading card…</p>
   );
@@ -1327,6 +1376,7 @@ export const StatSurface = observer(function StatSurface({
   view,
   children,
   cardControls,
+  onSideSwitch,
 }) {
   const ref = useRef(null),
     layers = cardViews.layers.get(view.slug);
@@ -1368,7 +1418,11 @@ export const StatSurface = observer(function StatSurface({
         </p>
       )}
       <div className="stat-card-surface">
-        <StatCard view={view} cardControls={cardControls} />
+        <StatCard
+          view={view}
+          cardControls={cardControls}
+          onSideSwitch={onSideSwitch}
+        />
       </div>
     </section>
   );

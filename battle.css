@@ -54,6 +54,7 @@
 .battle-character-heading{padding:17px 20px 10px;margin:0;flex:none;align-items:center;gap:8px 14px;flex-wrap:wrap}
 .battle-character-heading>div:first-child{flex:1;min-width:100px}
 .battle-card-header-controls{flex:none;max-width:100%}
+.battle-card-header-controls:empty{display:none}
 .battle-card-header-controls .stat-card-controls{margin:0;justify-content:flex-end;gap:5px}
 .battle-card-header-controls .stat-card-controls button{font-size:11px;min-height:30px;padding:4px 8px}
 .battle-character-heading>.close{flex:none;margin-left:0}
