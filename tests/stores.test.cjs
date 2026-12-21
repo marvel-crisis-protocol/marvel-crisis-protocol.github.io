@@ -326,3 +326,73 @@ test("tactics album reflects local collection boxes, loose tactics, and frozen p
     assert.throws(() => validate({ ...base, looseTactics: bad }, chars));
   }
 });
+
+test("album store persists 2x2..4x4 layout and manages card, page, and all-card print selections", async () => {
+  const lib = await library(),
+    { PurchaseStore } = await import("../frontend/src/stores/purchases.js"),
+    { AlbumStore } = await import("../frontend/src/stores/album.js"),
+    rawCards = JSON.parse(fs.readFileSync("data/roster-cards.json")).tactics,
+    cardBySlug = new Map(rawCards.map((c) => [c.slug, c])),
+    purchases = new PurchaseStore(lib),
+    mem = new Map(),
+    storage = {
+      getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+      setItem: (k, v) => mem.set(k, v),
+    };
+  purchases.load(sets);
+  lib.togglePurchased("CP01");
+  const album = new AlbumStore(
+    lib,
+    purchases,
+    { cards: { tactics: rawCards }, card: (_, slug) => cardBySlug.get(slug) },
+    { rows: catalog.characters },
+    storage,
+  );
+  assert.equal(album.cols, 4);
+  assert.equal(album.rows, 2);
+  assert.equal(album.pocketsPerPage, 8);
+  // Switch to 2x2 (4 per page) and verify persistence + clamping.
+  album.setPage(2);
+  const firstOnPage2 = album.pageSlots[0].number;
+  album.setLayout(2, 2);
+  assert.equal(album.pocketsPerPage, 4);
+  assert.equal(album.page, Math.ceil(firstOnPage2 / 4));
+  // Reloading store restores 2x2 layout.
+  const reloaded = new AlbumStore(
+    lib,
+    purchases,
+    { cards: { tactics: rawCards }, card: (_, slug) => cardBySlug.get(slug) },
+    { rows: catalog.characters },
+    storage,
+  );
+  assert.equal(reloaded.cols, 2);
+  assert.equal(reloaded.rows, 2);
+  // Switch to 4x4 (16 per page).
+  album.setLayout(4, 4);
+  assert.equal(album.pocketsPerPage, 16);
+  // Out-of-range values are ignored.
+  album.setLayout(1, 5);
+  assert.equal(album.cols, 4);
+  assert.equal(album.rows, 4);
+  // Print selection: open pre-selects current page, togglePage/toggleCard/all/clear work.
+  album.setLayout(2, 2);
+  album.setPage(1);
+  album.openPrint();
+  assert.equal(album.selectedPrintSlots.length, 4);
+  album.togglePrintPage(2);
+  assert.equal(album.selectedPrintSlots.length, 8);
+  album.togglePrintCard(album.slots[0].number);
+  assert.equal(album.selectedPrintSlots.length, 7);
+  album.selectAllPrint();
+  assert.equal(album.selectedPrintSlots.length, album.printableSlots.length);
+  album.clearPrint();
+  assert.equal(album.selectedPrintSlots.length, 0);
+  assert.equal(album.startPrint(), false);
+  // Start print builds alternating front/back sheets.
+  album.selectCurrentPagePrint();
+  assert.equal(album.startPrint(), true);
+  assert.equal(album.printJob.pages.length, 2);
+  assert.equal(album.printJob.pages[0].side, "front");
+  assert.equal(album.printJob.pages[1].side, "back");
+  assert.equal(album.printJob.showNumbers, true);
+});

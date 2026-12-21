@@ -30,7 +30,7 @@ import {
   Screen,
 } from "./shell.jsx";
 import { ConnectedPurchases, ConnectedBoxDetail } from "./purchases.jsx";
-import { AlbumWorkspace } from "./album.jsx";
+import { AlbumWorkspace, AlbumPrintModal, AlbumPrintSheet } from "./album.jsx";
 // Persistent JSX shell; feature stores own state and route visibility.
 export const StaticShell = memo(function StaticShell() {
   return (
@@ -121,6 +121,8 @@ export const StaticShell = memo(function StaticShell() {
       <RuleReferenceModal />
       <PeerModal />
       <PhotoImportModal />
+      <AlbumPrintModal />
+      <AlbumPrintSheet />
     </>
   );
 });

@@ -2,11 +2,20 @@ import React, { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { album, library, ui, actions } from "./stores/index.js";
 import {
-  ALBUM_POCKETS,
+  ALBUM_LAYOUTS,
   ALBUM_SHEETS,
   artUrl,
+  matchesQuery,
   pageLabel,
 } from "./tactics-album.js";
+import {
+  PRINT_PER_SHEET,
+  groupSlotsByPage,
+  waitForPrintAssets,
+} from "./album-print.js";
+import { GameCard } from "./cards.jsx";
+import { fitNativeGameCards } from "./card-layout.js";
+import { useDialogBackdrop } from "./dialog-backdrop.js";
 import { count } from "./common.jsx";
 function AlbumCard({ slot, compact = false }) {
   const [failed, setFailed] = useState(false);
@@ -204,8 +213,13 @@ const AlbumPage = observer(function AlbumPage() {
           </button>
         </div>
       </div>
-      <div className="album-pockets">
-        {Array.from({ length: ALBUM_POCKETS }, (_, i) => {
+      <div
+        className="album-pockets"
+        data-album-cols={album.cols}
+        data-album-rows={album.rows}
+        style={{ "--album-cols": album.cols, "--album-rows": album.rows }}
+      >
+        {Array.from({ length: album.pocketsPerPage }, (_, i) => {
           const slot = slots.find((s) => s.pocket === i + 1);
           return slot ? (
             <button
@@ -254,9 +268,323 @@ const AlbumPage = observer(function AlbumPage() {
     </section>
   );
 });
+const PrintPageGroup = observer(function PrintPageGroup({ page, slots, filter }) {
+  const visible = filter
+    ? slots.filter(
+        (s) =>
+          matchesQuery(s.searchText || s.name, filter) ||
+          String(s.number) === filter.replace(/^#/, "").trim(),
+      )
+    : slots;
+  const selectedInPage = slots.filter((s) =>
+      album.printSelected.has(s.number),
+    ).length,
+    allChecked = slots.length > 0 && selectedInPage === slots.length,
+    someChecked = selectedInPage > 0 && selectedInPage < slots.length,
+    checkboxRef = useRef(null);
+  useEffect(() => {
+    if (checkboxRef.current) checkboxRef.current.indeterminate = someChecked;
+  }, [someChecked]);
+  if (!visible.length) return null;
+  return (
+    <section
+      className="album-print-group"
+      data-print-page-group={page}
+    >
+      <label className="album-print-page-toggle">
+        <input
+          ref={checkboxRef}
+          type="checkbox"
+          data-print-page={page}
+          checked={allChecked}
+          onChange={() => album.togglePrintPage(page)}
+        />
+        <span>
+          <strong>Page {page}</strong>
+          <small>{pageLabel(page)}</small>
+        </span>
+        <span className="album-print-page-count">
+          {selectedInPage}/{slots.length}
+        </span>
+      </label>
+      <div className="album-print-card-list">
+        {visible.map((slot) => (
+          <label
+            key={slot.number}
+            className={
+              "album-print-card-option" +
+              (album.printSelected.has(slot.number) ? " checked" : "")
+            }
+          >
+            <input
+              type="checkbox"
+              data-print-card={slot.number}
+              checked={album.printSelected.has(slot.number)}
+              onChange={() => album.togglePrintCard(slot.number)}
+            />
+            <span className="album-print-card-num">#{slot.number}</span>
+            <span className="album-print-card-title">{slot.name}</span>
+          </label>
+        ))}
+      </div>
+    </section>
+  );
+});
+export const AlbumPrintModal = observer(function AlbumPrintModal() {
+  const ref = useRef(null),
+    backdrop = useDialogBackdrop(album.closePrint),
+    open = album.printOpen;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (open && !el.open) el.showModal();
+    else if (!open && el.open) el.close();
+  }, [open]);
+  const printable = album.printableSlots,
+    selected = album.selectedPrintSlots,
+    sheets = Math.ceil(selected.length / PRINT_PER_SHEET),
+    pageGroups = groupSlotsByPage(printable),
+    loading = album.printJob?.status === "loading",
+    currentPageCards = album.pageSlots.filter((s) => s.card).length,
+    filter = album.printFilter.trim();
+  return (
+    <dialog
+      {...backdrop}
+      ref={ref}
+      id="album-print-dialog"
+      className="album-print-dialog"
+      aria-labelledby="album-print-title"
+      onClose={(e) => {
+        if (!e.currentTarget.open && album.printOpen) album.closePrint();
+      }}
+    >
+      {open && (
+        <div className="album-print-shell">
+          <div className="album-print-head">
+            <div>
+              <h2 id="album-print-title">Print Tactics Cards (2-Sided PDF)</h2>
+              <p className="album-print-summary" data-print-summary>
+                {selected.length
+                  ? `${count(selected.length, "card", "cards")} · ${count(sheets, "sheet", "sheets")} (${sheets * 2} PDF pages, 3×3 per sheet)`
+                  : "Select cards, pages, or all cards to print"}
+              </p>
+            </div>
+            <button
+              type="button"
+              className="close"
+              aria-label="Close print dialog"
+              onClick={album.closePrint}
+            >
+              ×
+            </button>
+          </div>
+          <div className="album-print-controls">
+            <div className="album-print-quick">
+              <button
+                type="button"
+                data-print-select="all"
+                onClick={album.selectAllPrint}
+              >
+                All cards ({printable.length})
+              </button>
+              <button
+                type="button"
+                data-print-select="page"
+                disabled={!currentPageCards}
+                onClick={album.selectCurrentPagePrint}
+              >
+                Page {album.page} ({currentPageCards})
+              </button>
+              <button
+                type="button"
+                data-print-select="none"
+                disabled={!selected.length}
+                onClick={album.clearPrint}
+              >
+                Clear
+              </button>
+            </div>
+            <input
+              type="search"
+              className="album-print-filter"
+              placeholder="Filter cards by name, character, or #…"
+              aria-label="Filter printable cards"
+              value={album.printFilter}
+              onChange={(e) => album.setPrintFilter(e.target.value)}
+            />
+            <div className="album-print-options">
+              <label>
+                <span>Paper</span>
+                <select
+                  aria-label="Paper size"
+                  value={album.printPaper}
+                  onChange={(e) => album.setPrintPaper(e.target.value)}
+                >
+                  <option value="a4">A4 (210 × 297 mm)</option>
+                  <option value="letter">US Letter (8.5 × 11 in)</option>
+                </select>
+              </label>
+              <label>
+                <span>2-sided flip</span>
+                <select
+                  aria-label="Duplex flip edge"
+                  value={album.printFlip}
+                  onChange={(e) => album.setPrintFlip(e.target.value)}
+                >
+                  <option value="long">Long edge (standard)</option>
+                  <option value="short">Short edge</option>
+                </select>
+              </label>
+              <label className="album-print-check">
+                <input
+                  type="checkbox"
+                  data-print-numbers
+                  checked={album.printNumbers}
+                  onChange={(e) => album.setPrintNumbers(e.target.checked)}
+                />
+                <span>Show album # on cards</span>
+              </label>
+            </div>
+          </div>
+          <div className="album-print-body">
+            {pageGroups.map((group) => (
+              <PrintPageGroup
+                key={group.page}
+                page={group.page}
+                slots={group.slots}
+                filter={filter}
+              />
+            ))}
+          </div>
+          <div className="album-print-foot">
+            <p className="album-print-tip">
+              In the print dialog choose <strong>Save as PDF</strong> (or print
+              double-sided, flip on{" "}
+              {album.printFlip === "short" ? "short" : "long"} edge, 100% scale,
+              background graphics on).
+            </p>
+            <div className="album-print-foot-actions">
+              <button type="button" onClick={album.closePrint}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="primary"
+                data-action="album-print-confirm"
+                disabled={!selected.length || loading}
+                onClick={album.startPrint}
+              >
+                {loading ? "Preparing PDF…" : "Print / Save PDF"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </dialog>
+  );
+});
+export const AlbumPrintSheet = observer(function AlbumPrintSheet() {
+  const job = album.printJob,
+    rootRef = useRef(null);
+  useEffect(() => {
+    if (!job || job.status !== "loading") return;
+    let cancelled = false;
+    (async () => {
+      await waitForPrintAssets(rootRef.current);
+      if (cancelled) return;
+      if (rootRef.current) fitNativeGameCards(rootRef.current);
+      album.markPrintReady();
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [job]);
+  useEffect(() => {
+    if (!job || job.status !== "ready") return;
+    document.body.classList.add("album-printing");
+    let frame1 = 0,
+      frame2 = 0,
+      cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      document.body.classList.remove("album-printing");
+      window.removeEventListener("afterprint", cleanup);
+      album.finishPrint();
+    };
+    window.addEventListener("afterprint", cleanup);
+    frame1 = requestAnimationFrame(() => {
+      if (rootRef.current) fitNativeGameCards(rootRef.current);
+      frame2 = requestAnimationFrame(() => {
+        window.print();
+      });
+    });
+    return () => {
+      cancelAnimationFrame(frame1);
+      cancelAnimationFrame(frame2);
+      document.body.classList.remove("album-printing");
+      window.removeEventListener("afterprint", cleanup);
+    };
+  }, [job]);
+  if (!job) return null;
+  const pageSize = job.paper === "letter" ? "letter portrait" : "A4 portrait";
+  return (
+    <div
+      id="album-print-root"
+      ref={rootRef}
+      className={"album-print-root paper-" + job.paper}
+      data-print-status={job.status}
+      aria-hidden="true"
+    >
+      <style>{`@media print { @page { size: ${pageSize}; margin: 0; } }`}</style>
+      {job.pages.map((p) => (
+        <section
+          key={`${p.sheet}-${p.side}`}
+          className={`album-print-page ${p.side}`}
+          data-print-sheet={p.sheet}
+          data-print-side={p.side}
+        >
+          <div className="album-print-grid">
+            {p.cells.map((slot, idx) =>
+              slot ? (
+                <div
+                  key={slot.number}
+                  className="album-print-cell"
+                  data-print-cell={slot.number}
+                >
+                  <GameCard
+                    card={slot.card}
+                    kind="tactics"
+                    side={p.side}
+                    artUrl={slot.art}
+                    corner={
+                      job.showNumbers ? (
+                        <span
+                          className={"album-print-badge " + p.side}
+                          data-print-number={slot.number}
+                        >
+                          #{slot.number}
+                        </span>
+                      ) : null
+                    }
+                  />
+                </div>
+              ) : (
+                <div
+                  key={"empty-" + idx}
+                  className="album-print-cell empty"
+                />
+              ),
+            )}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+});
 export const AlbumWorkspace = observer(function AlbumWorkspace() {
   const total = album.slots.length,
-    overflow = total > ALBUM_POCKETS * ALBUM_SHEETS * 2;
+    overflow = total > album.pocketsPerPage * ALBUM_SHEETS * 2;
   return (
     <>
       <div className="heading">
@@ -265,13 +593,45 @@ export const AlbumWorkspace = observer(function AlbumWorkspace() {
           <h1>Tactics Album</h1>
           <p>
             Your numbered Team Tactics binder: {ALBUM_SHEETS} double-sided
-            sheets with {ALBUM_POCKETS} pockets each.
+            sheets with {album.pocketsPerPage} pockets each ({album.cols}×
+            {album.rows}).
           </p>
         </div>
-        <span className="stage-label">
-          {count(total, "card", "cards")} · {album.usedPages} of{" "}
-          {ALBUM_SHEETS * 2} pp.
-        </span>
+        <div className="album-heading-actions">
+          <span className="stage-label">
+            {count(total, "card", "cards")} · {album.usedPages} of{" "}
+            {ALBUM_SHEETS * 2} pp.
+          </span>
+          <div className="album-action-row">
+            <label className="album-layout-control">
+              <span>Layout</span>
+              <select
+                id="album-layout"
+                aria-label="Album page layout"
+                value={`${album.cols}x${album.rows}`}
+                onChange={(e) => {
+                  const [c, r] = e.target.value.split("x").map(Number);
+                  album.setLayout(c, r);
+                }}
+              >
+                {ALBUM_LAYOUTS.map(({ cols, rows }) => (
+                  <option key={`${cols}x${rows}`} value={`${cols}x${rows}`}>
+                    {cols}×{rows} ({cols * rows}/page)
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              className="album-print-btn"
+              data-action="album-print"
+              disabled={!album.printableSlots.length}
+              onClick={album.openPrint}
+            >
+              Print PDF
+            </button>
+          </div>
+        </div>
       </div>
       {!ui.ready ? null : !total ? (
         <>

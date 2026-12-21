@@ -1,22 +1,52 @@
-import { makeAutoObservable } from "mobx";
+import { makeAutoObservable, observable, observableRef } from "mobx";
 import {
+  ALBUM_DEFAULT_COLS,
+  ALBUM_DEFAULT_ROWS,
   ALBUM_PAGES,
-  ALBUM_POCKETS,
+  clampGridDim,
   collectTactics,
   formatAlbumNumbers,
   matchesQuery,
   numberAlbum,
   searchAlbum,
 } from "../tactics-album.js";
+import { buildPrintSheets } from "../album-print.js";
+const LAYOUT_KEY = "mcp-companion-album-layout-v1";
+function readLayout(storage) {
+  try {
+    const raw = storage?.getItem?.(LAYOUT_KEY);
+    if (!raw) return { cols: ALBUM_DEFAULT_COLS, rows: ALBUM_DEFAULT_ROWS };
+    const parsed = JSON.parse(raw);
+    return {
+      cols: clampGridDim(parsed?.cols, ALBUM_DEFAULT_COLS),
+      rows: clampGridDim(parsed?.rows, ALBUM_DEFAULT_ROWS),
+    };
+  } catch {
+    return { cols: ALBUM_DEFAULT_COLS, rows: ALBUM_DEFAULT_ROWS };
+  }
+}
 export class AlbumStore {
   page = 1;
   query = "";
   highlight = null;
-  constructor(library, purchases, rosters, catalog) {
+  cols = ALBUM_DEFAULT_COLS;
+  rows = ALBUM_DEFAULT_ROWS;
+  printOpen = false;
+  printSelected = observable.set([], { deep: false });
+  printPaper = "a4";
+  printFlip = "long";
+  printNumbers = true;
+  printFilter = "";
+  printJob = null;
+  constructor(library, purchases, rosters, catalog, storage = null) {
     this.library = library;
     this.purchases = purchases;
     this.rosters = rosters;
     this.catalog = catalog;
+    this.storage = storage;
+    const saved = readLayout(storage);
+    this.cols = saved.cols;
+    this.rows = saved.rows;
     makeAutoObservable(
       this,
       {
@@ -24,9 +54,34 @@ export class AlbumStore {
         purchases: false,
         rosters: false,
         catalog: false,
+        storage: false,
+        printJob: observableRef,
       },
       { autoBind: true },
     );
+  }
+  get pocketsPerPage() {
+    return this.cols * this.rows;
+  }
+  setLayout(cols, rows) {
+    const nextCols = clampGridDim(cols, this.cols),
+      nextRows = clampGridDim(rows, this.rows);
+    if (nextCols === this.cols && nextRows === this.rows) return;
+    const anchor = this.pageSlots[0]?.number || null;
+    this.cols = nextCols;
+    this.rows = nextRows;
+    try {
+      this.storage?.setItem?.(
+        LAYOUT_KEY,
+        JSON.stringify({ cols: nextCols, rows: nextRows }),
+      );
+    } catch {}
+    if (anchor != null) {
+      this.page = Math.ceil(anchor / this.pocketsPerPage);
+    } else {
+      this.page = Math.min(this.lastPage, Math.max(1, this.page));
+    }
+    this.highlight = null;
   }
   collect(includeManual = true) {
     return collectTactics(
@@ -47,8 +102,8 @@ export class AlbumStore {
     // Hand-entered box contents arrived after album numbers existed: never let them reshuffle a first layout.
     const order = this.library.albumOrder.length
       ? this.library.albumOrder
-      : numberAlbum(this.collect(false)).order;
-    return numberAlbum(this.collect(), order);
+      : numberAlbum(this.collect(false), [], this.pocketsPerPage).order;
+    return numberAlbum(this.collect(), order, this.pocketsPerPage);
   }
   get slots() {
     return this.layout.slots;
@@ -114,7 +169,7 @@ export class AlbumStore {
   }
   get usedPages() {
     return this.slots.length
-      ? Math.ceil(this.layout.order.length / ALBUM_POCKETS)
+      ? Math.ceil(this.layout.order.length / this.pocketsPerPage)
       : 0;
   }
   get lastPage() {
@@ -133,5 +188,78 @@ export class AlbumStore {
     this.query = "";
     this.page = slot.page;
     this.highlight = number;
+  }
+  get printableSlots() {
+    return this.slots.filter((s) => s.card);
+  }
+  get selectedPrintSlots() {
+    return this.printableSlots.filter((s) => this.printSelected.has(s.number));
+  }
+  openPrint() {
+    this.printOpen = true;
+    this.printFilter = "";
+    const pageCards = this.pageSlots.filter((s) => s.card);
+    const initial = pageCards.length ? pageCards : this.printableSlots;
+    this.printSelected.replace(initial.map((s) => s.number));
+  }
+  closePrint() {
+    this.printOpen = false;
+    if (this.printJob?.status === "loading") this.printJob = null;
+  }
+  togglePrintCard(number) {
+    if (this.printSelected.has(number)) this.printSelected.delete(number);
+    else this.printSelected.add(number);
+  }
+  togglePrintPage(page) {
+    const cards = this.printableSlots.filter((s) => s.page === page);
+    const allChecked =
+      cards.length > 0 && cards.every((s) => this.printSelected.has(s.number));
+    for (const s of cards) {
+      if (allChecked) this.printSelected.delete(s.number);
+      else this.printSelected.add(s.number);
+    }
+  }
+  selectAllPrint() {
+    this.printSelected.replace(this.printableSlots.map((s) => s.number));
+  }
+  selectCurrentPagePrint() {
+    this.printSelected.replace(
+      this.pageSlots.filter((s) => s.card).map((s) => s.number),
+    );
+  }
+  clearPrint() {
+    this.printSelected.clear();
+  }
+  setPrintPaper(paper) {
+    if (paper === "a4" || paper === "letter") this.printPaper = paper;
+  }
+  setPrintFlip(flip) {
+    if (flip === "long" || flip === "short") this.printFlip = flip;
+  }
+  setPrintNumbers(value) {
+    this.printNumbers = Boolean(value);
+  }
+  setPrintFilter(query) {
+    this.printFilter = query;
+  }
+  startPrint() {
+    const chosen = this.selectedPrintSlots;
+    if (!chosen.length) return false;
+    const pages = buildPrintSheets(chosen, { flipEdge: this.printFlip });
+    this.printJob = {
+      pages,
+      paper: this.printPaper,
+      showNumbers: this.printNumbers,
+      status: "loading",
+    };
+    return true;
+  }
+  markPrintReady() {
+    if (!this.printJob) return;
+    this.printJob = { ...this.printJob, status: "ready" };
+    this.printOpen = false;
+  }
+  finishPrint() {
+    this.printJob = null;
   }
 }

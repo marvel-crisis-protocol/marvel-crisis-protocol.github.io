@@ -1068,10 +1068,12 @@ export const GameCard = observer(function GameCard({
   kind,
   side = "front",
   corner,
+  artUrl,
 }) {
   const ref = useRef(null),
     data = cardViews.metadata?.game || {},
-    visual = data[kind]?.[card.slug] || {},
+    baseVisual = data[kind]?.[card.slug] || {},
+    visual = artUrl ? { ...baseVisual, artUrl } : baseVisual,
     legacy = kind === "crises" && visual.template === "2019",
     width = kind === "tactics" ? 446 : legacy ? 384 : 459,
     height = kind === "tactics" ? 640 : legacy ? 640 : 750;

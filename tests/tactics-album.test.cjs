@@ -1,8 +1,9 @@
 const { test } = require("node:test"),
   assert = require("node:assert/strict");
-let A;
+let A, P;
 test.before(async () => {
   A = await import("../frontend/src/tactics-album.js");
+  P = await import("../frontend/src/album-print.js");
 });
 const characters = [
   { slug: "carnage", name: "Carnage", affiliations: [{ name: "Spider Foes" }, { name: "Cabal" }] },
@@ -98,4 +99,62 @@ test("formatAlbumNumbers compacts runs of three or more consecutive numbers", ()
   assert.equal(A.formatAlbumNumbers([18, 19]), "18, 19");
   assert.equal(A.formatAlbumNumbers([185, 186, 187, 188, 189]), "185–189");
   assert.equal(A.formatAlbumNumbers([3, 18, 19, 40, 41, 42, 99]), "3, 18, 19, 40–42, 99");
+});
+test("numberAlbum reflows pages and pockets for custom grid sizes from 2x2 to 4x4 without changing numbers", () => {
+  boxes.G = {
+    name: "Grid",
+    tactics: Array.from({ length: 17 }, (_, i) => ({
+      slug: "dig-in",
+      name: "Dig In",
+      amount: 1,
+      artwork: "grid-" + String(i + 1).padStart(2, "0"),
+    })),
+  };
+  const sorted = A.collectTactics(["G"], (c) => boxes[c], (s) => cards[s], characters);
+  const g2x2 = A.numberAlbum(sorted, [], 4).slots;
+  assert.deepEqual(
+    [g2x2[0], g2x2[3], g2x2[4], g2x2[16]].map((s) => [s.number, s.page, s.pocket]),
+    [[1, 1, 1], [4, 1, 4], [5, 2, 1], [17, 5, 1]],
+  );
+  const g4x4 = A.numberAlbum(sorted, [], 16).slots;
+  assert.deepEqual(
+    [g4x4[0], g4x4[15], g4x4[16]].map((s) => [s.number, s.page, s.pocket]),
+    [[1, 1, 1], [16, 1, 16], [17, 2, 1]],
+  );
+});
+test("buildPrintSheets creates alternating front/back 3x3 pages mirrored for long-edge and short-edge duplex", () => {
+  const slots = [5, 2, 1, 10, 4, 3, 6, 7, 8, 9, 11].map((n) => ({ number: n, name: "Card " + n }));
+  const longPages = P.buildPrintSheets(slots, { flipEdge: "long" });
+  assert.equal(longPages.length, 4);
+  // Sheet 1 front: 1..9 in order
+  assert.deepEqual(
+    longPages[0].cells.map((c) => c?.number ?? null),
+    [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  );
+  // Sheet 1 back (long-edge): each row reversed horizontally
+  assert.deepEqual(
+    longPages[1].cells.map((c) => c?.number ?? null),
+    [3, 2, 1, 6, 5, 4, 9, 8, 7],
+  );
+  // Sheet 2 front: 10, 11 + 7 empty cells
+  assert.deepEqual(
+    longPages[2].cells.map((c) => c?.number ?? null),
+    [10, 11, null, null, null, null, null, null, null],
+  );
+  // Sheet 2 back (long-edge): empty cell on left, 11 in middle, 10 on right
+  assert.deepEqual(
+    longPages[3].cells.map((c) => c?.number ?? null),
+    [null, 11, 10, null, null, null, null, null, null],
+  );
+  // Short-edge: rows reversed vertically, columns preserved
+  const shortPages = P.buildPrintSheets(slots.slice(0, 2), { flipEdge: "short" });
+  assert.deepEqual(
+    shortPages[0].cells.map((c) => c?.number ?? null),
+    [2, 5, null, null, null, null, null, null, null],
+  );
+  assert.deepEqual(
+    shortPages[1].cells.map((c) => c?.number ?? null),
+    [null, null, null, null, null, null, 2, 5, null],
+  );
+  assert.deepEqual(P.buildPrintSheets([]), []);
 });

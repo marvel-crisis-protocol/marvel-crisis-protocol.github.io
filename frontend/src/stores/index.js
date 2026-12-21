@@ -36,7 +36,13 @@ export const photoImport = new PhotoImportStore({
   ui,
 });
 export const map = new MapStore(battle, catalog, ui);
-export const album = new AlbumStore(library, purchases, rosters, catalog);
+export const album = new AlbumStore(
+  library,
+  purchases,
+  rosters,
+  catalog,
+  window.localStorage,
+);
 export const releases = new ReleaseStore();
 export const actions = new Proxy(
   {},

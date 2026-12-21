@@ -1,7 +1,26 @@
 // Physical binder for owned Team Tactics: one slot per printed card from purchased boxes.
 export const ALBUM_SHEETS = 20,
-  ALBUM_POCKETS = 8,
+  ALBUM_MIN_GRID = 2,
+  ALBUM_MAX_GRID = 4,
+  ALBUM_DEFAULT_COLS = 4,
+  ALBUM_DEFAULT_ROWS = 2,
+  ALBUM_POCKETS = ALBUM_DEFAULT_COLS * ALBUM_DEFAULT_ROWS,
   ALBUM_PAGES = ALBUM_SHEETS * 2;
+export const ALBUM_LAYOUTS = [
+  { cols: 2, rows: 2 },
+  { cols: 3, rows: 2 },
+  { cols: 4, rows: 2 },
+  { cols: 2, rows: 3 },
+  { cols: 3, rows: 3 },
+  { cols: 4, rows: 3 },
+  { cols: 2, rows: 4 },
+  { cols: 3, rows: 4 },
+  { cols: 4, rows: 4 },
+];
+export const clampGridDim = (value, fallback) => {
+  const n = Math.trunc(Number(value));
+  return n >= ALBUM_MIN_GRID && n <= ALBUM_MAX_GRID ? n : fallback;
+};
 export const GENERAL_GROUP = "General Cards";
 const ART_HOST = "https://d15s9aja3f2wkq.cloudfront.net/card_backs/";
 export const artUrl = (art) => (art ? ART_HOST + encodeURIComponent(art) + ".png" : "");
@@ -150,29 +169,41 @@ export function collectTactics(codes, box, card, characters, loose = []) {
  * Numbers follow the saved order; cards not in it yet go to the end (in canonical order),
  * so existing pockets never move. Saved keys that are no longer owned leave empty pockets.
  */
-export function numberAlbum(sorted, order = []) {
-  const known = new Set(order),
+export function numberAlbum(sorted, order = [], pocketsPerPage = ALBUM_POCKETS) {
+  const perPage = Math.max(1, Number(pocketsPerPage) || ALBUM_POCKETS),
+    known = new Set(order),
     added = sorted.map((s) => s.key).filter((k) => !known.has(k)),
     full = [...order, ...added],
     index = new Map(full.map((k, i) => [k, i + 1]));
   const slots = sorted
     .map((s) => {
       const number = index.get(s.key),
-        page = Math.ceil(number / ALBUM_POCKETS);
+        page = Math.ceil(number / perPage);
       return {
         ...s,
         number,
         page,
         sheet: Math.ceil(page / 2),
         side: page % 2 ? "A" : "B",
-        pocket: ((number - 1) % ALBUM_POCKETS) + 1,
+        pocket: ((number - 1) % perPage) + 1,
       };
     })
     .sort((a, b) => a.number - b.number);
   return { slots, order: full, added };
 }
-export function buildTacticsAlbum(codes, box, card, characters, order = []) {
-  return numberAlbum(collectTactics(codes, box, card, characters), order).slots;
+export function buildTacticsAlbum(
+  codes,
+  box,
+  card,
+  characters,
+  order = [],
+  pocketsPerPage = ALBUM_POCKETS,
+) {
+  return numberAlbum(
+    collectTactics(codes, box, card, characters),
+    order,
+    pocketsPerPage,
+  ).slots;
 }
 const fold = (text) =>
   String(text)

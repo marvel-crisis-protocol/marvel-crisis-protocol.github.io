@@ -98,10 +98,15 @@ export function fitNativeGameCards(root = document) {
     if (!card) return;
     const width = Number(stage.dataset.gameWidth),
       height = Number(stage.dataset.gameHeight),
-      available = stage.closest(".gc-surface")?.clientWidth || width;
-    const heightLimit = stage.closest(".battle-tactic-card")
-      ? 1
-      : Math.max(240, innerHeight - 155) / height;
+      printCell = stage.closest(".album-print-cell"),
+      available =
+        printCell?.clientWidth ||
+        stage.closest(".gc-surface")?.clientWidth ||
+        width;
+    const heightLimit =
+      printCell || stage.closest(".battle-tactic-card")
+        ? 1
+        : Math.max(240, innerHeight - 155) / height;
     const scale = Math.min(1, available / width, heightLimit);
     stage.style.width = width * scale + "px";
     stage.style.height = height * scale + "px";
