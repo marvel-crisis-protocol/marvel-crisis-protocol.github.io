@@ -440,3 +440,61 @@ test("keyboard entry into a new editor announces its heading without resetting t
     page.getByRole("textbox", { name: "Roster Name", exact: true }),
   ).toBeFocused();
 });
+
+test("roster tile actions stay on a single line across all viewport widths", async ({
+  page,
+}) => {
+  await seed(page);
+  await open(page, "screen=rosters", ".roster-tile");
+  for (const width of [
+    320, 360, 375, 390, 410, 460, 700, 820, 1051, 1200, 1280, 1440,
+  ]) {
+    await page.setViewportSize({ width, height: 900 });
+    const metrics = await page.evaluate(() => {
+      const actions = document.querySelector(".roster-tile-actions");
+      const area = actions.getBoundingClientRect();
+      const buttons = [...actions.querySelectorAll("button")].map((button) => {
+        const rect = button.getBoundingClientRect();
+        return {
+          left: rect.left,
+          right: rect.right,
+          top: rect.top,
+          height: rect.height,
+        };
+      });
+      return {
+        areaRight: area.right,
+        actionsScrollWidth: actions.scrollWidth,
+        actionsClientWidth: actions.clientWidth,
+        docScrollWidth: document.documentElement.scrollWidth,
+        buttons,
+      };
+    });
+    const tops = new Set(metrics.buttons.map((b) => Math.round(b.top)));
+    expect(tops.size, `width ${width}: single line`).toBe(1);
+    expect(
+      metrics.actionsScrollWidth,
+      `width ${width}: no internal overflow`,
+    ).toBeLessThanOrEqual(metrics.actionsClientWidth + 1);
+    expect(
+      metrics.docScrollWidth,
+      `width ${width}: no page horizontal overflow`,
+    ).toBeLessThanOrEqual(width + 1);
+    for (let i = 0; i < metrics.buttons.length; i++) {
+      expect(
+        metrics.buttons[i].right,
+        `width ${width}: button ${i} stays inside actions row`,
+      ).toBeLessThanOrEqual(metrics.areaRight + 1);
+      expect(
+        metrics.buttons[i].height,
+        `width ${width}: button ${i} keeps 44px touch height`,
+      ).toBeGreaterThanOrEqual(44);
+      if (i > 0) {
+        expect(
+          metrics.buttons[i].left,
+          `width ${width}: button ${i} does not overlap previous`,
+        ).toBeGreaterThanOrEqual(metrics.buttons[i - 1].right - 0.5);
+      }
+    }
+  }
+});

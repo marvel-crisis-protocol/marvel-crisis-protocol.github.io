@@ -100,14 +100,15 @@ const RosterTile = memo(function RosterTile({
             rosters.open(r.id);
           }}
         >
-          Open Roster →
+          Open<span className="roster-action-word"> Roster</span>
+          <span className="roster-action-arrow"> →</span>
         </button>
         <button
           data-bt="prepare"
           data-roster={r.id}
           onClick={() => battle.prepare(r.id)}
         >
-          Battle →
+          Battle<span className="roster-action-arrow"> →</span>
         </button>
         <button
           data-rs="duplicate"
@@ -120,7 +121,7 @@ const RosterTile = memo(function RosterTile({
           Duplicate
         </button>
         <button data-rs="export-code" onClick={() => rosters.showCode(r.id)}>
-          Roster Code
+          <span className="roster-action-word">Roster </span>Code
         </button>
         <button
           className="quiet"

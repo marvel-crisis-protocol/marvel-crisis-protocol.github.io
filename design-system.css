@@ -233,7 +233,18 @@ body {
   height: 20px;
   color: var(--ui-muted);
 }
+#app-root .roster-tile {
+  container: roster-tile / inline-size;
+}
+#app-root .roster-tile-actions {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+#app-root .roster-tile-actions > button {
+  flex: 0 0 auto;
+}
 #app-root .roster-tile-actions .primary {
+  flex: 0 0 auto;
   background: white;
   color: #355b88;
   border-color: var(--ui-border);
@@ -241,6 +252,80 @@ body {
 #app-root .roster-tile-actions .primary:hover {
   background: var(--ui-accent-soft);
   border-color: #b7cdf5;
+}
+#app-root .roster-tile-actions > .quiet {
+  margin-left: auto;
+  min-width: 40px;
+  padding-inline: 10px;
+  display: inline-grid;
+  place-items: center;
+}
+@container roster-tile (max-width: 499px) {
+  #app-root .roster-tile-actions {
+    gap: 6px;
+  }
+  #app-root .roster-tile-actions > button {
+    font-size: 12px;
+    padding: 10px 10px;
+  }
+  #app-root .roster-tile-actions > .quiet {
+    min-width: 36px;
+    padding-inline: 8px;
+  }
+}
+@container roster-tile (max-width: 430px) {
+  #app-root .roster-tile-actions {
+    gap: 4px;
+  }
+  #app-root .roster-tile-actions > button {
+    font-size: 11.5px;
+    padding: 10px 7px;
+  }
+  #app-root .roster-tile-actions > .quiet {
+    min-width: 32px;
+    padding-inline: 6px;
+  }
+}
+@container roster-tile (max-width: 385px) {
+  #app-root .roster-tile-actions {
+    gap: 6px;
+  }
+  #app-root .roster-tile-actions > button {
+    font-size: 12px;
+    padding: 10px 9px;
+  }
+  #app-root .roster-tile-actions > .quiet {
+    min-width: 34px;
+    padding-inline: 6px;
+  }
+  #app-root .roster-tile-actions .roster-action-word {
+    display: none;
+  }
+}
+@container roster-tile (max-width: 325px) {
+  #app-root .roster-tile-actions {
+    gap: 4px;
+  }
+  #app-root .roster-tile-actions > button {
+    font-size: 11px;
+    padding: 10px 6px;
+  }
+  #app-root .roster-tile-actions > .quiet {
+    min-width: 30px;
+    padding-inline: 4px;
+  }
+}
+@container roster-tile (max-width: 280px) {
+  #app-root .roster-tile-actions > button {
+    padding: 10px 5px;
+  }
+  #app-root .roster-tile-actions > .quiet {
+    min-width: 28px;
+    padding-inline: 4px;
+  }
+  #app-root .roster-tile-actions .roster-action-arrow {
+    display: none;
+  }
 }
 #app-root .selected-row-actions > button {
   font-weight: 500;
