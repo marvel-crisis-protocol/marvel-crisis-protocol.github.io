@@ -175,18 +175,14 @@ test("tournament roster opens the populated builder through the bundled applicat
   expect(errors).toEqual([]);
 });
 
-test("form controls share readable geometry across catalog, calculator and tournament pickers", async ({
+test("form controls share readable geometry across catalog and tournament pickers", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1194, height: 834 });
-  for (const screen of ["catalog", "calculator", "tournaments"]) {
+  for (const screen of ["catalog", "tournaments"]) {
     await page.goto(origin + "#screen=" + screen);
     if (screen === "catalog")
       await expect(page.locator("#search")).toBeEnabled();
-    if (screen === "calculator")
-      await expect(
-        page.getByRole("combobox", { name: "First character", exact: true }),
-      ).toBeVisible();
     if (screen === "tournaments") {
       await expect(page.locator("#at-character-list")).toBeVisible();
       await page.locator(".at-filter-panel > summary").click();
@@ -233,13 +229,13 @@ test("form controls share readable geometry across catalog, calculator and tourn
       expect(control.hasArrow, control.label).toBe(true);
       expect(control.paddingRight, control.label).toBeGreaterThanOrEqual(40);
     }
-    for (const selector of [".at-affiliation-picker", ".combat-picker-input"]) {
+    for (const selector of [".at-affiliation-picker"]) {
       const pickers = await page.locator(selector).evaluateAll((elements) =>
         elements
           .filter((el) => el.getBoundingClientRect().width)
           .map((el) => {
             const control = el.getBoundingClientRect(),
-              icon = el.querySelector(".ui-chevron, .combat-picker-chevron");
+              icon = el.querySelector(".ui-chevron");
             const arrow = icon?.getBoundingClientRect();
             return {
               height: control.height,

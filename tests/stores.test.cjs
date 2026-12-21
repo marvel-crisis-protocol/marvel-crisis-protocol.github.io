@@ -274,3 +274,55 @@ test("immediate roster membership saves update the draft baseline without discar
   assert.equal(r.dirty, true);
   assert.equal(r.draft.name, "Unsaved name");
 });
+
+test("tactics album reflects local collection boxes, loose tactics, and frozen pocket order", async () => {
+  const lib = await library(),
+    { PurchaseStore } = await import("../frontend/src/stores/purchases.js"),
+    { AlbumStore } = await import("../frontend/src/stores/album.js"),
+    { validateLibrary: validate } = await import(
+      "../frontend/src/validation.js"
+    ),
+    rawCards = JSON.parse(fs.readFileSync("data/roster-cards.json")).tactics,
+    cardBySlug = new Map(rawCards.map((c) => [c.slug, c])),
+    purchases = new PurchaseStore(lib);
+  purchases.load(sets);
+  const album = new AlbumStore(
+    lib,
+    purchases,
+    { cards: { tactics: rawCards }, card: (_, slug) => cardBySlug.get(slug) },
+    { rows: catalog.characters },
+  );
+  // Empty collection -> empty album.
+  assert.deepEqual(album.slots, []);
+  assert.equal(album.usedPages, 0);
+  assert.deepEqual(album.added, []);
+  // Buying a box populates the album and reports new keys to freeze.
+  lib.togglePurchased("CP04");
+  assert.equal(album.slots.length, 3);
+  assert.equal(album.usedPages, 1);
+  assert.equal(album.added.length, 3);
+  assert.equal(lib.appendAlbum(album.added), true);
+  assert.deepEqual(album.added, []);
+  const initialNumbers = new Map(album.slots.map((s) => [s.key, s.number]));
+  // Adding a loose card appends to the end without shifting existing numbers.
+  assert.equal(album.addLoose("fall-back"), true);
+  assert.equal(lib.appendAlbum(album.added), true);
+  for (const [key, num] of initialNumbers)
+    assert.equal(
+      album.slots.find((s) => s.key === key)?.number,
+      num,
+    );
+  assert.equal(album.slots.find((s) => s.slug === "fall-back")?.number, 4);
+  // Removing the loose card and unbuying the box empties the album again.
+  lib.setLooseTactic("fall-back", false);
+  lib.togglePurchased("CP04");
+  assert.deepEqual(album.slots, []);
+  assert.equal(album.usedPages, 0);
+  // Validation rejects malformed album fields.
+  const chars = new Map(catalog.characters.map((c) => [c.slug, c])),
+    base = { version: 1, owned: [], rosters: [] };
+  for (const bad of [null, "a", [1], ["UPPER"], ["../bad"]]) {
+    assert.throws(() => validate({ ...base, albumOrder: bad }, chars));
+    assert.throws(() => validate({ ...base, looseTactics: bad }, chars));
+  }
+});

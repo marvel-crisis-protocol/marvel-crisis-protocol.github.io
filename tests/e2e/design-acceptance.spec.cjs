@@ -40,11 +40,6 @@ const scenes = [
   ["catalog", "screen=catalog&q=Spider", "#characters .character-row"],
   ["rosters", "screen=rosters", ".roster-tile"],
   ["editor", "screen=rosters&roster=audit-r0", "#editor-name"],
-  [
-    "calculator",
-    "screen=calculator&calculator=wong&opponent=hulk",
-    ".combat-direction",
-  ],
   ["purchases", "screen=purchases&tab=all&q=CP143", "[data-box-set]"],
   ["battle", "screen=battle&match=audit-match&view=play", ".battle-dashboard"],
   ["map", "screen=battle&match=audit-match&view=map", "#battle-map-svg"],

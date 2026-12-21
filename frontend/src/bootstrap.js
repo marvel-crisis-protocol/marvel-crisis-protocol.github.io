@@ -57,8 +57,6 @@ function route(screen, onlyOwned = false, keepDraft = false) {
   if (!keepDraft) rosters.reset();
   ui.activate(screen, onlyOwned);
   if (screen === "catalog") catalog.reset(onlyOwned);
-  if (screen === "calculator" && !cardViews.calculator)
-    cardViews.showCalculator();
 }
 function navigate(action) {
   if (!ui.ready) return;
@@ -211,11 +209,6 @@ ui.configure({
   scrollTop: () => window.scrollTo(0, 0),
   navigate,
   openCharacter: catalog.open,
-  openCalculator: (slug = "", face = {}) =>
-    rosters.requestLeave(() => {
-      route("calculator");
-      cardViews.showCalculator(catalog.byId.has(slug) ? slug : "", face);
-    }),
   openCatalogCharacter: (slug) => {
     if (!catalog.byId.has(slug)) {
       ui.notify("This character version is not in the catalog yet.");
@@ -321,11 +314,6 @@ export async function initialize() {
         index.set(kind + ":" + c.slug, latest.get(c.cardFamily || c.name) || c);
     }
     await loadBoxes();
-    try {
-      album.load(await json("data/tactics-album.json", { cache: "no-cache" }));
-    } catch (e) {
-      album.load(null, e.message);
-    }
     library.configure({
       boxes: purchases.byCode,
       characters: catalog.byId,
@@ -438,6 +426,15 @@ export async function initialize() {
       releases,
       ui,
     });
+    // Freeze album pockets: cards seen for the first time get the next free numbers.
+    reaction(
+      () => (ui.ready ? album.added : []),
+      (keys) => {
+        if (keys.length && !library.appendAlbum(keys) && library.error)
+          ui.notify(library.error);
+      },
+      { fireImmediately: true },
+    );
     navigation = new BrowserNavigation({ window, ...routes });
     navigation.start();
     reaction(

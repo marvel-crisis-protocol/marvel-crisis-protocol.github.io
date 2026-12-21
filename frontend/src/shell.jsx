@@ -14,7 +14,6 @@ export const Navigation = observer(function Navigation() {
     ["all", "01", "Characters"],
     ["mine", "03", "My Collection"],
     ["rosters", "04", "Rosters"],
-    ["calculator", "07", "Calculator"],
     ["battle", "08", "Battle"],
     ...(["127.0.0.1", "localhost"].includes(location.hostname)
       ? [["game", "10", "Game"]]
@@ -321,7 +320,6 @@ export const Screen = observer(function Screen({ name, children, ...props }) {
         {
           catalog: "Characters",
           rosters: "Rosters",
-          calculator: "Combat Calculator",
           battle: "Battle",
           game: "Game",
           tournaments: "Tournament Archive",

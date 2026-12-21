@@ -161,50 +161,6 @@ test("native local battle: stable fighter DOM, conditions, red live stats, portr
   await expect(
     dialog.locator(".battle-fighter-strip .battle-character-portrait"),
   ).toHaveCount(2);
-  const savedBeforeCalculator = await page.evaluate(() =>
-    localStorage.getItem("mcp-companion-battles-v1"),
-  );
-  const battleLocation = await page.evaluate(() => ({
-    url: location.href,
-    index: history.state.mcpNavigation.index,
-  }));
-  await dialog
-    .getByRole("button", { name: "Calculator", exact: true })
-    .click();
-  const calculator = page.getByRole("region", {
-    name: "Combat Calculator",
-    exact: true,
-  });
-  await expect(calculator.getByLabel("Damage on Captain America")).toHaveValue(
-    "1",
-  );
-  await calculator.locator(".combat-context summary").first().click();
-  await expect(
-    calculator.getByRole("checkbox", { name: "incinerate", exact: true }),
-  ).toBeChecked();
-  await expect(
-    calculator.getByRole("checkbox", { name: "root", exact: true }),
-  ).toBeChecked();
-  await calculator
-    .getByRole("combobox", { name: "Second character", exact: true })
-    .fill("Malekith");
-  await calculator
-    .getByRole("option")
-    .filter({ hasText: "Malekith The Accursed" })
-    .click();
-  await expect(calculator.locator(".combat-direction")).toHaveCount(2, {
-    timeout: 30000,
-  });
-  await calculator.getByLabel("Damage on Captain America").fill("3");
-  await page.evaluate(
-    (index) => history.go(index - history.state.mcpNavigation.index),
-    battleLocation.index,
-  );
-  await expect(page).toHaveURL(battleLocation.url);
-  await expect(dialog).toBeVisible();
-  expect(
-    await page.evaluate(() => localStorage.getItem("mcp-companion-battles-v1")),
-  ).toBe(savedBeforeCalculator);
   await dialog
     .locator('.battle-condition-chip[data-card-condition="slow"]')
     .click();

@@ -109,19 +109,6 @@ export function CharacterDetail({
             <p>{c.alterEgo}</p>
             <div className="detail-character-actions">
               <RoleIcons slug={c.slug} />
-              <button
-                className="character-role calculator-open"
-                aria-label="Calculator"
-                title="Calculator"
-                onClick={() =>
-                  actions.openCalculator(c.slug, {
-                    form: catalog.selectedForm,
-                    side: catalog.selectedSide,
-                  })
-                }
-              >
-                <i className="fa-solid fa-calculator" aria-hidden="true" />
-              </button>
             </div>
             <div className="tags">
               {c.affiliations.map((a) => (

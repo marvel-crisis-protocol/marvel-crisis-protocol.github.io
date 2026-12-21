@@ -38,6 +38,7 @@ test("character cards open with the character cohort, contextual scores and sele
           JSON.stringify({
             version: 1,
             owned: ["hulk"],
+            purchasedSets: ["CP04"],
             groups: [],
             rosters: [
               {
@@ -342,6 +343,7 @@ test("roster tactics tab shows an ordered list of album pocket numbers and sorts
         JSON.stringify({
           version: 1,
           owned: ["hulk"],
+          purchasedSets: ["CP01", "CP143", "CP98", "MCP64", "MCP65"],
           groups: [],
           rosters: [
             {
@@ -372,9 +374,9 @@ test("roster tactics tab shows an ordered list of album pocket numbers and sorts
     await expect(summary).toBeVisible();
     await expect(summary.locator("[data-roster-album-item]")).toHaveText([
       "1",
-      "18, 19",
-      "185–189",
-      "217–220",
+      "15, 16",
+      "47–50",
+      "65–68",
     ]);
     await expect(summary).toContainText("not in album: 1");
     expect(
@@ -390,7 +392,50 @@ test("roster tactics tab shows an ordered list of album pocket numbers and sorts
     ]);
     await expect(
       page.locator(".selected-items [data-album-number]"),
-    ).toHaveText(["#1", "#18, 19", "#185–189", "#217–220"]);
+    ).toHaveText(["#1", "#15, 16", "#47–50", "#65–68"]);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+test("tactics album is empty for an empty collection and updates from purchased sets and loose cards", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+      viewport: { width: 820, height: 1180 },
+    }),
+    page = await context.newPage(),
+    errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  try {
+    await page.goto(origin);
+    await expect(page.locator('nav [data-action="album"]')).toBeEnabled();
+    await page.locator('nav [data-action="album"]').click();
+    await expect(page.locator("#album-screen .stage-label")).toContainText(
+      "0 cards · 0 of 40 pp.",
+    );
+    await expect(page.locator("#album-screen .empty")).toContainText(
+      "No cards in your album yet",
+    );
+    expect(await page.locator("#album-screen [data-album-number]").count()).toBe(
+      0,
+    );
+    // Add a loose card via album search when no sets are purchased yet.
+    await page.locator("#album-search").fill("Fall Back");
+    await page.locator('[data-album-add="fall-back"]').click();
+    await expect(page.locator("#album-screen .stage-label")).toContainText(
+      "1 card · 1 of 40 pp.",
+    );
+    await expect(
+      page.locator('#album-screen [data-album-number="1"]'),
+    ).toContainText("Fall Back");
+    // Remove the loose card to return to the empty state.
+    await page.locator("#album-screen .album-remove").click();
+    await expect(page.locator("#album-screen .stage-label")).toContainText(
+      "0 cards · 0 of 40 pp.",
+    );
+    await expect(page.locator("#album-screen .empty")).toBeVisible();
     expect(errors).toEqual([]);
   } finally {
     await context.close();

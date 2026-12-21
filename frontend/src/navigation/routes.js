@@ -1,4 +1,3 @@
-import { initialState, state as combatState } from "../combat/profile.js";
 import { runInAction } from "mobx";
 import { encodeFilters, decodeFilters } from "../catalog-filters.js";
 const bool = (v) => v === "1",
@@ -256,22 +255,6 @@ export function createRoutes(s) {
       put("game", cards.game.kind + ":" + cards.game.card.slug);
       put("game-side", cards.game.side, "front");
     }
-    if (ui.screen === "calculator" && cards.calculator) {
-      const c = cards.calculator;
-      put("calculator", c.source);
-      put("opponent", c.opponent);
-      put("combat-range", c.distance, 2);
-      if (
-        JSON.stringify(c.first) !==
-        JSON.stringify(combatState(initialState(c.source)))
-      )
-        put("combat-a", JSON.stringify(c.first));
-      if (
-        JSON.stringify(c.second) !==
-        JSON.stringify(combatState(initialState(c.opponent)))
-      )
-        put("combat-b", JSON.stringify(c.second));
-    }
     put("condition", cards.condition);
     put("reference", cards.reference);
     if (ui.dataDialog) put("data", true);
@@ -300,8 +283,6 @@ export function createRoutes(s) {
   }
   function editorId(hash) {
     const p = new URLSearchParams(hash.slice(1));
-    // A valid legacy calculator link navigates away even if its old screen says rosters.
-    if (catalog.byId.has(p.get("calculator"))) return null;
     return p.get("screen") === "rosters"
       ? p.get("roster")?.replace(/^new:/, "")
       : null;
@@ -314,26 +295,21 @@ export function createRoutes(s) {
     let loaded;
     runInAction(() => {
       const requested = p.get("screen"),
-        legacyCalculator =
-          requested !== "calculator" && catalog.byId.has(p.get("calculator")),
-        screen = legacyCalculator
-          ? "calculator"
-          : one(
-              requested,
-              [
-                "catalog",
-                "mine",
-                "rosters",
-                "tournaments",
-                "battle",
-                "game",
-                "purchases",
-                "album",
-                "releases",
-                "calculator",
-              ],
-              "tournaments",
-            ),
+        screen = one(
+          requested,
+          [
+            "catalog",
+            "mine",
+            "rosters",
+            "tournaments",
+            "battle",
+            "game",
+            "purchases",
+            "album",
+            "releases",
+          ],
+          "tournaments",
+        ),
         oldDraft = rosters.draft;
       ui.activate(screen === "mine" ? "catalog" : screen, screen === "mine");
       const preserve = screen === "rosters" && oldDraft?.id === editorId(hash);
@@ -585,7 +561,7 @@ export function createRoutes(s) {
           if (p.get("panel") === "choose-roster") b.openDialog("choose-roster");
         }
       }
-      const slug = screen === "calculator" ? null : p.get("card");
+      const slug = p.get("card");
       if (slug && catalog.byId.has(slug)) {
         loaded = catalog.open(slug, false);
         catalog.selectFace("form", p.get("form") === "1" ? 1 : 0);
@@ -597,7 +573,6 @@ export function createRoutes(s) {
       } else catalog.close();
       const box = p.get("box");
       if (
-        screen !== "calculator" &&
         box &&
         (purchases.byCode.has(box) ||
           s.library.wishlist.has(box) ||
@@ -605,7 +580,7 @@ export function createRoutes(s) {
       )
         purchases.select(box);
       const game = p.get("game");
-      if (game && screen !== "calculator") {
+      if (game) {
         const split = game.indexOf(":"),
           kind = game.slice(0, split),
           id = game.slice(split + 1);
@@ -623,24 +598,6 @@ export function createRoutes(s) {
             cards.showGame(found, kind);
             cards.gameSide(one(p.get("game-side"), ["front", "back"], "front"));
           }
-        }
-      }
-      const calculatorSource = p.get("calculator");
-      if (screen === "calculator") {
-        cards.showCalculator(
-          catalog.byId.has(calculatorSource) ? calculatorSource : "",
-        );
-        const opponent = p.get("opponent");
-        if (catalog.byId.has(opponent))
-          cards.setCalculator("opponent", opponent);
-        cards.setCalculator("distance", p.get("combat-range") || 2);
-        for (const [key, field] of [
-          ["combat-a", "first"],
-          ["combat-b", "second"],
-        ]) {
-          try {
-            if (p.has(key)) cards.setCalculator(field, JSON.parse(p.get(key)));
-          } catch {}
         }
       }
       if (p.has("condition")) cards.showCondition(p.get("condition"));

@@ -1,7 +1,18 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { GameCard } from "./cards.jsx";
-import { clean } from "./combat/profile.js";
+
+function clean(text = "") {
+  return String(text)
+    .replace(/\|[!*!]([^|]+)\|/g, "$1")
+    .replace(/\|§[^§]+§([^|]+)\|/g, "$1")
+    .replace(/\|£[^£]+£([^|]+)\|/g, "$1")
+    .replace(/\|<[^>]+>([^|]+)\|/g, "$1")
+    .replace(/[|&*]/g, "")
+    .replace(/[‘’]/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 const title = (text) => clean(text).replace(/\\/g, " ").replace(/\s+/g, " ");
 const current = (values, key) =>

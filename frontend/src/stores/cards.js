@@ -4,7 +4,6 @@ import {
   observableRef,
   runInAction,
 } from "mobx";
-import { initialState, state } from "../combat/profile.js";
 import { ruleReference } from "../rule-references.js";
 export class CardStore {
   layers = observable.map({}, { deep: false });
@@ -12,7 +11,6 @@ export class CardStore {
   condition = null;
   reference = null;
   metadata = null;
-  calculator = null;
   constructor(storage) {
     this.storage = storage;
     try {
@@ -31,41 +29,9 @@ export class CardStore {
         storage: false,
         metadata: observableRef,
         game: observableRef,
-        calculator: observableRef,
       },
       { autoBind: true },
     );
-  }
-  showCalculator(source = "", face = {}) {
-    this.calculator = {
-      source,
-      opponent: "",
-      first: state({ ...initialState(source), ...face }),
-      second: initialState(""),
-      distance: 2,
-    };
-  }
-  setCalculator(field, value) {
-    if (!this.calculator) return;
-    if (field === "source")
-      this.calculator = {
-        ...this.calculator,
-        source: value,
-        first: initialState(value),
-      };
-    else if (field === "opponent")
-      this.calculator = {
-        ...this.calculator,
-        opponent: value,
-        second: initialState(value),
-      };
-    else if (field === "distance")
-      this.calculator = {
-        ...this.calculator,
-        distance: Math.max(1, Math.min(5, Number(value) || 2)),
-      };
-    else if (["first", "second"].includes(field))
-      this.calculator = { ...this.calculator, [field]: state(value) };
   }
   configure(metadata) {
     this.metadata = metadata;

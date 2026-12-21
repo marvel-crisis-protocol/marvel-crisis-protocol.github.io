@@ -87,7 +87,7 @@
 :root[data-theme="dark"] #app-root :focus-visible {
   outline-color: var(--focus-ring);
 }
-:root[data-theme="dark"] #app-root :is(.at-search-box, .combat-picker-input):focus-within {
+:root[data-theme="dark"] #app-root .at-search-box:focus-within {
   border-color: var(--focus-ring);
   box-shadow: 0 0 0 3px #a0c5ff40;
 }
@@ -98,7 +98,6 @@
   .picker-footer, .empty, .no-rosters, .network-home, .network-strip,
   .setup-team, .setup-fields, .battle-dashboard, .battle-fighter, .battle-tactic,
   .battle-character-state, .battle-side-switch, .battle-tactic-unavailable,
-  .combat-picker-input, .combat-picker-menu, .combat-assumptions-body,
   .squad-controls, .squad-results, .squad-variants > li, .squad-candidate,
   .squad-empty, .character-role-tooltip, .map-configuration, .map-toolbar,
   .map-mission, .map-details, .map-all-distances, .map-edge-cards > div,
@@ -111,7 +110,6 @@
   color: var(--ui-ink);
   border-color: var(--ui-border);
 }
-:root[data-theme="dark"] #app-root .combat-characters > [role="group"] { background: var(--ui-surface); }
 :root[data-theme="dark"] #app-root :is(#box-set-content, #roster-picker-content, #data-content, #roster-content, #roster-action-content, #battle-picker-content, #battle-dialog-content) > .dialog-heading {
   background: var(--ui-surface);
 }
@@ -136,7 +134,7 @@
   .squad-planner > summary small, .squad-required > p, .squad-explanation,
   .squad-variant-head > span:last-child, .squad-members > button > b,
   .squad-threats > button span, .model-progress, .role-provider span,
-  .character-role-tooltip p, .combat-direction :is(h2,h3) span, .gc-dialog-head small,
+  .character-role-tooltip p, .gc-dialog-head small,
   .game-card-text p
 ) { color: var(--ui-muted); }
 :root[data-theme="dark"] #app-root :is(
@@ -144,7 +142,7 @@
   .empty-illustration, .card-loading-placeholder, .purchase-count,
   .avatar, .avatar img, .at-character-avatar, .squad-row-number,
   .model-progress select[data-stage="assembled"], .squad-planner,
-  .at-adjusted-rating, .combat-result-head, .combat-assumptions,
+  .at-adjusted-rating,
   .battle-fighter-strip, .battle-tactic.played, .fighter-energy-badge,
   .map-canvas-scroll, .map-reference-summary, .map-matrix th, .game-card-text
 ) {
@@ -164,7 +162,7 @@
   .nav-item[aria-current="page"], .editor-tabs > .selected, .purchase-tabs > .selected,
   .battle-side-tabs > .selected, .activation.selected, .picker-result.chosen,
   .active-filters > button, .squad-candidate.is-required, .squad-members > button.is-required,
-  .squad-active-constraints button, .combat-picker-menu [role="option"].is-active,
+  .squad-active-constraints button,
   .at-selected-icon, .at-points-badge:not(.at-negative), .at-roster-box-needs,
   .network-home .primary, .roster-tile-actions .primary, .battle-character-portrait.selected,
   .map-tool-prompt, .map-mode-bar > [data-ma="add-point"], .purchase-nav-count
@@ -218,7 +216,7 @@
   border-color: #a66a75;
 }
 :root[data-theme="dark"] #app-root :is(
-  .combat-outcome:first-of-type strong, .at-adjusted-rating summary, .at-adjusted-value, .at-rank-mark, .box-opportunities p strong,
+  .at-adjusted-rating summary, .at-adjusted-value, .at-rank-mark, .box-opportunities p strong,
   .box-opportunities li button, .box-opportunities .box-opportunity-link,
   .at-roster-box-needs button, .power-result, .power-reasons b,
   .map-distance-table b, .map-coordinate-editor summary, .map-zone-gap b,
@@ -231,7 +229,7 @@
   border-color: transparent;
 }
 :root[data-theme="dark"] #app-root :is(
-  .notice, .missing-tag, .import-error, .squad-error, .combat-warning,
+  .notice, .missing-tag, .import-error, .squad-error,
   .battle-condition-chip, .battle-card-preview-note, .fighter-zero,
   .purchase-wishlist-button.is-planned, .fighter-state-cycle.state-injured,
   .fighter-energy-badge.missing
@@ -240,7 +238,7 @@
   color: var(--ui-warning);
   border-color: #937445;
 }
-:root[data-theme="dark"] #app-root :is(.photo-warning, .combat-unavailable, .sync-error, .network-connection.offline, .battle-tactic-card.played .battle-tactic-status) { color: var(--ui-warning); }
+:root[data-theme="dark"] #app-root :is(.photo-warning, .sync-error, .network-connection.offline, .battle-tactic-card.played .battle-tactic-status) { color: var(--ui-warning); }
 :root[data-theme="dark"] #app-root :is(.owned-control.owned label, .photo-exact, .network-connection, .character-collection-status.is-owned) { color: var(--ui-success); }
 /* Collection badges use quiet, dark surfaces. Legacy badge colours are important. */
 :root[data-theme="dark"] #app-root :is(.at-ownership-tag.at-missing, .character-collection-status.is-missing) {

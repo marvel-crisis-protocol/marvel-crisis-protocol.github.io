@@ -160,58 +160,6 @@ body {
 #app-root .at-affiliation-picker > .ui-icon {
   margin-left: auto;
 }
-#app-root .combat-picker-input {
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius);
-  background: white;
-  box-shadow: none;
-  min-height: 44px;
-  height: 44px;
-}
-#app-root .combat-picker-input > input {
-  border: 0;
-  background: transparent;
-  padding: 11px 84px 11px 14px;
-  min-height: 0;
-  height: 42px;
-}
-#app-root .combat-picker-input:focus-within {
-  border-color: #1d4ed8;
-  box-shadow: 0 0 0 3px #e2ebff;
-}
-#app-root .combat-picker-input > input:focus {
-  outline: none;
-  box-shadow: none;
-}
-#app-root .combat-picker-chevron {
-  right: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  width: 20px;
-  height: 20px;
-  color: var(--ui-muted);
-}
-#app-root .combat-picker-clear {
-  display: grid;
-  place-items: center;
-  right: 40px;
-  top: 4px;
-  width: 32px;
-  height: 36px;
-  min-height: 36px;
-  padding: 0;
-  border-radius: 6px;
-  color: var(--ui-muted);
-  transform: none;
-}
-#app-root .combat-picker-menu {
-  background: white;
-  border: 1px solid var(--ui-border);
-  border-radius: 10px;
-  box-shadow: 0 12px 32px #23374f1f;
-}
 
 /* Command hierarchy: primary action, outlined action, quiet utility. */
 #app-root button:not(:where(.sc-card *, .gc-card *)) {
@@ -477,48 +425,6 @@ body {
   background: #e1ebff;
 }
 
-/* Pair selection is the calculator's primary operation. */
-#app-root .combat-distance {
-  margin: 0;
-  flex: 0 0 160px;
-}
-#app-root .combat-characters {
-  gap: 16px;
-  margin-top: 0;
-}
-#app-root .combat-characters > [role="group"] {
-  background: white;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-panel-radius);
-  padding: 18px;
-  min-width: 0;
-}
-#app-root .combat-character {
-  border: 0;
-  border-radius: 0;
-  padding: 16px 0 0;
-  background: transparent;
-}
-#app-root .combat-assumptions {
-  margin: 14px 0;
-  background: transparent;
-  padding: 0;
-  color: var(--ui-muted);
-}
-#app-root .combat-assumptions-body {
-  padding: 12px 16px;
-  border: 1px solid var(--ui-border);
-  border-radius: 10px;
-  background: white;
-  margin-top: 4px;
-}
-#app-root .combat-assumptions-body p {
-  font-size: 13px;
-}
-#app-root .combat-empty {
-  padding: 30px 20px;
-}
-
 /* One disclosure marker; no platform triangle mixed with a text glyph. */
 #app-root details[data-ui-disclosure] > summary {
   list-style: none;
@@ -637,12 +543,6 @@ body {
   background: #edf2f8;
 }
 @media (max-width: 900px) {
-  #app-root .combat-distance {
-    flex-basis: 140px;
-  }
-  #app-root .combat-characters > [role="group"] {
-    padding: 14px;
-  }
   #app-root .network-home {
     padding: 16px;
   }
@@ -1022,15 +922,11 @@ html {
   fill: #223248;
 }
 
-#app-root :is(.combat-picker-input, .at-affiliation-picker) {
+#app-root .at-affiliation-picker {
   border-color: var(--ui-control-border);
 }
 #app-root :is(.section-title, .empty) h2 {
   font-size: 16px;
-  letter-spacing: normal;
-  line-height: inherit;
-}
-#app-root .combat-direction h2 {
   letter-spacing: normal;
   line-height: inherit;
 }

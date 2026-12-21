@@ -24,11 +24,6 @@ fs.mkdirSync("previews/acceptance", { recursive: true });
     ["catalog", "screen=catalog&q=Spider", "#characters .character-row"],
     ["roster-list", "screen=rosters", ".roster-tile"],
     ["roster-editor", "screen=rosters&roster=audit-r0", "#editor-name"],
-    [
-      "calculator",
-      "screen=calculator&calculator=wong&opponent=hulk",
-      ".combat-direction",
-    ],
     ["purchases", "screen=purchases&tab=all&q=CP143", "[data-box-set]"],
     [
       "battle",

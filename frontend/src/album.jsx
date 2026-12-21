@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react-lite";
-import { album, ui, actions } from "./stores/index.js";
+import { album, library, ui, actions } from "./stores/index.js";
 import {
   ALBUM_POCKETS,
   ALBUM_SHEETS,
+  artUrl,
   pageLabel,
 } from "./tactics-album.js";
 import { count } from "./common.jsx";
@@ -83,6 +84,39 @@ const AlbumSearch = observer(function AlbumSearch() {
           <p className="album-empty">
             No cards in album matching “{album.query.trim()}”
           </p>
+        )}
+        {album.addable.length > 0 && (
+          <>
+            <p className="album-add-title">
+              Have a card without its box? Add it — it will go to the end of the
+              album.
+            </p>
+            {album.addable.map((card) => (
+              <button
+                key={card.slug}
+                type="button"
+                role="listitem"
+                className="album-hit add"
+                data-album-add={card.slug}
+                onClick={() => {
+                  if (!album.addLoose(card.slug) && library.error)
+                    actions.notify(library.error);
+                }}
+              >
+                <AlbumCard
+                  slot={{
+                    name: card.name,
+                    number: "+",
+                    art: artUrl(card.cardFamily || card.slug),
+                  }}
+                  compact
+                />
+                <span className="album-hit-where">
+                  <b>Add</b>to album
+                </span>
+              </button>
+            ))}
+          </>
         )}
       </div>
     </div>
@@ -188,6 +222,27 @@ const AlbumPage = observer(function AlbumPage() {
               onClick={() => actions.showGameCard("tactics", slot.slug)}
             >
               <AlbumCard slot={slot} />
+              {slot.loose && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  className="album-remove"
+                  aria-label={"Remove from album: " + slot.name}
+                  title="Remove card outside box sets"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    library.setLooseTactic(slot.slug, false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Enter" && e.key !== " ") return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    library.setLooseTactic(slot.slug, false);
+                  }}
+                >
+                  ×
+                </span>
+              )}
             </button>
           ) : (
             <span key={i} className="album-pocket empty">
@@ -218,11 +273,20 @@ export const AlbumWorkspace = observer(function AlbumWorkspace() {
           {ALBUM_SHEETS * 2} pp.
         </span>
       </div>
-      {!ui.ready ? null : album.error ? (
-        <div className="empty">
-          <h3>Failed to load album</h3>
-          <p>{album.error}</p>
-        </div>
+      {!ui.ready ? null : !total ? (
+        <>
+          <div className="album-tools">
+            <AlbumSearch />
+          </div>
+          <div className="empty">
+            <h3>No cards in your album yet</h3>
+            <p>
+              Mark box sets as purchased in Planned Purchases — their Team
+              Tactics cards will appear here. You can also search above to add
+              loose cards.
+            </p>
+          </div>
+        </>
       ) : (
         <>
           <div className="album-tools">
@@ -237,9 +301,9 @@ export const AlbumWorkspace = observer(function AlbumWorkspace() {
           )}
           <AlbumPage />
           <p className="album-note">
-            Slot numbers are fixed: new cards are always appended to the end of
-            the album. Different artworks of the same card get separate pockets;
-            duplicates with the same artwork share one pocket.
+            Slot numbers are fixed: cards from new sets are always appended to
+            the end of the album. Different artworks of the same card get
+            separate pockets; duplicates with the same artwork share one pocket.
           </p>
         </>
       )}

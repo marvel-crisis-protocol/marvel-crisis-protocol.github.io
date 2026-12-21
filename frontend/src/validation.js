@@ -67,6 +67,24 @@ export function validateLibrary(data, characters) {
       throw Error("Could not read planned purchases.");
   }
   if (
+    data.albumOrder !== undefined &&
+    (!Array.isArray(data.albumOrder) ||
+      data.albumOrder.length > 5000 ||
+      data.albumOrder.some(
+        (key) => typeof key !== "string" || !/^[a-z0-9-]{1,120}$/.test(key),
+      ))
+  )
+    throw Error("Could not read tactics album order.");
+  if (
+    data.looseTactics !== undefined &&
+    (!Array.isArray(data.looseTactics) ||
+      data.looseTactics.length > 2000 ||
+      data.looseTactics.some(
+        (slug) => typeof slug !== "string" || !/^[a-z0-9-]{1,120}$/.test(slug),
+      ))
+  )
+    throw Error("Could not read loose tactics cards.");
+  if (
     data.manuallyOwned !== undefined &&
     (!Array.isArray(data.manuallyOwned) ||
       data.manuallyOwned.length > 2000 ||

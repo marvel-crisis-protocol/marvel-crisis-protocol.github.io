@@ -1,4 +1,3 @@
-import { CalculatorPage } from "./combat/calculator.jsx";
 import { actions } from "./stores/index.js";
 import {
   CharacterModal,
@@ -87,9 +86,6 @@ export const StaticShell = memo(function StaticShell() {
           </Screen>
           <Screen name="rosters" id="rosters-screen">
             <RosterWorkspace />
-          </Screen>
-          <Screen name="calculator" id="calculator-screen">
-            <CalculatorPage />
           </Screen>
           <Screen name="battle" id="battle-screen">
             <BattleWorkspace />
