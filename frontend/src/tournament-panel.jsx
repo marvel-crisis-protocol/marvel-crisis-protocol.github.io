@@ -37,11 +37,32 @@ function ArchiveDialog({ openState, children, ...props }) {
     </dialog>
   );
 }
+function archiveDateRange(meta) {
+  if (!meta?.start || !meta?.end) return "2026";
+  const start = new Date(meta.start + "T12:00:00");
+  const end = new Date(meta.end + "T12:00:00");
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()))
+    return `${meta.start} – ${meta.end}`;
+  const sameYear = start.getFullYear() === end.getFullYear();
+  const startLabel = start.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    ...(sameYear ? {} : { year: "numeric" }),
+  });
+  const endLabel = end.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+  return `${startLabel} – ${endLabel}`.toUpperCase();
+}
 const ArchiveSection0 = observer(function ArchiveSection0() {
   return (
     <section className={"at-intro"}>
       <div>
-        <p className={"at-eyebrow"}>{"TOURNAMENT ARCHIVE / 2026"}</p>
+        <p className={"at-eyebrow"} id={"at-archive-range"}>
+          {`TOURNAMENT ARCHIVE / ${archiveDateRange(t.data.meta)}`}
+        </p>
         <h1>{"Tournament Rosters"}</h1>
         <p className={"at-intro-copy"}>
           {"Rosters and all results by characters, players, and affiliations."}

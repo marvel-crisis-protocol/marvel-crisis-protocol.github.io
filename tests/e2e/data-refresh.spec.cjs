@@ -152,6 +152,18 @@ test("updated affiliations and tournament archive resolve new identities in publ
   );
   const data = ctx.window.ROSTER_ATLAS,
     published = data.rosters.filter((r) => r.characterIds.includes("red-hulk"));
+  const fmt = (value, includeYear) =>
+    new Date(value + "T12:00:00").toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      ...(includeYear ? { year: "numeric" } : {}),
+    });
+  const sameYear =
+    new Date(data.meta.start + "T12:00:00").getFullYear() ===
+    new Date(data.meta.end + "T12:00:00").getFullYear();
+  await expect(page.locator("#at-archive-range")).toHaveText(
+    `TOURNAMENT ARCHIVE / ${fmt(data.meta.start, !sameYear)} – ${fmt(data.meta.end, true)}`.toUpperCase(),
+  );
   expect(published.length).toBeGreaterThan(0);
   expect(published.some((r) => r.rawText.includes("Red Hulk 5"))).toBe(true);
   expect(snapshot.end).toBe(data.meta.end);
