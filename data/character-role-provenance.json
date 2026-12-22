@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-10-23",
-  "catalogFetchedAt": "2026-10-26T15:35:19.032Z",
+  "reviewedAt": "2026-12-22T10:17:12.966Z",
+  "catalogFetchedAt": "2026-12-22T10:17:12.966Z",
   "method": "Initial editorial multi-role classification from current local Jarvis stat cards; not a statistical rating or an automatic tag-to-role formula.",
   "scope": "Printed character kit and forms. Explicit conditional assignments list their enabling tactic, ally or leadership. No speculative gem/leadership bonuses assigned globally.",
   "referenceTaxonomy": "SG Protocol Battlefield Roles (2025) informed the vocabulary only; old character ratings not imported. See guides.md.",
@@ -147,6 +147,11 @@
       "cardSha256": "12afb9f078153a5730823e767ba70bb70c7f75aa835feb655b99b25524c5a2bf",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/black-widow-agent-of-shield"
     },
+    "blackheart-son-of-mephisto": {
+      "cardVersion": 1795032228,
+      "cardSha256": "4f644bbe10523533889357759b61060dca7cb661e6ea1e654be1f627b291e921",
+      "sourceUrl": "https://www.jarvis-protocol.com/characters/blackheart-son-of-mephisto"
+    },
     "blade": {
       "cardVersion": 1786695285,
       "cardSha256": "86734c26366448c27f02f947bd795be3e5f3dff834b6e16b2d665176df2f2a1d",
@@ -177,15 +182,15 @@
       "cardSha256": "ba3640be859de6d9f9bd696896a497b965e78932039ad1bc0b1d264325281642",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/captain-america"
     },
-    "captain-america-sam-wilson": {
-      "cardVersion": 1786706665,
-      "cardSha256": "0dd4bdc09b58bdfc5f7594dfd939b690a128492b3f1c6184ec775a1024e9f2f6",
-      "sourceUrl": "https://www.jarvis-protocol.com/characters/captain-america-sam-wilson"
-    },
     "captain-america-first-avenger": {
       "cardVersion": 1786695285,
       "cardSha256": "7607ffbc2d7a928e1804ec160a36063146c0f49201cd586514a9aeb3bfba407a",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/captain-america-first-avenger"
+    },
+    "captain-america-sam-wilson": {
+      "cardVersion": 1786706665,
+      "cardSha256": "0dd4bdc09b58bdfc5f7594dfd939b690a128492b3f1c6184ec775a1024e9f2f6",
+      "sourceUrl": "https://www.jarvis-protocol.com/characters/captain-america-sam-wilson"
     },
     "captain-marvel": {
       "cardVersion": 1786695285,
@@ -279,7 +284,7 @@
     },
     "doctor-strange": {
       "cardVersion": 1786695285,
-      "cardSha256": "34e3519860e8fc3a204d94c3e41701f70c37f172460d179753a24a97626c5cd1",
+      "cardSha256": "66a77d26fce4c5590f5f290e93bfb8f75bd75af9c883df2bbf72b7a1c0097c74",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/doctor-strange"
     },
     "doctor-strange-sorcerer-supreme": {
@@ -489,6 +494,11 @@
       "cardSha256": "ab192d78686d310c3abfa212bb751248024d356a45b07f177229b61448685d7f",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/iron-monger"
     },
+    "jack-o-lantern": {
+      "cardVersion": 1795034816,
+      "cardSha256": "ea6f3120e849a0b3cbdbf65196a6c5b5d11af62d679bb7cd1fcfff456e8250b0",
+      "sourceUrl": "https://www.jarvis-protocol.com/characters/jack-o-lantern"
+    },
     "jean-grey": {
       "cardVersion": 1786695285,
       "cardSha256": "cca83078306187c95e34e0b4b189767f2cead85751eab4d7f414cec690002769",
@@ -531,15 +541,15 @@
       "cardSha256": "0f6a5941c2f258bacaf4a2265bba20d96e0d0de6d612e6e19326d2285da2ca03",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/king-black-bolt"
     },
-    "kingpin": {
-      "cardVersion": 1786695285,
-      "cardSha256": "5915b74effbf071f821f9d6e09db518460d7c7450ca288cfaa4474cfc9ef3fc6",
-      "sourceUrl": "https://www.jarvis-protocol.com/characters/kingpin"
-    },
     "king-tchalla": {
       "cardVersion": 1786695285,
       "cardSha256": "5de7a6871f4b611864a1deae8eea0225a611f2771845832a6135963efddd9cbd",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/king-tchalla"
+    },
+    "kingpin": {
+      "cardVersion": 1786695285,
+      "cardSha256": "5915b74effbf071f821f9d6e09db518460d7c7450ca288cfaa4474cfc9ef3fc6",
+      "sourceUrl": "https://www.jarvis-protocol.com/characters/kingpin"
     },
     "klaw": {
       "cardVersion": 1786695285,
@@ -636,8 +646,13 @@
       "cardSha256": "1d0071c314b7275605a484782d7d40d3bf744b3ad8e938322d4eaedca4b849eb",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/mephisto-lord-of-temptation"
     },
+    "mighty-thor": {
+      "cardVersion": 1781520914,
+      "cardSha256": "8d85d26408d82cfff1d931fec88394dee5a9de04d2f9aa803a589e0a29e57a22",
+      "sourceUrl": "https://www.jarvis-protocol.com/characters/mighty-thor"
+    },
     "mirage": {
-      "cardVersion": 1791329038,
+      "cardVersion": 1794863170,
       "cardSha256": "ea4816930127ce57be7ea8e255e10b3278373c43c6d2b90c9ffd0acb230e3bd9",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/mirage"
     },
@@ -656,15 +671,15 @@
       "cardSha256": "f1d6a8e92c45b3b2a9bcb9573ce253c1a90aacb4482d1c4b6f1e7d105f419ca0",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/modok-scientist-supreme"
     },
-    "moondragon": {
-      "cardVersion": 1780689576,
-      "cardSha256": "1aa84cc6899acbb7c0ebd8ca99bf70d9e3ddc3da726a698ffa595fa5a5a015e8",
-      "sourceUrl": "https://www.jarvis-protocol.com/characters/moondragon"
-    },
     "moon-knight": {
       "cardVersion": 1786695285,
       "cardSha256": "b2887a793a17467891967e248c831bd5ce7fcdce6648f1fc3be8a31473e9ac1f",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/moon-knight"
+    },
+    "moondragon": {
+      "cardVersion": 1780689576,
+      "cardSha256": "1aa84cc6899acbb7c0ebd8ca99bf70d9e3ddc3da726a698ffa595fa5a5a015e8",
+      "sourceUrl": "https://www.jarvis-protocol.com/characters/moondragon"
     },
     "ms-marvel": {
       "cardVersion": 1788691634,
@@ -747,7 +762,7 @@
     },
     "omega-sentinel": {
       "cardVersion": 1788102484,
-      "cardSha256": "c4e8e0ba52c82187b17ab5d192e705a2e9f5870d956dcae8377def025aa99864",
+      "cardSha256": "6e52369a9fca44aae51ab5738a7605a073d147d4062fea2e26f418d1721bd2fe",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/omega-sentinel"
     },
     "onslaught": {
@@ -760,15 +775,15 @@
       "cardSha256": "30897fc62cd62d3bbbb2f35be1cb30bec29284425ff5f842c07d5ae86925bb4a",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/phoenix"
     },
-    "prime-sentinel-2": {
-      "cardVersion": 1782856007,
-      "cardSha256": "3c02d554903140bb3048224563e9cace183c10d7484289c57e439f5d36fbe4f8",
-      "sourceUrl": "https://www.jarvis-protocol.com/characters/prime-sentinel-2"
-    },
     "prime-sentinel-1": {
       "cardVersion": 1782856004,
       "cardSha256": "bc32c20aeaee51187e3776beb26a87cb35da2d06411de0ed1514a568b00bf14e",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/prime-sentinel-1"
+    },
+    "prime-sentinel-2": {
+      "cardVersion": 1782856007,
+      "cardSha256": "3c02d554903140bb3048224563e9cace183c10d7484289c57e439f5d36fbe4f8",
+      "sourceUrl": "https://www.jarvis-protocol.com/characters/prime-sentinel-2"
     },
     "professor-x": {
       "cardVersion": 1786695285,
@@ -901,7 +916,7 @@
       "sourceUrl": "https://www.jarvis-protocol.com/characters/scarlet-witch"
     },
     "sensational-she-hulk": {
-      "cardVersion": 1791841661,
+      "cardVersion": 1794508987,
       "cardSha256": "2f12aa2fd659656416e02b00ee8ea11aa9ee63657ca695f6e3778dd3cdd3a42a",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/sensational-she-hulk"
     },
@@ -915,15 +930,15 @@
       "cardSha256": "4c733da5f53df915e7373401bb91d189b93090cf3f9ae653de100d06eb569f1d",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/sentinel-prime-mk4"
     },
-    "shadowcat": {
-      "cardVersion": 1786695285,
-      "cardSha256": "0d4dc5af95c994a03d34cb17ac7cf3049722586878092d1ea9d0efa0ed4d8668",
-      "sourceUrl": "https://www.jarvis-protocol.com/characters/shadowcat"
-    },
     "shadow-king": {
       "cardVersion": 1786695285,
       "cardSha256": "4e4997fd694cc1bb8ae78ec5a71196d148dcf96e002477505fe7a80f9e0b166a",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/shadow-king"
+    },
+    "shadowcat": {
+      "cardVersion": 1786695285,
+      "cardSha256": "0d4dc5af95c994a03d34cb17ac7cf3049722586878092d1ea9d0efa0ed4d8668",
+      "sourceUrl": "https://www.jarvis-protocol.com/characters/shadowcat"
     },
     "shadowland-daredevil": {
       "cardVersion": 1786695285,
@@ -990,11 +1005,6 @@
       "cardSha256": "1aa0b3610733bcaab64a7d2348af5ae6adcf39eeec47893bc4da81d17cb68012",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/spider-ham"
     },
-    "spider-man-miles-morales": {
-      "cardVersion": 1783357070,
-      "cardSha256": "bf812fe57e8a2ca7a0c233c334f9b47b28b9cd790138415c843076490d4c3285",
-      "sourceUrl": "https://www.jarvis-protocol.com/characters/spider-man-miles-morales"
-    },
     "spider-man": {
       "cardVersion": 1786695285,
       "cardSha256": "a47bcd8e84e9ffdf35fef02842b5b6d705f050fbe1e400978ebe2ca4c036f815",
@@ -1004,6 +1014,11 @@
       "cardVersion": 1786695285,
       "cardSha256": "79fa282ba9b20b7a5d7fe165167b9f38c40ef9e80b6366c6171daae5a2f9d7ac",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/spider-man-2099"
+    },
+    "spider-man-miles-morales": {
+      "cardVersion": 1783357070,
+      "cardSha256": "bf812fe57e8a2ca7a0c233c334f9b47b28b9cd790138415c843076490d4c3285",
+      "sourceUrl": "https://www.jarvis-protocol.com/characters/spider-man-miles-morales"
     },
     "spider-man-noir": {
       "cardVersion": 1786285531,
@@ -1071,14 +1086,14 @@
       "sourceUrl": "https://www.jarvis-protocol.com/characters/the-immortal-hulk"
     },
     "the-leader": {
-      "cardVersion": 1792012469,
-      "cardSha256": "2b735f21bebf5e16f05d592060ffc6c4dfa8fe21e07b8a8afd7a4183aba15a30",
+      "cardVersion": 1795547515,
+      "cardSha256": "587b494cb4535cb4ecaca1da3883b941ed8d51f2085aba96f0e0eb21b093be63",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/the-leader"
     },
-    "mighty-thor": {
-      "cardVersion": 1781520914,
-      "cardSha256": "8d85d26408d82cfff1d931fec88394dee5a9de04d2f9aa803a589e0a29e57a22",
-      "sourceUrl": "https://www.jarvis-protocol.com/characters/mighty-thor"
+    "the-orb": {
+      "cardVersion": 1795032228,
+      "cardSha256": "1d74c0911a5240899bd7023711a699905bb0c9b23cb48ae0f5bc959c8dca8f6f",
+      "sourceUrl": "https://www.jarvis-protocol.com/characters/the-orb"
     },
     "the-original-human-torch": {
       "cardVersion": 1786695285,
@@ -1170,15 +1185,15 @@
       "cardSha256": "403f1984b7eeb84710fd7f557631c29ca4b3387573c799d9889adf21ecf1a35b",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/vulture"
     },
-    "warlock": {
-      "cardVersion": 1788299153,
-      "cardSha256": "3be40c7387b57de307ae727fa4e0bb73917cf1477b8b92be276e4526121c39b3",
-      "sourceUrl": "https://www.jarvis-protocol.com/characters/warlock"
-    },
     "war-machine": {
       "cardVersion": 1787228872,
       "cardSha256": "23a4ada784a7c08587a3c78d82d122fafdebb46467fcde9b932faf149dc0acfa",
       "sourceUrl": "https://www.jarvis-protocol.com/characters/war-machine"
+    },
+    "warlock": {
+      "cardVersion": 1788299153,
+      "cardSha256": "3be40c7387b57de307ae727fa4e0bb73917cf1477b8b92be276e4526121c39b3",
+      "sourceUrl": "https://www.jarvis-protocol.com/characters/warlock"
     },
     "warriors-three": {
       "cardVersion": 1786695285,

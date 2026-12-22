@@ -1,7 +1,7 @@
 {
   "source": "https://www.jarvis-protocol.com",
-  "fetchedAt": "2026-11-07T19:34:19.475Z",
-  "searchMetadataUpdatedAt": "2026-11-07T19:34:19.475Z",
+  "fetchedAt": "2026-12-22T10:17:12.966Z",
+  "searchMetadataUpdatedAt": "2026-12-22T10:17:12.966Z",
   "characters": [
     {
       "slug": "abomination",
@@ -19,7 +19,8 @@
       "secondFormSlug": null,
       "secondFormBaseSize": null,
       "boxSets": [
-        "CP162"
+        "CP162",
+        "MCP28"
       ],
       "tags": [
         "physicalR3",
@@ -1970,6 +1971,80 @@
       ]
     },
     {
+      "slug": "blackheart-son-of-mephisto",
+      "name": "Blackheart, Son of Mephisto",
+      "alterEgo": "Blackheart",
+      "threatLevel": 5,
+      "stamina": 8,
+      "speed": "M",
+      "size": 3,
+      "baseSize": 50,
+      "physicalDefense": 4,
+      "energyDefense": 3,
+      "mysticDefense": 4,
+      "isGrunt": false,
+      "secondFormSlug": null,
+      "secondFormBaseSize": null,
+      "boxSets": [
+        "MCP24"
+      ],
+      "tags": [
+        "mysticR3",
+        "shock",
+        "energyR3",
+        "beam",
+        "incinerate",
+        "root",
+        "judgment",
+        "stagger",
+        "placeSelf",
+        "cleanseSelf",
+        "healSelf",
+        "failures",
+        "stealth",
+        "greaterPowerPhase",
+        "immuneToBleed",
+        "immuneToIncinerate",
+        "immuneToPoison"
+      ],
+      "version": 1795032228,
+      "releaseDate": "2026-12-18",
+      "actAs": "blackheart-son-of-mephisto",
+      "exportCode": "30240101",
+      "affiliations": [
+        {
+          "name": "Legion of the Lost",
+          "slug": "legion-of-the-lost",
+          "isLeader": false,
+          "timelines": [
+            "standard",
+            "extended"
+          ],
+          "isLeaderWithTeamTactics": ""
+        }
+      ],
+      "sourceUrl": "https://www.jarvis-protocol.com/characters/blackheart-son-of-mephisto",
+      "portrait": "assets/avatars/blackheart-son-of-mephisto.png",
+      "cardAvailable": true,
+      "attacks": [
+        {
+          "type": "mystic",
+          "range": "3",
+          "strength": "6"
+        },
+        {
+          "type": "energy",
+          "range": "B3",
+          "strength": "5"
+        },
+        {
+          "type": "mystic",
+          "range": "2",
+          "strength": "8"
+        }
+      ]
+    },
+    {
       "slug": "black-panther",
       "name": "Black Panther",
       "alterEgo": "T‘Challa",
@@ -2907,6 +2982,80 @@
       ]
     },
     {
+      "slug": "captain-america",
+      "name": "Captain America",
+      "alterEgo": "Steve Rogers",
+      "threatLevel": 4,
+      "stamina": 6,
+      "speed": "M",
+      "size": 2,
+      "baseSize": 35,
+      "physicalDefense": 4,
+      "energyDefense": 4,
+      "mysticDefense": 3,
+      "isGrunt": false,
+      "secondFormSlug": null,
+      "secondFormBaseSize": null,
+      "boxSets": [
+        "CP01",
+        "CP141"
+      ],
+      "tags": [
+        "digitalUpdate2026August",
+        "digitalUpdate2021",
+        "leaderNatural",
+        "physicalR4",
+        "push",
+        "gainer",
+        "noLos",
+        "noCover",
+        "extraAtk",
+        "throwCharacter3",
+        "costReduction",
+        "bodyguardMinder",
+        "defBuff",
+        "blanks",
+        "errataed"
+      ],
+      "version": 1786695285,
+      "releaseDate": "2019-11-15",
+      "actAs": "captain-america",
+      "exportCode": "00010103",
+      "affiliations": [
+        {
+          "name": "Avengers",
+          "slug": "avengers",
+          "isLeader": true,
+          "timelines": [
+            "standard",
+            "extended",
+            "2026"
+          ],
+          "isLeaderWithTeamTactics": false
+        }
+      ],
+      "sourceUrl": "https://www.jarvis-protocol.com/characters/captain-america",
+      "portrait": "assets/avatars/captain-america.png",
+      "cardAvailable": true,
+      "attacks": [
+        {
+          "type": "physical",
+          "range": "2",
+          "strength": "5"
+        },
+        {
+          "type": "physical",
+          "range": "4",
+          "strength": "5"
+        },
+        {
+          "type": "physical",
+          "range": "2",
+          "strength": "6"
+        }
+      ]
+    },
+    {
       "slug": "captain-america-sam-wilson",
       "name": "Captain America",
       "alterEgo": "Sam Wilson",
@@ -2985,80 +3134,6 @@
         {
           "type": "physical",
           "range": "3",
-          "strength": "6"
-        }
-      ]
-    },
-    {
-      "slug": "captain-america",
-      "name": "Captain America",
-      "alterEgo": "Steve Rogers",
-      "threatLevel": 4,
-      "stamina": 6,
-      "speed": "M",
-      "size": 2,
-      "baseSize": 35,
-      "physicalDefense": 4,
-      "energyDefense": 4,
-      "mysticDefense": 3,
-      "isGrunt": false,
-      "secondFormSlug": null,
-      "secondFormBaseSize": null,
-      "boxSets": [
-        "CP01",
-        "CP141"
-      ],
-      "tags": [
-        "digitalUpdate2026August",
-        "digitalUpdate2021",
-        "leaderNatural",
-        "physicalR4",
-        "push",
-        "gainer",
-        "noLos",
-        "noCover",
-        "extraAtk",
-        "throwCharacter3",
-        "costReduction",
-        "bodyguardMinder",
-        "defBuff",
-        "blanks",
-        "errataed"
-      ],
-      "version": 1786695285,
-      "releaseDate": "2019-11-15",
-      "actAs": "captain-america",
-      "exportCode": "00010103",
-      "affiliations": [
-        {
-          "name": "Avengers",
-          "slug": "avengers",
-          "isLeader": true,
-          "timelines": [
-            "standard",
-            "extended",
-            "2026"
-          ],
-          "isLeaderWithTeamTactics": false
-        }
-      ],
-      "sourceUrl": "https://www.jarvis-protocol.com/characters/captain-america",
-      "portrait": "assets/avatars/captain-america.png",
-      "cardAvailable": true,
-      "attacks": [
-        {
-          "type": "physical",
-          "range": "2",
-          "strength": "5"
-        },
-        {
-          "type": "physical",
-          "range": "4",
-          "strength": "5"
-        },
-        {
-          "type": "physical",
-          "range": "2",
           "strength": "6"
         }
       ]
@@ -8035,7 +8110,18 @@
       "releaseDate": "2026-03-06",
       "actAs": "iron-lad",
       "exportCode": "01540101",
-      "affiliations": [],
+      "affiliations": [
+        {
+          "name": "Young Avengers",
+          "slug": "young-avengers",
+          "isLeader": false,
+          "timelines": [
+            "standard",
+            "extended"
+          ],
+          "isLeaderWithTeamTactics": false
+        }
+      ],
       "sourceUrl": "https://www.jarvis-protocol.com/characters/iron-lad",
       "portrait": "assets/avatars/iron-lad.png",
       "cardAvailable": true,
@@ -8231,6 +8317,70 @@
         {
           "type": "physical",
           "range": "2",
+          "strength": "7"
+        }
+      ]
+    },
+    {
+      "slug": "jack-o-lantern",
+      "name": "Jack O'Lantern",
+      "alterEgo": "Jack",
+      "threatLevel": 3,
+      "stamina": 6,
+      "speed": "M",
+      "size": 2,
+      "baseSize": 35,
+      "physicalDefense": 3,
+      "energyDefense": 3,
+      "mysticDefense": 4,
+      "isGrunt": false,
+      "secondFormSlug": null,
+      "secondFormBaseSize": null,
+      "boxSets": [
+        "MCP24"
+      ],
+      "tags": [
+        "mysticR3",
+        "gainer",
+        "pierce",
+        "defMod",
+        "area",
+        "placeSelf",
+        "incinerate",
+        "forcedMove",
+        "sabotage",
+        "collide",
+        "flight",
+        "immuneToIncinerate"
+      ],
+      "version": 1795034816,
+      "releaseDate": "2026-12-18",
+      "actAs": "jack-o-lantern",
+      "exportCode": "30240102",
+      "affiliations": [
+        {
+          "name": "Criminal Syndicate",
+          "slug": "criminal-syndicate",
+          "isLeader": false,
+          "timelines": [
+            "standard",
+            "extended"
+          ],
+          "isLeaderWithTeamTactics": false
+        }
+      ],
+      "sourceUrl": "https://www.jarvis-protocol.com/characters/jack-o-lantern",
+      "portrait": "assets/avatars/jack-o-lantern.png",
+      "cardAvailable": true,
+      "attacks": [
+        {
+          "type": "mystic",
+          "range": "3",
+          "strength": "5"
+        },
+        {
+          "type": "mystic",
+          "range": "A2",
           "strength": "7"
         }
       ]
@@ -10606,11 +10756,11 @@
         "powerGen",
         "defBuff",
         "dodgeBuff",
-        "forcedMoved",
+        "forcedMove",
         "forceOpposingReroll",
         "stealth"
       ],
-      "version": 1791329038,
+      "version": 1794863170,
       "releaseDate": "2026-10-30",
       "actAs": "mirage",
       "exportCode": "30080103",
@@ -10860,7 +11010,8 @@
       "secondFormSlug": null,
       "secondFormBaseSize": null,
       "boxSets": [
-        "CP145"
+        "CP145",
+        "MCP28"
       ],
       "tags": [
         "digitalUpdate2026August",
@@ -12329,7 +12480,8 @@
         "flight",
         "immuneToBleed",
         "immuneToPoison",
-        "bald"
+        "bald",
+        "errataed"
       ],
       "version": 1788102484,
       "releaseDate": "2026-05-22",
@@ -12530,6 +12682,66 @@
       ]
     },
     {
+      "slug": "prime-sentinel-1",
+      "name": "Prime Sentinel",
+      "alterEgo": "Prime Sentinel",
+      "threatLevel": 3,
+      "stamina": 6,
+      "speed": "M",
+      "size": 2,
+      "baseSize": 35,
+      "physicalDefense": 3,
+      "energyDefense": 3,
+      "mysticDefense": 3,
+      "isGrunt": false,
+      "secondFormSlug": null,
+      "secondFormBaseSize": null,
+      "boxSets": [
+        "CA23"
+      ],
+      "tags": [
+        "energyR3",
+        "root",
+        "atkReroll",
+        "defReroll",
+        "propagate",
+        "flight",
+        "immuneToBleed",
+        "immuneToPoison"
+      ],
+      "version": 1782856004,
+      "releaseDate": "2026-06-12",
+      "actAs": "prime-sentinel-1",
+      "exportCode": "20230101",
+      "affiliations": [
+        {
+          "name": "Sentinels",
+          "slug": "sentinels",
+          "isLeader": false,
+          "timelines": [
+            "standard",
+            "extended"
+          ],
+          "isLeaderWithTeamTactics": false
+        }
+      ],
+      "sourceUrl": "https://www.jarvis-protocol.com/characters/prime-sentinel-1",
+      "portrait": "assets/avatars/prime-sentinel-1.png",
+      "cardAvailable": true,
+      "attacks": [
+        {
+          "type": "energy",
+          "range": "3",
+          "strength": "5"
+        },
+        {
+          "type": "energy",
+          "range": "3",
+          "strength": "7"
+        }
+      ]
+    },
+    {
       "slug": "prime-sentinel-2",
       "name": "Prime Sentinel",
       "alterEgo": "Prime Sentinel",
@@ -12576,66 +12788,6 @@
       ],
       "sourceUrl": "https://www.jarvis-protocol.com/characters/prime-sentinel-2",
       "portrait": "assets/avatars/prime-sentinel-2.png",
-      "cardAvailable": true,
-      "attacks": [
-        {
-          "type": "energy",
-          "range": "3",
-          "strength": "5"
-        },
-        {
-          "type": "energy",
-          "range": "3",
-          "strength": "7"
-        }
-      ]
-    },
-    {
-      "slug": "prime-sentinel-1",
-      "name": "Prime Sentinel",
-      "alterEgo": "Prime Sentinel",
-      "threatLevel": 3,
-      "stamina": 6,
-      "speed": "M",
-      "size": 2,
-      "baseSize": 35,
-      "physicalDefense": 3,
-      "energyDefense": 3,
-      "mysticDefense": 3,
-      "isGrunt": false,
-      "secondFormSlug": null,
-      "secondFormBaseSize": null,
-      "boxSets": [
-        "CA23"
-      ],
-      "tags": [
-        "energyR3",
-        "root",
-        "atkReroll",
-        "defReroll",
-        "propagate",
-        "flight",
-        "immuneToBleed",
-        "immuneToPoison"
-      ],
-      "version": 1782856004,
-      "releaseDate": "2026-06-12",
-      "actAs": "prime-sentinel-1",
-      "exportCode": "20230101",
-      "affiliations": [
-        {
-          "name": "Sentinels",
-          "slug": "sentinels",
-          "isLeader": false,
-          "timelines": [
-            "standard",
-            "extended"
-          ],
-          "isLeaderWithTeamTactics": false
-        }
-      ],
-      "sourceUrl": "https://www.jarvis-protocol.com/characters/prime-sentinel-1",
-      "portrait": "assets/avatars/prime-sentinel-1.png",
       "cardAvailable": true,
       "attacks": [
         {
@@ -14365,52 +14517,6 @@
       ]
     },
     {
-      "slug": "sand-construct-1-grunts",
-      "name": "Sand Construct",
-      "alterEgo": null,
-      "threatLevel": 0,
-      "stamina": 2,
-      "speed": "S",
-      "size": 3,
-      "baseSize": 35,
-      "physicalDefense": 1,
-      "energyDefense": 1,
-      "mysticDefense": 1,
-      "isGrunt": true,
-      "secondFormSlug": null,
-      "secondFormBaseSize": null,
-      "boxSets": [
-        "CP156",
-        "CP272"
-      ],
-      "tags": [
-        "grunts",
-        "physicalR2",
-        "push",
-        "noExtract",
-        "noSecure",
-        "hardskin",
-        "still",
-        "deflection",
-        "bald"
-      ],
-      "version": 1785702189,
-      "releaseDate": "2024-05-17",
-      "actAs": "sand-construct-1-grunts",
-      "exportCode": null,
-      "affiliations": [],
-      "sourceUrl": "https://www.jarvis-protocol.com/characters/sand-construct-1-grunts",
-      "portrait": "assets/avatars/sand-construct-1-grunts.png",
-      "cardAvailable": true,
-      "attacks": [
-        {
-          "type": "physical",
-          "range": "2",
-          "strength": "4"
-        }
-      ]
-    },
-    {
       "slug": "sand-construct-2-grunts",
       "name": "Sand Construct",
       "alterEgo": null,
@@ -14447,6 +14553,52 @@
       "affiliations": [],
       "sourceUrl": "https://www.jarvis-protocol.com/characters/sand-construct-2-grunts",
       "portrait": "assets/avatars/sand-construct-2-grunts.png",
+      "cardAvailable": true,
+      "attacks": [
+        {
+          "type": "physical",
+          "range": "2",
+          "strength": "4"
+        }
+      ]
+    },
+    {
+      "slug": "sand-construct-1-grunts",
+      "name": "Sand Construct",
+      "alterEgo": null,
+      "threatLevel": 0,
+      "stamina": 2,
+      "speed": "S",
+      "size": 3,
+      "baseSize": 35,
+      "physicalDefense": 1,
+      "energyDefense": 1,
+      "mysticDefense": 1,
+      "isGrunt": true,
+      "secondFormSlug": null,
+      "secondFormBaseSize": null,
+      "boxSets": [
+        "CP156",
+        "CP272"
+      ],
+      "tags": [
+        "grunts",
+        "physicalR2",
+        "push",
+        "noExtract",
+        "noSecure",
+        "hardskin",
+        "still",
+        "deflection",
+        "bald"
+      ],
+      "version": 1785702189,
+      "releaseDate": "2024-05-17",
+      "actAs": "sand-construct-1-grunts",
+      "exportCode": null,
+      "affiliations": [],
+      "sourceUrl": "https://www.jarvis-protocol.com/characters/sand-construct-1-grunts",
+      "portrait": "assets/avatars/sand-construct-1-grunts.png",
       "cardAvailable": true,
       "attacks": [
         {
@@ -14762,11 +14914,32 @@
         "greaterPowerPhase",
         "immuneToPoison"
       ],
-      "version": 1791841661,
+      "version": 1794508987,
       "releaseDate": "2026-11-13",
       "actAs": "sensational-she-hulk",
       "exportCode": "30170102",
-      "affiliations": [],
+      "affiliations": [
+        {
+          "name": "Avengers",
+          "slug": "avengers",
+          "isLeader": false,
+          "timelines": [
+            "standard",
+            "extended"
+          ],
+          "isLeaderWithTeamTactics": false
+        },
+        {
+          "name": "Defenders",
+          "slug": "defenders",
+          "isLeader": false,
+          "timelines": [
+            "standard",
+            "extended"
+          ],
+          "isLeaderWithTeamTactics": false
+        }
+      ],
       "sourceUrl": "https://www.jarvis-protocol.com/characters/sensational-she-hulk",
       "portrait": "assets/avatars/sensational-she-hulk.png",
       "cardAvailable": true,
@@ -17526,9 +17699,10 @@
         "throwCharacter3",
         "still",
         "damping",
-        "immuneToPoison"
+        "immuneToPoison",
+        "errataed"
       ],
-      "version": 1792012469,
+      "version": 1795547515,
       "releaseDate": "2026-11-13",
       "actAs": "the-leader",
       "exportCode": "30170103",
@@ -17537,6 +17711,26 @@
           "name": "Intelligencia",
           "slug": "intelligencia",
           "isLeader": true,
+          "timelines": [
+            "standard",
+            "extended"
+          ],
+          "isLeaderWithTeamTactics": false
+        },
+        {
+          "name": "Cabal",
+          "slug": "cabal",
+          "isLeader": false,
+          "timelines": [
+            "standard",
+            "extended"
+          ],
+          "isLeaderWithTeamTactics": false
+        },
+        {
+          "name": "Criminal Syndicate",
+          "slug": "criminal-syndicate",
+          "isLeader": false,
           "timelines": [
             "standard",
             "extended"
@@ -17645,6 +17839,80 @@
       ]
     },
     {
+      "slug": "the-orb",
+      "name": "The Orb",
+      "alterEgo": "Orb",
+      "threatLevel": 3,
+      "stamina": 6,
+      "speed": "M",
+      "size": 3,
+      "baseSize": 65,
+      "physicalDefense": 3,
+      "energyDefense": 3,
+      "mysticDefense": 4,
+      "isGrunt": false,
+      "secondFormSlug": null,
+      "secondFormBaseSize": null,
+      "boxSets": [
+        "MCP24"
+      ],
+      "tags": [
+        "hex",
+        "mysticR4",
+        "beam",
+        "hitAndRun",
+        "stagger",
+        "extraMove",
+        "atkReroll",
+        "defReroll",
+        "dodgeReroll",
+        "failuresMod",
+        "failuresReroll",
+        "wallCrawler"
+      ],
+      "version": 1795032228,
+      "releaseDate": "2026-12-18",
+      "actAs": "the-orb",
+      "exportCode": "30240103",
+      "affiliations": [
+        {
+          "name": "Cabal",
+          "slug": "cabal",
+          "isLeader": false,
+          "timelines": [
+            "standard",
+            "extended"
+          ],
+          "isLeaderWithTeamTactics": false
+        },
+        {
+          "name": "Criminal Syndicate",
+          "slug": "criminal-syndicate",
+          "isLeader": false,
+          "timelines": [
+            "standard",
+            "extended"
+          ],
+          "isLeaderWithTeamTactics": false
+        }
+      ],
+      "sourceUrl": "https://www.jarvis-protocol.com/characters/the-orb",
+      "portrait": "assets/avatars/the-orb.png",
+      "cardAvailable": true,
+      "attacks": [
+        {
+          "type": "mystic",
+          "range": "3",
+          "strength": "5"
+        },
+        {
+          "type": "mystic",
+          "range": "B4",
+          "strength": "7"
+        }
+      ]
+    },
+    {
       "slug": "the-original-human-torch",
       "name": "The Original Human Torch",
       "alterEgo": "Jim Hammond",
@@ -17728,7 +17996,8 @@
       "secondFormSlug": null,
       "secondFormBaseSize": null,
       "boxSets": [
-        "CP162"
+        "CP162",
+        "MCP28"
       ],
       "tags": [
         "digitalUpdate2026August",

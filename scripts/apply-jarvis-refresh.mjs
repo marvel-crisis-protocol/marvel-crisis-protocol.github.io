@@ -16,7 +16,10 @@ const capturedCharacters = read("characters.json");
 const mainSculpts = new Map(
   capturedCharacters.map((c) => [c.slug, c.mainCharacterSlug || c.slug]),
 );
-const rawCharacters = capturedCharacters.filter((c) => !c.isAlternateSculpt);
+// Exclude alternate sculpts and unrevealed teaser placeholders (no stamina/stats yet).
+const rawCharacters = capturedCharacters.filter(
+  (c) => !c.isAlternateSculpt && c.stamina != null,
+);
 const latest = new Map(rawCharacters.map((c) => [c.slug, c]));
 for (const slug of oldCharacters.keys())
   if (!latest.has(slug)) throw Error("Missing existing character: " + slug);
@@ -196,7 +199,9 @@ const sets = read("boxes.json")
       ...(boxTactics(detail).length || !old?.manualTactics
         ? { tactics: boxTactics(detail) }
         : { tactics: old.tactics, manualTactics: true }),
-      image: old?.image || null,
+      image: fs.existsSync("assets/box-sets/" + row.code.toLowerCase() + ".png")
+        ? "assets/box-sets/" + row.code.toLowerCase() + ".png"
+        : old?.image || null,
       sourceUrl: "https://www.jarvis-protocol.com/box-sets/" + row.code,
       imageError: old?.imageError || null,
     };

@@ -1,6 +1,6 @@
 {
   "source": "https://www.jarvis-protocol.com",
-  "fetchedAt": "2026-11-07T19:34:19.475Z",
+  "fetchedAt": "2026-12-22T10:17:12.966Z",
   "sets": [
     {
       "code": "CA09",
@@ -8,10 +8,10 @@
       "type": "card_pack",
       "releaseDate": "2023-10-13",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/ca09.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CA09",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP162",
@@ -30,9 +30,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp162.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP162",
-      "imageError": null,
       "tactics": [
         {
           "slug": "gamma-burst",
@@ -54,7 +51,10 @@
           "name": "Stronger Together",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp162.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP162",
+      "imageError": null
     },
     {
       "code": "CP191",
@@ -78,9 +78,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp191.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP191",
-      "imageError": null,
       "tactics": [
         {
           "slug": "infinity-gem-bonded-soul",
@@ -112,7 +109,10 @@
           "name": "Infinity Gem: Mind",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp191.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP191",
+      "imageError": null
     },
     {
       "code": "CP100",
@@ -131,9 +131,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp100.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP100",
-      "imageError": null,
       "tactics": [
         {
           "slug": "on-patrol",
@@ -155,7 +152,10 @@
           "name": "Double Agent",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp100.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP100",
+      "imageError": null
     },
     {
       "code": "CP37",
@@ -174,9 +174,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp37.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP37",
-      "imageError": null,
       "tactics": [
         {
           "slug": "spider-tracker",
@@ -193,7 +190,10 @@
           "name": "Aunt May‘s Wheat Cakes",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp37.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP37",
+      "imageError": null
     },
     {
       "code": "MCP26",
@@ -201,10 +201,10 @@
       "type": "character_pack",
       "releaseDate": null,
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/mcp26.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP26",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP152",
@@ -223,9 +223,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp152.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP152",
-      "imageError": null,
       "tactics": [
         {
           "slug": "fallen",
@@ -247,7 +244,10 @@
           "name": "Ultimate Sacrifice",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp152.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP152",
+      "imageError": null
     },
     {
       "code": "CP28",
@@ -266,9 +266,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp28.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP28",
-      "imageError": null,
       "tactics": [
         {
           "slug": "grievous-wounds",
@@ -285,7 +282,10 @@
           "name": "Lovable Misfits",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp28.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP28",
+      "imageError": null
     },
     {
       "code": "CP26",
@@ -304,9 +304,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp26.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP26",
-      "imageError": null,
       "tactics": [
         {
           "slug": "no-escape",
@@ -323,7 +320,10 @@
           "name": "Reversal",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp26.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP26",
+      "imageError": null
     },
     {
       "code": "CP107",
@@ -337,9 +337,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp107.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP107",
-      "imageError": null,
       "tactics": [
         {
           "slug": "immortal-servants",
@@ -356,7 +353,10 @@
           "name": "The First One",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp107.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP107",
+      "imageError": null
     },
     {
       "code": "CP106",
@@ -364,10 +364,10 @@
       "type": "terrain_pack",
       "releaseDate": "2024-08-02",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp106.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP106",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP138",
@@ -396,9 +396,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp138.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP138",
-      "imageError": null,
       "tactics": [
         {
           "slug": "odins-blessing",
@@ -425,7 +422,10 @@
           "name": "Sibling Rivalry",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp138.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP138",
+      "imageError": null
     },
     {
       "code": "MCP64",
@@ -484,9 +484,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/mcp64.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP64",
-      "imageError": null,
       "tactics": [
         {
           "slug": "brace-for-impact",
@@ -607,7 +604,10 @@
           "name": "Joint Effort",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/mcp64.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP64",
+      "imageError": null
     },
     {
       "code": "CP173",
@@ -631,9 +631,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp173.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP173",
-      "imageError": null,
       "tactics": [
         {
           "slug": "fault-line",
@@ -655,7 +652,10 @@
           "name": "The Pawns Go First",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp173.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP173",
+      "imageError": null
     },
     {
       "code": "CP141",
@@ -684,9 +684,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp141.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP141",
-      "imageError": null,
       "tactics": [
         {
           "slug": "avengers-assemble-ca10",
@@ -705,7 +702,10 @@
           "amount": 1,
           "artwork": "second-wind-2"
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp141.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP141",
+      "imageError": null
     },
     {
       "code": "MCP22",
@@ -734,9 +734,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/mcp22.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP22",
-      "imageError": null,
       "tactics": [
         {
           "slug": "gamma-launch",
@@ -768,7 +765,10 @@
           "amount": 1,
           "artwork": "helios-laser-bombardment"
         }
-      ]
+      ],
+      "image": "assets/box-sets/mcp22.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP22",
+      "imageError": null
     },
     {
       "code": "CP76",
@@ -787,9 +787,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp76.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP76",
-      "imageError": null,
       "tactics": [
         {
           "slug": "scientific-method",
@@ -801,7 +798,10 @@
           "name": "The High Council",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp76.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP76",
+      "imageError": null
     },
     {
       "code": "MCP09",
@@ -825,9 +825,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/mcp09.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP09",
-      "imageError": null,
       "tactics": [
         {
           "slug": "a-perfect-future",
@@ -859,7 +856,10 @@
           "name": "Technological Jump-Start",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/mcp09.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP09",
+      "imageError": null
     },
     {
       "code": "CP95",
@@ -867,10 +867,10 @@
       "type": "terrain_pack",
       "releaseDate": "2024-08-02",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp95.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP95",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP130",
@@ -889,9 +889,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp130.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP130",
-      "imageError": null,
       "tactics": [
         {
           "slug": "rock-and-troll",
@@ -908,7 +905,10 @@
           "name": "Brothers in Arms",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp130.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP130",
+      "imageError": null
     },
     {
       "code": "CP112",
@@ -927,9 +927,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp112.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP112",
-      "imageError": null,
       "tactics": [
         {
           "slug": "mass-transit",
@@ -952,7 +949,10 @@
           "amount": 1,
           "artwork": "children-of-the-atom-2"
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp112.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP112",
+      "imageError": null
     },
     {
       "code": "CP34",
@@ -971,9 +971,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp34.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP34",
-      "imageError": null,
       "tactics": [
         {
           "slug": "inhuman-royal-family",
@@ -995,7 +992,10 @@
           "name": "Bitter Rivals",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp34.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP34",
+      "imageError": null
     },
     {
       "code": "CP19",
@@ -1014,9 +1014,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp19.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP19",
-      "imageError": null,
       "tactics": [
         {
           "slug": "marked-for-death",
@@ -1038,7 +1035,10 @@
           "name": "Infinity Gem: Space",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp19.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP19",
+      "imageError": null
     },
     {
       "code": "CP159",
@@ -1067,9 +1067,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp159.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP159",
-      "imageError": null,
       "tactics": [
         {
           "slug": "blood-to-spare-ca10",
@@ -1126,7 +1123,10 @@
           "name": "First of the Black Order",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp159.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP159",
+      "imageError": null
     },
     {
       "code": "CP07",
@@ -1145,9 +1145,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp07.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP07",
-      "imageError": null,
       "tactics": [
         {
           "slug": "usurp-the-throne",
@@ -1164,7 +1161,10 @@
           "name": "Battle Lust",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp07.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP07",
+      "imageError": null
     },
     {
       "code": "CP158",
@@ -1183,9 +1183,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp158.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP158",
-      "imageError": null,
       "tactics": [
         {
           "slug": "the-invaders",
@@ -1212,7 +1209,10 @@
           "name": "Prince‘s Protection",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp158.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP158",
+      "imageError": null
     },
     {
       "code": "CP81",
@@ -1231,9 +1231,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp81.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP81",
-      "imageError": null,
       "tactics": [
         {
           "slug": "first-of-the-black-order",
@@ -1250,17 +1247,33 @@
           "name": "Black Onslaught",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp81.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP81",
+      "imageError": null
     },
     {
       "code": "MCP24",
       "name": "Blackheart, Jack O‘Lantern & Orb",
       "type": "character_pack",
       "releaseDate": "2026-12-18",
-      "characters": [],
-      "image": "assets/box-sets/mcp24.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP24",
-      "imageError": null,
+      "characters": [
+        {
+          "slug": "blackheart-son-of-mephisto",
+          "name": "Blackheart, Son of Mephisto",
+          "amount": 1
+        },
+        {
+          "slug": "jack-o-lantern",
+          "name": "Jack O'Lantern",
+          "amount": 1
+        },
+        {
+          "slug": "the-orb",
+          "name": "The Orb",
+          "amount": 1
+        }
+      ],
       "tactics": [
         {
           "slug": "eye-for-an-eye",
@@ -1280,7 +1293,10 @@
           "amount": 1,
           "artwork": "unfinished-business"
         }
-      ]
+      ],
+      "image": "assets/box-sets/mcp24.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP24",
+      "imageError": null
     },
     {
       "code": "CP48",
@@ -1299,9 +1315,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp48.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP48",
-      "imageError": null,
       "tactics": [
         {
           "slug": "banishment",
@@ -1318,7 +1331,10 @@
           "name": "Siege of Darkness",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp48.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP48",
+      "imageError": null
     },
     {
       "code": "CP129",
@@ -1337,9 +1353,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp129.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP129",
-      "imageError": null,
       "tactics": [
         {
           "slug": "going-all-out",
@@ -1366,7 +1379,10 @@
           "name": "The Ultimates",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp129.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP129",
+      "imageError": null
     },
     {
       "code": "CP140",
@@ -1395,9 +1411,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp140.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP140",
-      "imageError": null,
       "tactics": [
         {
           "slug": "weapon-x-program",
@@ -1440,7 +1453,10 @@
           "name": "X-Ceptional Healing",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp140.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP140",
+      "imageError": null
     },
     {
       "code": "CP30",
@@ -1459,9 +1475,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp30.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP30",
-      "imageError": null,
       "tactics": [
         {
           "slug": "acute-senses",
@@ -1478,7 +1491,10 @@
           "name": "Cruelty",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp30.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP30",
+      "imageError": null
     },
     {
       "code": "CP142",
@@ -1507,9 +1523,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp142.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP142",
-      "imageError": null,
       "tactics": [
         {
           "slug": "dark-reign-ca10",
@@ -1528,7 +1541,10 @@
           "amount": 1,
           "artwork": "cosmic-invigoration-2"
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp142.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP142",
+      "imageError": null
     },
     {
       "code": "CP47",
@@ -1547,9 +1563,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp47.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP47",
-      "imageError": null,
       "tactics": [
         {
           "slug": "dirty-work",
@@ -1572,7 +1585,10 @@
           "name": "Cat and Mouse",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp47.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP47",
+      "imageError": null
     },
     {
       "code": "MCP05",
@@ -1606,9 +1622,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/mcp05.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP05",
-      "imageError": null,
       "tactics": [
         {
           "slug": "the-air-force",
@@ -1646,7 +1659,10 @@
           "amount": 1,
           "artwork": "stalwart-determination-2"
         }
-      ]
+      ],
+      "image": "assets/box-sets/mcp05.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP05",
+      "imageError": null
     },
     {
       "code": "CP77",
@@ -1665,9 +1681,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp77.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP77",
-      "imageError": null,
       "tactics": [
         {
           "slug": "a-new-age",
@@ -1679,7 +1692,10 @@
           "name": "Over The Top",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp77.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP77",
+      "imageError": null
     },
     {
       "code": "CP38",
@@ -1698,9 +1714,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp38.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP38",
-      "imageError": null,
       "tactics": [
         {
           "slug": "eyes-on-the-prize",
@@ -1722,7 +1735,10 @@
           "name": "Bird of Prey",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp38.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP38",
+      "imageError": null
     },
     {
       "code": "CA10",
@@ -1730,9 +1746,6 @@
       "type": "card_pack",
       "releaseDate": "2022-06-10",
       "characters": [],
-      "image": "assets/box-sets/ca10.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CA10",
-      "imageError": null,
       "tactics": [
         {
           "slug": "a-force-assemble-ca10",
@@ -2134,7 +2147,10 @@
           "name": "Wakanda Forever",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/ca10.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CA10",
+      "imageError": null
     },
     {
       "code": "CP57",
@@ -2153,9 +2169,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp57.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP57",
-      "imageError": null,
       "tactics": [
         {
           "slug": "fastball-special",
@@ -2172,7 +2185,10 @@
           "name": "Journey Through Limbo",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp57.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP57",
+      "imageError": null
     },
     {
       "code": "CP221",
@@ -2201,9 +2217,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp221.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP221",
-      "imageError": null,
       "tactics": [
         {
           "slug": "plane-of-pohldahk",
@@ -2249,7 +2262,10 @@
           "amount": 1,
           "artwork": "wand-of-watoomb-2"
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp221.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP221",
+      "imageError": null
     },
     {
       "code": "CP01",
@@ -2308,9 +2324,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp01.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP01",
-      "imageError": null,
       "tactics": [
         {
           "slug": "disarm",
@@ -2412,7 +2425,10 @@
           "name": "Sacrifice",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp01.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP01",
+      "imageError": null
     },
     {
       "code": "CP15",
@@ -2431,9 +2447,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp15.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP15",
-      "imageError": null,
       "tactics": [
         {
           "slug": "execute",
@@ -2455,7 +2468,10 @@
           "name": "Blood to Spare",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp15.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP15",
+      "imageError": null
     },
     {
       "code": "CP90",
@@ -2469,9 +2485,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp90.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP90",
-      "imageError": null,
       "tactics": [
         {
           "slug": "galaxys-greatest",
@@ -2488,7 +2501,10 @@
           "name": "Servants of the Titan",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp90.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP90",
+      "imageError": null
     },
     {
       "code": "CP187",
@@ -2496,10 +2512,10 @@
       "type": "terrain_pack",
       "releaseDate": "2026-08-28",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp187.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP187",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP22",
@@ -2507,10 +2523,10 @@
       "type": "terrain_pack",
       "releaseDate": "2022-07-17",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp22.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP22",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP44",
@@ -2518,10 +2534,10 @@
       "type": "terrain_pack",
       "releaseDate": "2022-06-29",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp44.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP44",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP214",
@@ -2550,9 +2566,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp214.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP214",
-      "imageError": null,
       "tactics": [
         {
           "slug": "psychic-fortress",
@@ -2582,7 +2595,10 @@
           "name": "Cruelty",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp214.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP214",
+      "imageError": null
     },
     {
       "code": "MCP20",
@@ -2611,9 +2627,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/mcp20.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP20",
-      "imageError": null,
       "tactics": [
         {
           "slug": "supersonic-annihilator",
@@ -2651,7 +2664,10 @@
           "amount": 1,
           "artwork": "no-mercy-2"
         }
-      ]
+      ],
+      "image": "assets/box-sets/mcp20.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP20",
+      "imageError": null
     },
     {
       "code": "CP88",
@@ -2670,9 +2686,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp88.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP88",
-      "imageError": null,
       "tactics": [
         {
           "slug": "fusion-caster",
@@ -2689,7 +2702,10 @@
           "name": "Dark Aura Manifestation",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp88.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP88",
+      "imageError": null
     },
     {
       "code": "CP35",
@@ -2708,9 +2724,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp35.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP35",
-      "imageError": null,
       "tactics": [
         {
           "slug": "elemental-infusion",
@@ -2722,7 +2735,10 @@
           "name": "Last-Minute Save",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp35.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP35",
+      "imageError": null
     },
     {
       "code": "CP41",
@@ -2741,9 +2757,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp41.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP41",
-      "imageError": null,
       "tactics": [
         {
           "slug": "first-class",
@@ -2760,7 +2773,10 @@
           "name": "To Me My X-Men",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp41.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP41",
+      "imageError": null
     },
     {
       "code": "MCP12",
@@ -2768,10 +2784,10 @@
       "type": "terrain_pack",
       "releaseDate": "2026-07-24",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/mcp12.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP12",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP185",
@@ -2779,10 +2795,10 @@
       "type": "terrain_pack",
       "releaseDate": "2024-09-27",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp185.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP185",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP45",
@@ -2801,9 +2817,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp45.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP45",
-      "imageError": null,
       "tactics": [
         {
           "slug": "pretty-sneaky-sis",
@@ -2820,7 +2833,10 @@
           "name": "Chimichangas",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp45.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP45",
+      "imageError": null
     },
     {
       "code": "CP219",
@@ -2854,9 +2870,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp219.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP219",
-      "imageError": null,
       "tactics": [
         {
           "slug": "heroes-for-hire",
@@ -2905,7 +2918,10 @@
           "name": "Infinity Gem: Time",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp219.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP219",
+      "imageError": null
     },
     {
       "code": "CP02",
@@ -2913,10 +2929,10 @@
       "type": "other",
       "releaseDate": "2019-11-15",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp02.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP02",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP269",
@@ -2924,10 +2940,10 @@
       "type": "other",
       "releaseDate": "2025-04-18",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp269.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP269",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "MCP11",
@@ -2935,10 +2951,10 @@
       "type": "terrain_pack",
       "releaseDate": "2026-07-24",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/mcp11.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP11",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP67",
@@ -2957,9 +2973,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp67.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP67",
-      "imageError": null,
       "tactics": [
         {
           "slug": "the-bar-with-no-doors",
@@ -2981,7 +2994,10 @@
           "name": "Iron-Bound Books of Shuma-Gorath",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp67.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP67",
+      "imageError": null
     },
     {
       "code": "CP23",
@@ -3000,9 +3016,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp23.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP23",
-      "imageError": null,
       "tactics": [
         {
           "slug": "seven-suns-of-cinnibus",
@@ -3024,7 +3037,10 @@
           "name": "Pentagram of Farallah",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp23.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP23",
+      "imageError": null
     },
     {
       "code": "CP65",
@@ -3043,9 +3059,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp65.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP65",
-      "imageError": null,
       "tactics": [
         {
           "slug": "hoods-gang",
@@ -3062,7 +3075,10 @@
           "name": "Séance",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp65.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP65",
+      "imageError": null
     },
     {
       "code": "CK09",
@@ -3070,10 +3086,10 @@
       "type": "ultimate_encounter",
       "releaseDate": "2021-11-12",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/ck09.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CK09",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP33",
@@ -3087,9 +3103,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp33.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP33",
-      "imageError": null,
       "tactics": [
         {
           "slug": "dark-empowerment",
@@ -3101,7 +3114,10 @@
           "name": "Dark Restoration",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp33.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP33",
+      "imageError": null
     },
     {
       "code": "CP217",
@@ -3115,9 +3131,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp217.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP217",
-      "imageError": null,
       "tactics": [
         {
           "slug": "dark-empowerment",
@@ -3129,7 +3142,10 @@
           "name": "Dark Restoration",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp217.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP217",
+      "imageError": null
     },
     {
       "code": "CP20",
@@ -3148,9 +3164,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp20.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP20",
-      "imageError": null,
       "tactics": [
         {
           "slug": "no-matter-the-cost",
@@ -3167,7 +3180,10 @@
           "name": "Infinity Gem: Power",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp20.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP20",
+      "imageError": null
     },
     {
       "code": "CP143",
@@ -3236,9 +3252,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp143.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP143",
-      "imageError": null,
       "tactics": [
         {
           "slug": "battle-plan",
@@ -3346,7 +3359,10 @@
           "amount": 1,
           "artwork": "heavy-firepower-2"
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp143.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP143",
+      "imageError": null
     },
     {
       "code": "CP168",
@@ -3370,9 +3386,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp168.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP168",
-      "imageError": null,
       "tactics": [
         {
           "slug": "extreme-measures",
@@ -3394,7 +3407,10 @@
           "name": "The Night Life",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp168.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP168",
+      "imageError": null
     },
     {
       "code": "CP156",
@@ -3433,9 +3449,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp156.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP156",
-      "imageError": null,
       "tactics": [
         {
           "slug": "custom-upgrades",
@@ -3467,7 +3480,10 @@
           "name": "Strategic Retreat",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp156.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP156",
+      "imageError": null
     },
     {
       "code": "CP186",
@@ -3486,9 +3502,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp186.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP186",
-      "imageError": null,
       "tactics": [
         {
           "slug": "covering-fire",
@@ -3500,7 +3513,10 @@
           "name": "Dimensional Quagmire",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp186.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP186",
+      "imageError": null
     },
     {
       "code": "CP103",
@@ -3519,9 +3535,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp103.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP103",
-      "imageError": null,
       "tactics": [
         {
           "slug": "headmistress",
@@ -3554,7 +3567,10 @@
           "amount": 1,
           "artwork": "grievous-wounds-2"
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp103.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP103",
+      "imageError": null
     },
     {
       "code": "CP16",
@@ -3573,9 +3589,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp16.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP16",
-      "imageError": null,
       "tactics": [
         {
           "slug": "medpack",
@@ -3587,7 +3600,10 @@
           "name": "Daughters of Thanos",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp16.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP16",
+      "imageError": null
     },
     {
       "code": "CP27",
@@ -3601,9 +3617,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp27.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP27",
-      "imageError": null,
       "tactics": [
         {
           "slug": "highway-to-hell",
@@ -3615,7 +3628,10 @@
           "name": "Deal With the Devil",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp27.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP27",
+      "imageError": null
     },
     {
       "code": "CP21",
@@ -3629,9 +3645,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp21.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP21",
-      "imageError": null,
       "tactics": [
         {
           "slug": "well-laid-plans",
@@ -3643,7 +3656,10 @@
           "name": "Blind Obsession",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp21.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP21",
+      "imageError": null
     },
     {
       "code": "CP222",
@@ -3672,9 +3688,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp222.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP222",
-      "imageError": null,
       "tactics": [
         {
           "slug": "deadly-duo",
@@ -3706,7 +3719,10 @@
           "name": "Infinity Gem: Power",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp222.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP222",
+      "imageError": null
     },
     {
       "code": "MCP65",
@@ -3765,9 +3781,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/mcp65.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP65",
-      "imageError": null,
       "tactics": [
         {
           "slug": "veterans-of-the-annihilation-war",
@@ -3858,7 +3871,10 @@
           "amount": 1,
           "artwork": "joint-effort-4"
         }
-      ]
+      ],
+      "image": "assets/box-sets/mcp65.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP65",
+      "imageError": null
     },
     {
       "code": "CP155",
@@ -3877,9 +3893,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp155.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP155",
-      "imageError": null,
       "tactics": [
         {
           "slug": "clone-saga",
@@ -3896,7 +3909,10 @@
           "name": "Masked Menace",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp155.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP155",
+      "imageError": null
     },
     {
       "code": "MCP21",
@@ -3925,9 +3941,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/mcp21.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP21",
-      "imageError": null,
       "tactics": [
         {
           "slug": "wisdom-of-the-ancestors",
@@ -3979,7 +3992,10 @@
           "name": "Cover Me",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/mcp21.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP21",
+      "imageError": null
     },
     {
       "code": "CP24",
@@ -3998,9 +4014,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp24.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP24",
-      "imageError": null,
       "tactics": [
         {
           "slug": "heavy-firepower",
@@ -4012,7 +4025,10 @@
           "name": "Professionals",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp24.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP24",
+      "imageError": null
     },
     {
       "code": "CP102",
@@ -4031,9 +4047,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp102.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP102",
-      "imageError": null,
       "tactics": [
         {
           "slug": "meet-my-executioner",
@@ -4045,7 +4058,10 @@
           "name": "Weapons of Midgard",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp102.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP102",
+      "imageError": null
     },
     {
       "code": "CK14",
@@ -4053,10 +4069,10 @@
       "type": "ultimate_encounter",
       "releaseDate": "2022-06-17",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/ck14.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CK14",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP04",
@@ -4070,9 +4086,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp04.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP04",
-      "imageError": null,
       "tactics": [
         {
           "slug": "gamma-launch",
@@ -4089,7 +4102,10 @@
           "name": "Anger Management",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp04.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP04",
+      "imageError": null
     },
     {
       "code": "CP52",
@@ -4103,9 +4119,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp52.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP52",
-      "imageError": null,
       "tactics": [
         {
           "slug": "fall-back",
@@ -4117,18 +4130,37 @@
           "name": "Helios Laser Bombardment",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp52.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP52",
+      "imageError": null
     },
     {
       "code": "MCP25",
       "name": "Hulkling, Speed & Wiccan",
       "type": "character_pack",
-      "releaseDate": null,
-      "characters": [],
+      "releaseDate": "2027-01-29",
+      "characters": [
+        {
+          "slug": "hulkling",
+          "name": "Hulkling",
+          "amount": 1
+        },
+        {
+          "slug": "speed",
+          "name": "Speed",
+          "amount": 1
+        },
+        {
+          "slug": "wiccan",
+          "name": "Wiccan",
+          "amount": 1
+        }
+      ],
+      "tactics": [],
       "image": "assets/box-sets/mcp25.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP25",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP178",
@@ -4136,10 +4168,10 @@
       "type": "terrain_pack",
       "releaseDate": "2023-01-13",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp178.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP178",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP78",
@@ -4147,10 +4179,10 @@
       "type": "terrain_and_ultimate_encounter",
       "releaseDate": "2023-01-13",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp78.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP78",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP179",
@@ -4158,10 +4190,10 @@
       "type": "terrain_pack",
       "releaseDate": "2023-01-13",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp179.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP179",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP96",
@@ -4180,9 +4212,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp96.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP96",
-      "imageError": null,
       "tactics": [
         {
           "slug": "xaviers-dream",
@@ -4204,7 +4233,10 @@
           "name": "Untapped Potential",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp96.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP96",
+      "imageError": null
     },
     {
       "code": "CP180",
@@ -4212,10 +4244,10 @@
       "type": "terrain_pack",
       "releaseDate": "2024-02-09",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp180.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP180",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CK06",
@@ -4223,10 +4255,10 @@
       "type": "ultimate_encounter",
       "releaseDate": "2021-03-12",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/ck06.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CK06",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP166",
@@ -4255,9 +4287,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp166.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP166",
-      "imageError": null,
       "tactics": [
         {
           "slug": "inhuman-queen",
@@ -4289,7 +4318,10 @@
           "name": "The Great Refuge",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp166.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP166",
+      "imageError": null
     },
     {
       "code": "CP218",
@@ -4318,9 +4350,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp218.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP218",
-      "imageError": null,
       "tactics": [
         {
           "slug": "attilan-rising",
@@ -4352,7 +4381,10 @@
           "amount": 1,
           "artwork": "terrigenesis-2"
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp218.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP218",
+      "imageError": null
     },
     {
       "code": "CP154",
@@ -4381,9 +4413,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp154.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP154",
-      "imageError": null,
       "tactics": [
         {
           "slug": "chronal-manipulation",
@@ -4425,7 +4454,10 @@
           "name": "Trust No One But Yourself",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp154.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP154",
+      "imageError": null
     },
     {
       "code": "CP53",
@@ -4444,9 +4476,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp53.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP53",
-      "imageError": null,
       "tactics": [
         {
           "slug": "jean",
@@ -4458,7 +4487,10 @@
           "name": "Mental Domination",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp53.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP53",
+      "imageError": null
     },
     {
       "code": "CP56",
@@ -4472,9 +4504,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp56.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP56",
-      "imageError": null,
       "tactics": [
         {
           "slug": "do-you-know-who-i-am",
@@ -4491,7 +4520,10 @@
           "name": "Versatile Strategy",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp56.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP56",
+      "imageError": null
     },
     {
       "code": "CK18",
@@ -4499,10 +4531,10 @@
       "type": "ultimate_encounter",
       "releaseDate": "2023-02-10",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/ck18.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CK18",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP59",
@@ -4510,10 +4542,10 @@
       "type": "terrain_pack",
       "releaseDate": "2024-02-09",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp59.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP59",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP29",
@@ -4527,9 +4559,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp29.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP29",
-      "imageError": null,
       "tactics": [
         {
           "slug": "hired-muscle",
@@ -4546,7 +4575,10 @@
           "name": "Shadow Organization",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp29.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP29",
+      "imageError": null
     },
     {
       "code": "CP116",
@@ -4565,9 +4597,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp116.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP116",
-      "imageError": null,
       "tactics": [
         {
           "slug": "jabari-chieftain",
@@ -4584,7 +4613,10 @@
           "name": "Spirit of Wakanda",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp116.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP116",
+      "imageError": null
     },
     {
       "code": "CP58",
@@ -4603,9 +4635,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp58.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP58",
-      "imageError": null,
       "tactics": [
         {
           "slug": "fearful-symmetry",
@@ -4627,7 +4656,10 @@
           "name": "Sinister Traps",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp58.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP58",
+      "imageError": null
     },
     {
       "code": "CP12",
@@ -4646,9 +4678,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp12.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP12",
-      "imageError": null,
       "tactics": [
         {
           "slug": "doomed-prophecy",
@@ -4665,7 +4694,10 @@
           "name": "Infinity Gem: Mind",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp12.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP12",
+      "imageError": null
     },
     {
       "code": "CP49",
@@ -4684,9 +4716,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp49.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP49",
-      "imageError": null,
       "tactics": [
         {
           "slug": "heroes-for-hire",
@@ -4703,7 +4732,10 @@
           "name": "K‘un-Lun Training",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp49.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP49",
+      "imageError": null
     },
     {
       "code": "CP05",
@@ -4717,9 +4749,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp05.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP05",
-      "imageError": null,
       "tactics": [
         {
           "slug": "psychic-fortress",
@@ -4736,7 +4765,10 @@
           "name": "A.I.M. Lackeys",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp05.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP05",
+      "imageError": null
     },
     {
       "code": "CP145",
@@ -4750,9 +4782,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp145.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP145",
-      "imageError": null,
       "tactics": [
         {
           "slug": "mind-games",
@@ -4764,7 +4793,10 @@
           "name": "Simpleton! I‘ll Do It Myself!",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp145.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP145",
+      "imageError": null
     },
     {
       "code": "CP42",
@@ -4783,9 +4815,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp42.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP42",
-      "imageError": null,
       "tactics": [
         {
           "slug": "heave-ho-cp42",
@@ -4808,7 +4837,10 @@
           "name": "Asteroid M",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp42.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP42",
+      "imageError": null
     },
     {
       "code": "CP93",
@@ -4822,9 +4854,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp93.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP93",
-      "imageError": null,
       "tactics": [
         {
           "slug": "the-black-bifrost",
@@ -4836,7 +4865,10 @@
           "name": "Midnight Phantasmagoria",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp93.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP93",
+      "imageError": null
     },
     {
       "code": "MCP15",
@@ -4865,10 +4897,10 @@
           "amount": 1
         }
       ],
+      "tactics": [],
       "image": "assets/box-sets/mcp15.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP15",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP66",
@@ -4882,9 +4914,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp66.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP66",
-      "imageError": null,
       "tactics": [
         {
           "slug": "devils-reckoning",
@@ -4906,7 +4935,10 @@
           "name": "Up the Ante",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp66.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP66",
+      "imageError": null
     },
     {
       "code": "CK51",
@@ -4921,10 +4953,10 @@
           "amount": 1
         }
       ],
+      "tactics": [],
       "image": "assets/box-sets/ck51.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CK51",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP220",
@@ -4953,9 +4985,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp220.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP220",
-      "imageError": null,
       "tactics": [
         {
           "slug": "bats-the-ghost-hound",
@@ -4990,7 +5019,10 @@
           "name": "Highway to Hell",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp220.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP220",
+      "imageError": null
     },
     {
       "code": "CP91",
@@ -5019,9 +5051,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp91.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP91",
-      "imageError": null,
       "tactics": [
         {
           "slug": "for-a-limited-time-only",
@@ -5048,7 +5077,10 @@
           "name": "Trickster‘s Boon",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp91.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP91",
+      "imageError": null
     },
     {
       "code": "MCP08",
@@ -5082,9 +5114,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/mcp08.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP08",
-      "imageError": null,
       "tactics": [
         {
           "slug": "tactical-operation",
@@ -5126,7 +5155,10 @@
           "name": "Covert Operations",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/mcp08.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP08",
+      "imageError": null
     },
     {
       "code": "CP46",
@@ -5140,9 +5172,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp46.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP46",
-      "imageError": null,
       "tactics": [
         {
           "slug": "forced-extraction",
@@ -5154,7 +5183,10 @@
           "name": "Cloning Banks",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp46.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP46",
+      "imageError": null
     },
     {
       "code": "CA14",
@@ -5162,10 +5194,10 @@
       "type": "scenario_pack",
       "releaseDate": "2024-07-12",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/ca14.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CA14",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP245",
@@ -5194,9 +5226,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp245.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP245",
-      "imageError": null,
       "tactics": [
         {
           "slug": "hideous-monster",
@@ -5218,7 +5247,10 @@
           "name": "Thralls of Dracula",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp245.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP245",
+      "imageError": null
     },
     {
       "code": "CP64",
@@ -5237,9 +5269,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp64.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP64",
-      "imageError": null,
       "tactics": [
         {
           "slug": "orb-of-agamotto",
@@ -5256,7 +5285,10 @@
           "name": "Bane of Damballah",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp64.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP64",
+      "imageError": null
     },
     {
       "code": "CA11",
@@ -5264,10 +5296,10 @@
       "type": "other",
       "releaseDate": "2023-10-13",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/ca11.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CA11",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP03",
@@ -5275,10 +5307,10 @@
       "type": "other",
       "releaseDate": "2019-11-15",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp03.jpg",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP03",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP62",
@@ -5292,9 +5324,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp62.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP62",
-      "imageError": null,
       "tactics": [
         {
           "slug": "fan-club",
@@ -5306,7 +5335,10 @@
           "name": "A Better Tomorrow",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp62.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP62",
+      "imageError": null
     },
     {
       "code": "CK08",
@@ -5314,10 +5346,10 @@
       "type": "ultimate_encounter",
       "releaseDate": "2021-06-11",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/ck08.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CK08",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP50",
@@ -5336,9 +5368,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp50.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP50",
-      "imageError": null,
       "tactics": [
         {
           "slug": "there-will-be-carnage",
@@ -5355,7 +5384,10 @@
           "name": "The Grand Illusion",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp50.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP50",
+      "imageError": null
     },
     {
       "code": "CP43",
@@ -5374,9 +5406,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp43.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP43",
-      "imageError": null,
       "tactics": [
         {
           "slug": "advanced-r-and-d-cp43",
@@ -5394,7 +5423,37 @@
           "name": "Deception",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp43.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP43",
+      "imageError": null
+    },
+    {
+      "code": "MCP28",
+      "name": "Nefarious Lawbreakers",
+      "type": "character_pack",
+      "releaseDate": "2027-01-08",
+      "characters": [
+        {
+          "slug": "modok-scientist-supreme",
+          "name": "M.O.D.O.K. Scientist Supreme",
+          "amount": 1
+        },
+        {
+          "slug": "abomination",
+          "name": "Abomination",
+          "amount": 1
+        },
+        {
+          "slug": "the-wrecking-crew",
+          "name": "The Wrecking Crew",
+          "amount": 1
+        }
+      ],
+      "tactics": [],
+      "image": "assets/box-sets/mcp28.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP28",
+      "imageError": null
     },
     {
       "code": "CP55",
@@ -5413,9 +5472,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp55.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP55",
-      "imageError": null,
       "tactics": [
         {
           "slug": "eye-in-the-sky",
@@ -5467,7 +5523,10 @@
           "name": "Defensive Prototype",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp55.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP55",
+      "imageError": null
     },
     {
       "code": "CP75",
@@ -5481,9 +5540,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp75.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP75",
-      "imageError": null,
       "tactics": [
         {
           "slug": "infiltration",
@@ -5495,7 +5551,10 @@
           "name": "Over The Top",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp75.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP75",
+      "imageError": null
     },
     {
       "code": "MCA01",
@@ -5534,10 +5593,10 @@
           "amount": 1
         }
       ],
+      "tactics": [],
       "image": "assets/box-sets/mca01.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCA01",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP126",
@@ -5556,9 +5615,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp126.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP126",
-      "imageError": null,
       "tactics": [
         {
           "slug": "call-for-backup",
@@ -5575,7 +5631,10 @@
           "name": "Plundered Goods",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp126.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP126",
+      "imageError": null
     },
     {
       "code": "CP36",
@@ -5583,10 +5642,10 @@
       "type": "terrain_pack",
       "releaseDate": "2021-11-10",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp36.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP36",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CPE06",
@@ -5594,10 +5653,10 @@
       "type": "terrain_pack",
       "releaseDate": "2025-10-31",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cpe06.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CPE06",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP14",
@@ -5605,10 +5664,10 @@
       "type": "terrain_pack",
       "releaseDate": "2020-02-14",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp14.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP14",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP31",
@@ -5616,10 +5675,10 @@
       "type": "terrain_pack",
       "releaseDate": "2020-10-09",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp31.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP31",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP06",
@@ -5627,10 +5686,10 @@
       "type": "terrain_pack",
       "releaseDate": "2019-11-15",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp06.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP06",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP54",
@@ -5644,9 +5703,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp54.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP54",
-      "imageError": null,
       "tactics": [
         {
           "slug": "red-room-training",
@@ -5664,7 +5720,10 @@
           "amount": 1,
           "artwork": "grievous-wounds-3"
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp54.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP54",
+      "imageError": null
     },
     {
       "code": "MCP07",
@@ -5678,9 +5737,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/mcp07.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP07",
-      "imageError": null,
       "tactics": [
         {
           "slug": "inquiring-minds",
@@ -5702,7 +5758,10 @@
           "name": "Xavier Protocols",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/mcp07.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP07",
+      "imageError": null
     },
     {
       "code": "CA23",
@@ -5721,10 +5780,10 @@
           "amount": 1
         }
       ],
+      "tactics": [],
       "image": "assets/box-sets/ca23.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CA23",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP83",
@@ -5738,9 +5797,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp83.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP83",
-      "imageError": null,
       "tactics": [
         {
           "slug": "i-am-reborn",
@@ -5757,7 +5813,10 @@
           "name": "The White-Hot Room",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp83.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP83",
+      "imageError": null
     },
     {
       "code": "CP151",
@@ -5776,9 +5835,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp151.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP151",
-      "imageError": null,
       "tactics": [
         {
           "slug": "cerebro",
@@ -5795,7 +5851,10 @@
           "name": "Astral Plane",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp151.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP151",
+      "imageError": null
     },
     {
       "code": "CP169",
@@ -5819,9 +5878,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp169.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP169",
-      "imageError": null,
       "tactics": [
         {
           "slug": "brief-reprieve",
@@ -5848,7 +5904,10 @@
           "name": "Web of the Spider-Verse",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp169.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP169",
+      "imageError": null
     },
     {
       "code": "CP32",
@@ -5867,9 +5926,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp32.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP32",
-      "imageError": null,
       "tactics": [
         {
           "slug": "extreme-conditioning",
@@ -5886,7 +5942,10 @@
           "name": "Blood Red and Personal",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp32.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP32",
+      "imageError": null
     },
     {
       "code": "CP72",
@@ -5894,10 +5953,10 @@
       "type": "terrain_pack",
       "releaseDate": "2022-03-11",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp72.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP72",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP74",
@@ -5916,9 +5975,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp74.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP74",
-      "imageError": null,
       "tactics": [
         {
           "slug": "endless-legions",
@@ -5955,7 +6011,10 @@
           "name": "World Domination",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp74.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP74",
+      "imageError": null
     },
     {
       "code": "CP194",
@@ -5963,10 +6022,10 @@
       "type": "terrain_pack",
       "releaseDate": "2024-09-27",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp194.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP194",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP98",
@@ -5980,9 +6039,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp98.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP98",
-      "imageError": null,
       "tactics": [
         {
           "slug": "brace-for-impact-cp98",
@@ -6000,7 +6056,10 @@
           "name": "This is a Robbery",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp98.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP98",
+      "imageError": null
     },
     {
       "code": "CPE04",
@@ -6019,9 +6078,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cpe04.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CPE04",
-      "imageError": null,
       "tactics": [
         {
           "slug": "synthetic-heart-shaped-herbs",
@@ -6043,7 +6099,10 @@
           "name": "Trial by Combat",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cpe04.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CPE04",
+      "imageError": null
     },
     {
       "code": "CPE01",
@@ -6064,9 +6123,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cpe01.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CPE01",
-      "imageError": null,
       "tactics": [
         {
           "slug": "well-laid-plans",
@@ -6083,7 +6139,10 @@
           "name": "Blind Obsession",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cpe01.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CPE01",
+      "imageError": null
     },
     {
       "code": "CPE03",
@@ -6102,9 +6161,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cpe03.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CPE03",
-      "imageError": null,
       "tactics": [
         {
           "slug": "dossier",
@@ -6137,7 +6193,10 @@
           "amount": 1,
           "artwork": "x-ceptional-healing-2"
         }
-      ]
+      ],
+      "image": "assets/box-sets/cpe03.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CPE03",
+      "imageError": null
     },
     {
       "code": "CP17",
@@ -6156,9 +6215,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp17.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP17",
-      "imageError": null,
       "tactics": [
         {
           "slug": "we-are-groot",
@@ -6170,7 +6226,10 @@
           "name": "Deadly Duo",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp17.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP17",
+      "imageError": null
     },
     {
       "code": "CP60",
@@ -6189,9 +6248,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp60.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP60",
-      "imageError": null,
       "tactics": [
         {
           "slug": "mind-if-i-cut-in",
@@ -6213,7 +6269,10 @@
           "name": "Dark Past",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp60.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP60",
+      "imageError": null
     },
     {
       "code": "MCP03",
@@ -6242,9 +6301,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/mcp03.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP03",
-      "imageError": null,
       "tactics": [
         {
           "slug": "battlefield-medicine",
@@ -6318,7 +6374,10 @@
           "amount": 1,
           "artwork": "the-initiative-2"
         }
-      ]
+      ],
+      "image": "assets/box-sets/mcp03.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP03",
+      "imageError": null
     },
     {
       "code": "CP68",
@@ -6326,10 +6385,10 @@
       "type": "terrain_pack",
       "releaseDate": "2021-12-10",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp68.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP68",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP63",
@@ -6348,9 +6407,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp63.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP63",
-      "imageError": null,
       "tactics": [
         {
           "slug": "the-whims-of-chaos",
@@ -6372,7 +6428,10 @@
           "name": "No More Mutants",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp63.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP63",
+      "imageError": null
     },
     {
       "code": "CP160",
@@ -6386,9 +6445,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp160.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP160",
-      "imageError": null,
       "tactics": [
         {
           "slug": "online-and-operational",
@@ -6400,7 +6456,10 @@
           "name": "Under Your Skin",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp160.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP160",
+      "imageError": null
     },
     {
       "code": "CP236",
@@ -6424,9 +6483,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp236.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP236",
-      "imageError": null,
       "tactics": [
         {
           "slug": "directive-one",
@@ -6464,7 +6520,10 @@
           "amount": 1,
           "artwork": "under-your-skin"
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp236.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP236",
+      "imageError": null
     },
     {
       "code": "CP51",
@@ -6478,9 +6537,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp51.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP51",
-      "imageError": null,
       "tactics": [
         {
           "slug": "directive-one",
@@ -6497,7 +6553,10 @@
           "name": "Scrap Metal",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp51.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP51",
+      "imageError": null
     },
     {
       "code": "CK07",
@@ -6505,10 +6564,10 @@
       "type": "ultimate_encounter",
       "releaseDate": "2021-07-23",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/ck07.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CK07",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP79",
@@ -6532,9 +6591,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp79.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP79",
-      "imageError": null,
       "tactics": [
         {
           "slug": "no-mercy",
@@ -6561,7 +6617,10 @@
           "name": "Shuriken Arashi",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp79.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP79",
+      "imageError": null
     },
     {
       "code": "CP69",
@@ -6580,9 +6639,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp69.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP69",
-      "imageError": null,
       "tactics": [
         {
           "slug": "mystic-ward",
@@ -6614,7 +6670,10 @@
           "name": "Human Weapon",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp69.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP69",
+      "imageError": null
     },
     {
       "code": "CP39",
@@ -6628,9 +6687,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp39.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP39",
-      "imageError": null,
       "tactics": [
         {
           "slug": "special-delivery",
@@ -6652,7 +6708,10 @@
           "name": "Agents of S.M.A.S.H.",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp39.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP39",
+      "imageError": null
     },
     {
       "code": "CP110",
@@ -6660,10 +6719,10 @@
       "type": "terrain_pack",
       "releaseDate": "2024-09-27",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cp110.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP110",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP08",
@@ -6682,9 +6741,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp08.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP08",
-      "imageError": null,
       "tactics": [
         {
           "slug": "vibranium-shielding",
@@ -6696,7 +6752,10 @@
           "name": "Advanced R&D",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp08.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP08",
+      "imageError": null
     },
     {
       "code": "CP170",
@@ -6720,9 +6779,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp170.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP170",
-      "imageError": null,
       "tactics": [
         {
           "slug": "caught-in-a-ham",
@@ -6744,7 +6800,10 @@
           "name": "Protegé",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp170.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP170",
+      "imageError": null
     },
     {
       "code": "CP61",
@@ -6763,9 +6822,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp61.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP61",
-      "imageError": null,
       "tactics": [
         {
           "slug": "illicit-tech",
@@ -6777,7 +6833,10 @@
           "name": "To Ash and Cinder",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp61.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP61",
+      "imageError": null
     },
     {
       "code": "CP148",
@@ -6806,9 +6865,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp148.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP148",
-      "imageError": null,
       "tactics": [
         {
           "slug": "fearful-symmetry-cp148",
@@ -6840,7 +6896,10 @@
           "amount": 1,
           "artwork": "well-laid-plans-2"
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp148.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP148",
+      "imageError": null
     },
     {
       "code": "CP272",
@@ -6909,9 +6968,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp272.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP272",
-      "imageError": null,
       "tactics": [
         {
           "slug": "custom-upgrades",
@@ -7034,7 +7090,10 @@
           "amount": 1,
           "artwork": "well-laid-plans-2"
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp272.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP272",
+      "imageError": null
     },
     {
       "code": "CP10",
@@ -7053,9 +7112,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp10.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP10",
-      "imageError": null,
       "tactics": [
         {
           "slug": "web-barrier",
@@ -7072,7 +7128,10 @@
           "name": "All You‘ve Got",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp10.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP10",
+      "imageError": null
     },
     {
       "code": "CP137",
@@ -7091,9 +7150,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp137.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP137",
-      "imageError": null,
       "tactics": [
         {
           "slug": "inexplicable-demise",
@@ -7110,7 +7166,10 @@
           "name": "They Say Keep Your Enemies Close...",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp137.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP137",
+      "imageError": null
     },
     {
       "code": "CP18",
@@ -7124,9 +7183,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp18.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP18",
-      "imageError": null,
       "tactics": [
         {
           "slug": "rocket-boots",
@@ -7143,7 +7199,10 @@
           "name": "Infinity Gem: Power",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp18.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP18",
+      "imageError": null
     },
     {
       "code": "CP153",
@@ -7162,9 +7221,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp153.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP153",
-      "imageError": null,
       "tactics": [
         {
           "slug": "survive-the-night",
@@ -7191,7 +7247,10 @@
           "name": "Self-Help",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp153.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP153",
+      "imageError": null
     },
     {
       "code": "CP25",
@@ -7205,9 +7264,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp25.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP25",
-      "imageError": null,
       "tactics": [
         {
           "slug": "face-me",
@@ -7249,7 +7305,10 @@
           "name": "Power of the Cosmos",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp25.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP25",
+      "imageError": null
     },
     {
       "code": "MCP23",
@@ -7263,10 +7322,10 @@
           "amount": 1
         }
       ],
+      "tactics": [],
       "image": "assets/box-sets/mcp23.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP23",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP82",
@@ -7285,9 +7344,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp82.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP82",
-      "imageError": null,
       "tactics": [
         {
           "slug": "brace-for-impact-cp82",
@@ -7305,7 +7361,10 @@
           "name": "Pyrotechnics",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp82.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP82",
+      "imageError": null
     },
     {
       "code": "CP223",
@@ -7334,9 +7393,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp223.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP223",
-      "imageError": null,
       "tactics": [
         {
           "slug": "lovable-misfits",
@@ -7353,7 +7409,10 @@
           "name": "Infinity Gem: Power",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp223.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP223",
+      "imageError": null
     },
     {
       "code": "CP144",
@@ -7367,9 +7426,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp144.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP144",
-      "imageError": null,
       "tactics": [
         {
           "slug": "one-below-all",
@@ -7381,7 +7437,10 @@
           "name": "Gamma Drain",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp144.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP144",
+      "imageError": null
     },
     {
       "code": "MCP17",
@@ -7405,9 +7464,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/mcp17.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP17",
-      "imageError": null,
       "tactics": [
         {
           "slug": "my-latest-invention",
@@ -7434,7 +7490,10 @@
           "name": "War of the Strongest",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/mcp17.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP17",
+      "imageError": null
     },
     {
       "code": "CP11",
@@ -7453,9 +7512,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp11.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP11",
-      "imageError": null,
       "tactics": [
         {
           "slug": "odins-blessing",
@@ -7467,7 +7523,10 @@
           "name": "Thunderwave",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp11.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP11",
+      "imageError": null
     },
     {
       "code": "CPE05",
@@ -7475,10 +7534,10 @@
       "type": "terrain_pack",
       "releaseDate": "2024-11-01",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/cpe05.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CPE05",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "WEB01",
@@ -7486,10 +7545,10 @@
       "type": "ultimate_encounter",
       "releaseDate": "2019-12-19",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/web01.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/WEB01",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "WEB02",
@@ -7497,10 +7556,10 @@
       "type": "ultimate_encounter",
       "releaseDate": "2020-03-30",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/web02.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/WEB02",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "MCP13",
@@ -7529,9 +7588,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/mcp13.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP13",
-      "imageError": null,
       "tactics": [
         {
           "slug": "cerebro",
@@ -7589,7 +7645,10 @@
           "amount": 1,
           "artwork": "mental-domination-2"
         }
-      ]
+      ],
+      "image": "assets/box-sets/mcp13.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP13",
+      "imageError": null
     },
     {
       "code": "CP139",
@@ -7618,9 +7677,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp139.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP139",
-      "imageError": null,
       "tactics": [
         {
           "slug": "weapon-x-program",
@@ -7659,7 +7715,10 @@
           "amount": 1,
           "artwork": "advanced-r-and-d-2"
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp139.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP139",
+      "imageError": null
     },
     {
       "code": "CK10",
@@ -7667,10 +7726,10 @@
       "type": "ultimate_encounter",
       "releaseDate": "2022-02-11",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/ck10.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CK10",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP89",
@@ -7689,9 +7748,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp89.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP89",
-      "imageError": null,
       "tactics": [
         {
           "slug": "sovereign-strike",
@@ -7708,7 +7764,10 @@
           "name": "Comrade‘s Keeper",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp89.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP89",
+      "imageError": null
     },
     {
       "code": "CP94",
@@ -7727,9 +7786,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp94.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP94",
-      "imageError": null,
       "tactics": [
         {
           "slug": "deeds-worthy-of-song",
@@ -7751,7 +7807,10 @@
           "name": "Warriors‘ Oath",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp94.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP94",
+      "imageError": null
     },
     {
       "code": "CP09",
@@ -7765,9 +7824,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp09.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP09",
-      "imageError": null,
       "tactics": [
         {
           "slug": "lethal-protector",
@@ -7779,7 +7835,10 @@
           "name": "Uneasy Allies",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp09.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP09",
+      "imageError": null
     },
     {
       "code": "CK05",
@@ -7787,10 +7846,10 @@
       "type": "ultimate_encounter",
       "releaseDate": "2020-10-09",
       "characters": [],
+      "tactics": [],
       "image": "assets/box-sets/ck05.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CK05",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP13",
@@ -7809,9 +7868,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp13.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP13",
-      "imageError": null,
       "tactics": [
         {
           "slug": "field-dressing",
@@ -7833,7 +7889,10 @@
           "name": "Tactical Analysis",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp13.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP13",
+      "imageError": null
     },
     {
       "code": "CP147",
@@ -7862,9 +7921,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp147.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP147",
-      "imageError": null,
       "tactics": [
         {
           "slug": "advanced-r-and-d-ca10",
@@ -7886,7 +7942,10 @@
           "name": "Wakanda Forever",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp147.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP147",
+      "imageError": null
     },
     {
       "code": "CA13",
@@ -7900,9 +7959,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/ca13.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CA13",
-      "imageError": null,
       "tactics": [
         {
           "slug": "praetor-of-the-imperial-guard",
@@ -7914,7 +7970,10 @@
           "name": "Protector of the Empire",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/ca13.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CA13",
+      "imageError": null
     },
     {
       "code": "CP225",
@@ -7943,9 +8002,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp225.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP225",
-      "imageError": null,
       "tactics": [
         {
           "slug": "grievous-wounds",
@@ -7969,7 +8025,10 @@
           "name": "Weapons of Midgard",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp225.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP225",
+      "imageError": null
     },
     {
       "code": "CP109",
@@ -7988,9 +8047,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp109.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP109",
-      "imageError": null,
       "tactics": [
         {
           "slug": "implanted-memories",
@@ -8002,7 +8058,10 @@
           "name": "Weapons Stash",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp109.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP109",
+      "imageError": null
     },
     {
       "code": "MCP27",
@@ -8036,9 +8095,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/mcp27.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP27",
-      "imageError": null,
       "tactics": [
         {
           "slug": "happy-birthday-runt",
@@ -8091,7 +8147,10 @@
           "amount": 1
         }
       ],
-      "manualTactics": true
+      "manualTactics": true,
+      "image": "assets/box-sets/mcp27.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP27",
+      "imageError": null
     },
     {
       "code": "CP146",
@@ -8120,9 +8179,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp146.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP146",
-      "imageError": null,
       "tactics": [
         {
           "slug": "sucker",
@@ -8149,7 +8205,10 @@
           "name": "Lethal Protector",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp146.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP146",
+      "imageError": null
     },
     {
       "code": "CP234",
@@ -8178,9 +8237,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp234.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP234",
-      "imageError": null,
       "tactics": [
         {
           "slug": "aunt-mays-wheat-cakes",
@@ -8224,7 +8280,10 @@
           "amount": 1,
           "artwork": "the-cat-and-the-spider-2"
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp234.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP234",
+      "imageError": null
     },
     {
       "code": "MCP19",
@@ -8253,9 +8312,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/mcp19.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP19",
-      "imageError": null,
       "tactics": [
         {
           "slug": "winter-rush",
@@ -8287,7 +8343,10 @@
           "name": "Fusion Caster",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/mcp19.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP19",
+      "imageError": null
     },
     {
       "code": "CP40",
@@ -8306,9 +8365,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp40.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP40",
-      "imageError": null,
       "tactics": [
         {
           "slug": "x-ceptional-healing",
@@ -8326,7 +8382,10 @@
           "amount": 1,
           "artwork": "one-two-punch-2"
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp40.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP40",
+      "imageError": null
     },
     {
       "code": "CP71",
@@ -8345,9 +8404,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp71.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP71",
-      "imageError": null,
       "tactics": [
         {
           "slug": "jonathan-the-unstoppable",
@@ -8359,7 +8415,10 @@
           "name": "Wolverines",
           "amount": 1
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp71.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP71",
+      "imageError": null
     },
     {
       "code": "MCP14",
@@ -8388,10 +8447,10 @@
           "amount": 1
         }
       ],
+      "tactics": [],
       "image": "assets/box-sets/mcp14.png",
       "sourceUrl": "https://www.jarvis-protocol.com/box-sets/MCP14",
-      "imageError": null,
-      "tactics": []
+      "imageError": null
     },
     {
       "code": "CP224",
@@ -8420,9 +8479,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp224.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP224",
-      "imageError": null,
       "tactics": [
         {
           "slug": "cat-and-mouse",
@@ -8472,7 +8528,10 @@
           "amount": 1,
           "artwork": "dirty-work-3"
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp224.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP224",
+      "imageError": null
     },
     {
       "code": "CP271",
@@ -8531,9 +8590,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp271.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP271",
-      "imageError": null,
       "tactics": [
         {
           "slug": "recalibration-matrix",
@@ -8649,7 +8705,10 @@
           "amount": 1,
           "artwork": "magnetic-refraction-2"
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp271.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP271",
+      "imageError": null
     },
     {
       "code": "CP226",
@@ -8678,9 +8737,6 @@
           "amount": 1
         }
       ],
-      "image": "assets/box-sets/cp226.png",
-      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP226",
-      "imageError": null,
       "tactics": [
         {
           "slug": "indomitable",
@@ -8718,7 +8774,10 @@
           "amount": 1,
           "artwork": "mutant-traitor-2"
         }
-      ]
+      ],
+      "image": "assets/box-sets/cp226.png",
+      "sourceUrl": "https://www.jarvis-protocol.com/box-sets/CP226",
+      "imageError": null
     }
   ]
 }

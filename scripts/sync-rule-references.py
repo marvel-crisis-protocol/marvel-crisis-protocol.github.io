@@ -20,7 +20,7 @@ bundle = re.search(r'<script[^>]+src="([^"]*application[^" ]+\.js)"', html)[1]
 js = fetch(SOURCE + bundle).decode()
 # Resolve only the literal asset table; never execute downloaded JavaScript.
 variables = dict(re.findall(r'([\w$]+)=n\.p\+"(images/[^\"]+\.png)"', js))
-table = re.search(r'cy=\{(bleed:.*?)\},dy=', js)[1]
+table = re.search(r'[\w$]+=\{(bleed:.*?)\},[\w$]+=', js)[1]
 assets = {}
 for match in re.finditer(r'(?:"([^\"]+)"|([\w-]+)):(?:n\.p\+"([^\"]+)"|([\w$]+))', table):
     key, bare, literal, variable = match.groups()

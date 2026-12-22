@@ -285,6 +285,14 @@
         "shooter"
       ]
     },
+    "blackheart-son-of-mephisto": {
+      "name": "Blackheart, Son of Mephisto",
+      "roles": [
+        "brawler",
+        "secure-holder",
+        "controller"
+      ]
+    },
     "blade": {
       "name": "Blade",
       "roles": [
@@ -327,18 +335,18 @@
         "controller"
       ]
     },
-    "captain-america-sam-wilson": {
-      "name": "Captain America",
-      "roles": [
-        "extract-runner",
-        "support"
-      ]
-    },
     "captain-america-first-avenger": {
       "name": "Captain America, First Avenger",
       "roles": [
         "brawler",
         "secure-holder"
+      ]
+    },
+    "captain-america-sam-wilson": {
+      "name": "Captain America",
+      "roles": [
+        "extract-runner",
+        "support"
       ]
     },
     "captain-marvel": {
@@ -789,6 +797,14 @@
         "extract-hunter"
       ]
     },
+    "jack-o-lantern": {
+      "name": "Jack O'Lantern",
+      "roles": [
+        "extract-runner",
+        "striker",
+        "controller"
+      ]
+    },
     "jean-grey": {
       "name": "Jean Grey",
       "roles": [
@@ -849,16 +865,16 @@
         "support"
       ]
     },
-    "kingpin": {
-      "name": "Kingpin",
+    "king-tchalla": {
+      "name": "King T‘Challa",
       "roles": [
         "brawler",
         "secure-holder",
         "controller"
       ]
     },
-    "king-tchalla": {
-      "name": "King T‘Challa",
+    "kingpin": {
+      "name": "Kingpin",
       "roles": [
         "brawler",
         "secure-holder",
@@ -1004,6 +1020,14 @@
         "support"
       ]
     },
+    "mighty-thor": {
+      "name": "The Mighty Thor",
+      "roles": [
+        "brawler",
+        "secure-holder",
+        "controller"
+      ]
+    },
     "mirage": {
       "name": "Mirage",
       "roles": [
@@ -1033,18 +1057,18 @@
         "controller"
       ]
     },
-    "moondragon": {
-      "name": "Moondragon",
-      "roles": [
-        "brawler",
-        "protector"
-      ]
-    },
     "moon-knight": {
       "name": "Moon Knight",
       "roles": [
         "shooter",
         "secure-holder"
+      ]
+    },
+    "moondragon": {
+      "name": "Moondragon",
+      "roles": [
+        "brawler",
+        "protector"
       ]
     },
     "ms-marvel": {
@@ -1180,7 +1204,7 @@
         "support"
       ]
     },
-    "prime-sentinel-2": {
+    "prime-sentinel-1": {
       "name": "Prime Sentinel",
       "roles": [
         "brawler",
@@ -1188,7 +1212,7 @@
         "controller"
       ]
     },
-    "prime-sentinel-1": {
+    "prime-sentinel-2": {
       "name": "Prime Sentinel",
       "roles": [
         "brawler",
@@ -1421,6 +1445,13 @@
         "support"
       ]
     },
+    "shadow-king": {
+      "name": "Shadow King",
+      "roles": [
+        "shooter",
+        "controller"
+      ]
+    },
     "shadowcat": {
       "name": "Shadowcat",
       "roles": [
@@ -1430,13 +1461,6 @@
       "notes": {
         "extract-runner": "Phase Rush costs 2 power; plan your power for movement."
       }
-    },
-    "shadow-king": {
-      "name": "Shadow King",
-      "roles": [
-        "shooter",
-        "controller"
-      ]
     },
     "shadowland-daredevil": {
       "name": "Shadowland Daredevil",
@@ -1534,14 +1558,6 @@
         "controller"
       ]
     },
-    "spider-man-miles-morales": {
-      "name": "Spider-Man",
-      "roles": [
-        "extract-runner",
-        "extract-hunter",
-        "controller"
-      ]
-    },
     "spider-man": {
       "name": "Spider-Man",
       "roles": [
@@ -1555,6 +1571,14 @@
       "roles": [
         "brawler",
         "secure-holder",
+        "controller"
+      ]
+    },
+    "spider-man-miles-morales": {
+      "name": "Spider-Man",
+      "roles": [
+        "extract-runner",
+        "extract-hunter",
         "controller"
       ]
     },
@@ -1681,11 +1705,11 @@
         "secure-holder"
       ]
     },
-    "mighty-thor": {
-      "name": "The Mighty Thor",
+    "the-orb": {
+      "name": "The Orb",
       "roles": [
-        "brawler",
-        "secure-holder",
+        "secure-flipper",
+        "extract-runner",
         "controller"
       ]
     },
@@ -1822,17 +1846,17 @@
         "secure-flipper"
       ]
     },
+    "war-machine": {
+      "name": "War Machine",
+      "roles": [
+        "shooter"
+      ]
+    },
     "warlock": {
       "name": "Warlock",
       "roles": [
         "brawler",
         "secure-holder"
-      ]
-    },
-    "war-machine": {
-      "name": "War Machine",
-      "roles": [
-        "shooter"
       ]
     },
     "warriors-three": {
