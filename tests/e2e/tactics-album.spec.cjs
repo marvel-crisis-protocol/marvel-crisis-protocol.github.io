@@ -111,6 +111,12 @@ test("print PDF dialog selects cards, pages or all cards and builds mirrored 2-s
     await page.locator('[data-action="album-print"]').click();
     const dialog = page.locator("#album-print-dialog");
     await expect(dialog).toBeVisible();
+    // Each page group keeps its full intrinsic height inside the scrollable modal body.
+    const firstGroupHeight = await dialog
+      .locator("[data-print-page-group]")
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().height);
+    expect(firstGroupHeight).toBeGreaterThan(70);
     // Opens with current page (4 cards) selected.
     await expect(dialog.locator("[data-print-summary]")).toContainText(
       "4 cards · 1 sheet (2 PDF pages",
