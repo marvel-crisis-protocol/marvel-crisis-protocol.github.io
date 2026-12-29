@@ -1,8 +1,8 @@
 {
   "source": "https://mcp.longshanks.org/events/",
   "start": "2026-08-10",
-  "end": "2026-12-20",
-  "generated_at": "2026-12-21T13:10:53.149137+00:00",
+  "end": "2026-12-28",
+  "generated_at": "2026-12-29T18:54:50.249212+00:00",
   "scope": "all_played_records",
   "filters": {
     "rated": "rated",
@@ -11,12 +11,12 @@
     "min_win": null,
     "max_loss": null
   },
-  "events": 420,
-  "results": 4152,
-  "roster_variants": 4291,
-  "zero_win_results": 400,
+  "events": 423,
+  "results": 4182,
+  "roster_variants": 4322,
+  "zero_win_results": 401,
   "four_plus_loss_results": 320,
-  "scored_results": 4123,
+  "scored_results": 4153,
   "provisional_results": 29,
   "complete": true,
   "errors": 0
