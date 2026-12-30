@@ -986,7 +986,7 @@ export function Board({
                     onQuickPower(power, menuFighter.id);
                   }}
                 >
-                  {power.label} · {power.cost} Power
+                  {power.label} · {Number(power.cost) === 100 ? "X" : power.cost} Power
                 </button>
               ))}
             </>

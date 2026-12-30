@@ -17,6 +17,7 @@ for (const name of new Set([
   "icon.svg",
   "icon-192.png",
   "icon-512.png",
+  "game-worker.js",
   ...topAssets,
 ]))
   await fs.copyFile(path.join(root, name), path.join(target, name));

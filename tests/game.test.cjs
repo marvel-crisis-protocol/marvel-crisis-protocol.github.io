@@ -544,3 +544,10 @@ test("binary form is placed before activation continues and changes the attack l
   assert.equal(s.fighters[0].form, 1);
   assert.equal(view(s, "p1").fighters[0].attacks[0].name, "Binary Blast");
 });
+
+test("Glory of Ultron asks each enemy in turn regardless of fighter order", () => {
+  const { playMatch } = require("../game/ai/bot.cjs");
+  const match = playMatch({ p1: "avengers", p2: "cabal", seed: 31677 });
+  assert.equal(match.finished, true);
+  assert.equal(match.stuck, 0);
+});

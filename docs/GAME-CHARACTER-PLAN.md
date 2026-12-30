@@ -87,6 +87,10 @@
 | 78 | She-Hulk | Готово | Проверены The Defense Rests, Superior Weight Training, Legal Defense, Gamma Transfusion и Defenders of Arcadia. |
 | 79 | Spectrum | Готово, кроме Stronger Together Than Apart | Проверены Photon Blast с перебросом всех кубиков, Energy Boost, Pulsar Wave и Multi-Spectrum Energy Absorption. |
 | 80 | Blue Marvel | Готово | Проверены Living Anti-Matter Reactor, Let Loose, Anti-Matter Barrier и Hyper Cosmic Awareness. |
+| 81 | Ant-Man | Готово, кроме столкновений Pym Particle Control | Проверены превращения Normal/Tiny, Change Size, Pym Particle Punch, Ant-Sized Uppercut, Bullet Ant Barrage, Hitch a Ride, Tiny Superhero и Pym Particle Control. |
+| 82 | Iron Man | Готово | Проверены Repulsor Blast, Homing Rockets, Unibeam, Friday AI и Invincible Iron Man. |
+| 83 | Captain America (Sam Wilson) | Готово, кроме All New, All Different | Проверены Shield Throw с Push и Ricochet, Redwing Assault, Vibranium Shield, Charge и Air Lift. |
+| 84 | Steve Rogers, Captain America | Готово | Проверены Stars and Stripes Strike с Flurry, I Don’t Like Bullies, On Your Left, I've Knocked Out Tyrants Over 200 Times и Vibranium Shield. |
 
 Следующую группу выбираем по аффилиациям и новым правилам, которые нужны для игры.
 
@@ -434,10 +438,16 @@ Metal Construct использует квадратный габарит 35 мм
 
 [Сценарии Mighty Avengers](../tests/game-mighty-avengers.test.cjs).
 
-## 81–84. Ant-Man, Iron Man, Sam Wilson и Steve Rogers (без сценариев)
+## 81–84. Ant-Man, Iron Man, Sam Wilson и Steve Rogers
 
-- [x] Код добавлен: превращения Ant-Man в Tiny и обратно (Change Size, Pym Particle Punch, Ant-Sized Uppercut, Pym Particle Control), Hitch a Ride, Tiny Superhero. Iron Man: Repulsor Blast, Unibeam, Friday AI, Invincible Iron Man. Sam Wilson: своя версия Shield Throw, Redwing Assault, Vibranium Shield. Steve Rogers: Flurry у Stars and Stripes Strike, I Don‘t Like Bullies, On Your Left, I've Knocked Out Tyrants.
-- [ ] Сценарии в тестах не написаны. All New, All Different и столкновения для Pym Particle Control не сделаны.
+- [x] Ant-Man: превращения Normal/Tiny через Change Size (раз за Turn, со сбросом Senator при переходе в Tiny), Pym Particle Punch (сброс Senator только при выборе превращения), обязательное обратное превращение после Ant-Sized Uppercut, Bullet Ant Barrage, Hitch a Ride (сброс жетонов и Place в Range 3 раз за Turn), Stealth и Tiny Superhero (переброс любых кубиков защиты и уклонения, запрет Senator), Pym Particle Control (реакция за 1 Power при выборе целью атаки).
+- [x] Iron Man: Repulsor Blast с обязательным Short Push до урона на Wild, Homing Rockets с Explosive, Unibeam только на раненой стороне, Friday AI (+2 кубика ко всем броскам следующего Attack Action, включая все цели Unibeam, со сбросом в конце активации), Invincible Iron Man.
+- [x] Sam Wilson: своя версия Shield Throw (1 Power, игнор LOS/Cover, Push Size 2 и меньше, Ricochet на Wild без цепочки), Redwing Assault (Throw Size 3 и меньше, затем Place в Range 2), Vibranium Shield против Physical и Energy, Charge и Air Lift.
+- [x] Steve Rogers: Flurry у Stars and Stripes Strike на Wild и Block без цепочки, I Don‘t Like Bullies (Stun/Slow и Throw Size 3 и меньше Medium), On Your Left (Advance Medium даже с жетоном, раз за Turn), I've Knocked Out Tyrants Over 200 Times и Vibranium Shield.
+- [x] Все четверо собираются в валидный сохранённый ростер Avengers. Браузер не проверен.
+- [ ] All New, All Different (Leadership Sam Wilson) и срабатывание Pym Particle Control от столкновений не сделаны.
+
+[Сценарии Ant-Man, Iron Man, Sam Wilson и Steve Rogers](../tests/game-avengers-core.test.cjs).
 
 ## Тактики турнирных ростеров
 

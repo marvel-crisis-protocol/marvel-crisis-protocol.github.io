@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movement Trainer</title>
+<style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #d9d9d4;
+  --board: #eceae3; --terrain: #c4c0b3; --p1: #2f6fd6; --p2: #d0453a; --dot: #b3b0a6;
+  --pick: #1f9d55; --threat: #d0453a; --range: #2f6fd6; --ruler: #b8860b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171716; --panel: #22221f; --ink: #ecebe6; --muted: #a3a29b; --line: #3a3a36;
+    --board: #2b2a26; --terrain: #4a4840; --p1: #6c9cf0; --p2: #f0776c; --dot: #5c5a53;
+    --pick: #45c27c; --threat: #f0776c; --range: #6c9cf0; --ruler: #e8c15a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171716; --panel: #22221f; --ink: #ecebe6; --muted: #a3a29b; --line: #3a3a36;
+  --board: #2b2a26; --terrain: #4a4840; --p1: #6c9cf0; --p2: #f0776c; --dot: #5c5a53;
+  --pick: #45c27c; --threat: #f0776c; --range: #6c9cf0; --ruler: #e8c15a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+header h1 { font-size: 16px; margin: 0 8px 0 0; }
+button { font: inherit; padding: 3px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); cursor: pointer; }
+label { color: var(--muted); user-select: none; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; padding: 16px; max-width: 1400px; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+svg { width: 100%; height: auto; max-height: calc(100vh - 110px); background: var(--board); border-radius: 8px; display: block; cursor: crosshair; user-select: none; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 14px 0 6px; }
+.panel h2:first-child { margin-top: 0; }
+.big { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+table { border-collapse: collapse; width: 100%; }
+td { padding: 2px 6px 2px 0; vertical-align: top; }
+td:first-child { white-space: nowrap; color: var(--muted); }
+.tag { display: inline-block; min-width: 22px; padding: 0 5px; border-radius: 4px; color: #fff; font-size: 12px; font-weight: 600; text-align: center; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; }
+.dia { display: inline-block; width: 10px; height: 10px; transform: rotate(45deg); margin: 0 2px; }
+.legend { display: grid; grid-template-columns: 1fr; gap: 2px; }
+.muted { color: var(--muted); }
+ul { margin: 4px 0; padding-left: 18px; }
+#title { font-weight: 600; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Movement Trainer</h1>
+  <span id="tabs"></span>
+  <span class="muted">Position</span>
+  <button id="prev">←</button><span id="idx"></span><button id="next">→</button>
+  <button id="rand">Random</button>
+  <label><input type="checkbox" id="allThreat"> reach of every unactivated enemy</label>
+  <label><input type="checkbox" id="showLegacy"> old candidates</label>
+</header>
+<main>
+  <div>
+    <div id="title"></div>
+    <svg id="board" viewBox="-0.5 -0.5 37 37"></svg>
+    <div class="muted" style="margin-top:6px">Drag on the board to measure (centre to centre, inches). Grey dots: where the fighter can end its move. Dashed circle around an objective: 1" from its edge.</div>
+  </div>
+  <div class="panel"><h2>Who is who</h2><div class="legend" id="legend"></div><div id="side"></div></div>
+</main>
+<script>
+const allScenarios = /*SCENARIOS*/[];
+const groups = /*GROUPS*/[];
+let group = groups[0]?.id;
+let scenarios = allScenarios.filter((s) => !group || s.group === group);
+function renderTabs() {
+  $("tabs").innerHTML = "";
+  for (const g of groups) {
+    const b = document.createElement("button");
+    b.textContent = `${g.name} (${allScenarios.filter((s) => s.group === g.id).length})`;
+    if (g.id === group) { b.style.background = "var(--ink)"; b.style.color = "var(--bg)"; }
+    b.onclick = () => { group = g.id; scenarios = allScenarios.filter((s) => s.group === group); renderTabs(); go(0); };
+    $("tabs").append(b);
+  }
+}
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+let index = 0, variant = 0, ruler = null;
+const el = (tag, attrs, text) => {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+};
+const color = (side) => (side === "p1" ? "var(--p1)" : "var(--p2)");
+
+function prepare(s) {
+  if (s.ready) return;
+  // Own colour per fighter: cool hues for p1, warm hues for p2.
+  const palette = {
+    p1: ["#2f6fd6", "#14a3a3", "#7b5cf0", "#38b6ff", "#2e9d5b", "#5b7fa8", "#a08cff"],
+    p2: ["#e0453a", "#f08a24", "#d63d9a", "#c9a227", "#9c5a2e", "#ff7aa8", "#b03030"],
+  };
+  const n = { p1: 0, p2: 0 };
+  for (const f of s.fighters) f.color = palette[f.side][n[f.side]++ % 7];
+  const objPalette = ["#9b59ff", "#00b4d8", "#ffb000", "#00c48c", "#ff5c5c", "#c77dff", "#8d99ae", "#a3e635"];
+  s.objectives.forEach((o, i) => (o.color2 = objPalette[i % objPalette.length]));
+  s.byId = Object.fromEntries(s.fighters.map((f) => [f.id, f]));
+  s.objById = Object.fromEntries(s.objectives.map((o) => [o.id, o]));
+  for (const o of s.objectives) o.code = o.label.trim().split(" ")[0];
+  s.ranked = [...s.candidates].sort((a, b) => b.value - a.value);
+  s.ready = true;
+}
+
+function render() {
+  const s = scenarios[index];
+  if (!s) return;
+  prepare(s);
+  const c = s.ranked[variant];
+  const mover = s.byId[s.mover];
+  $("idx").textContent = ` ${index + 1} / ${scenarios.length} `;
+  $("title").textContent = s.title + ` · score ${s.score.p1}:${s.score.p2}`;
+  const svg = $("board");
+  svg.innerHTML = "";
+  svg.append(el("rect", { x: 0, y: 0, width: 36, height: 36, fill: "none", stroke: "var(--line)", "stroke-width": 0.08 }));
+  for (let i = 6; i < 36; i += 6) {
+    svg.append(el("line", { x1: i, y1: 0, x2: i, y2: 36, stroke: "var(--line)", "stroke-width": 0.03 }));
+    svg.append(el("line", { x1: 0, y1: i, x2: 36, y2: i, stroke: "var(--line)", "stroke-width": 0.03 }));
+  }
+  for (const t of s.terrain) svg.append(el("rect", { x: t.x, y: t.y, width: t.w, height: t.h, fill: "var(--terrain)", rx: 0.2 }));
+  for (const [x, y] of s.reachable) svg.append(el("circle", { cx: x, cy: y, r: 0.06, fill: "var(--dot)" }));
+  // Enemy reach: those that threaten the shown point, or all.
+  const threatIds = $("allThreat").checked ? s.threats.map((t) => t.id) : (c?.threats || []).map((t) => t.id);
+  for (const id of threatIds) {
+    const t = s.threats.find((t) => t.id === id), e = s.byId[id];
+    if (t && e) svg.append(el("circle", { cx: e.x, cy: e.y, r: t.reach + mover.r, fill: "none", stroke: "var(--threat)", "stroke-width": 0.07, "stroke-dasharray": "0.35 0.25", opacity: 0.75 }));
+  }
+  // Objectives, grouped by position so stacked ones share one label.
+  const groups = {};
+  for (const o of s.objectives) (groups[o.x + "," + o.y] ||= []).push(o);
+  for (const list of Object.values(groups)) {
+    const o = list[0];
+    svg.append(el("circle", { cx: o.x, cy: o.y, r: o.r + 1, fill: "none", stroke: "var(--muted)", "stroke-width": 0.05, "stroke-dasharray": "0.15 0.15" }));
+    list.forEach((o, i) => {
+      const x = o.x + (i - (list.length - 1) / 2) * 0.55;
+      const d = el("rect", { x: x - 0.32, y: o.y - 0.32, width: 0.64, height: 0.64, fill: o.color2, stroke: "var(--board)", "stroke-width": 0.06, transform: `rotate(45 ${x} ${o.y})` });
+      d.append(el("title", {}, o.label.trim()));
+      svg.append(d);
+    });
+  }
+  // The move: arrow from the fighter to the shown point, ghost base there.
+  if (c) {
+    const defs = el("defs", {});
+    svg.append(defs);
+    defs.innerHTML = `<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--pick)"/></marker>`;
+    svg.append(el("line", { x1: mover.x, y1: mover.y, x2: c.x, y2: c.y, stroke: "var(--pick)", "stroke-width": 0.12, "marker-end": "url(#arr)" }));
+    for (const r of s.ranges) svg.append(el("circle", { cx: c.x, cy: c.y, r: r.inches + mover.r, fill: "none", stroke: "var(--range)", "stroke-width": 0.08 }));
+    svg.append(el("circle", { cx: c.x, cy: c.y, r: mover.r, fill: "var(--pick)", "fill-opacity": 0.35, stroke: "var(--pick)", "stroke-width": 0.12 }));
+    if (c.end && (c.end.x !== c.x || c.end.y !== c.y)) {
+      svg.append(el("line", { x1: c.x, y1: c.y, x2: c.end.x, y2: c.end.y, stroke: "var(--pick)", "stroke-width": 0.08, "stroke-dasharray": "0.2 0.2" }));
+      svg.append(el("circle", { cx: c.end.x, cy: c.end.y, r: mover.r, fill: "none", stroke: "var(--pick)", "stroke-width": 0.08, "stroke-dasharray": "0.2 0.2" }));
+    }
+  }
+  if ($("showLegacy").checked)
+    for (const p of s.legacy) svg.append(el("rect", { x: p.x - 0.25, y: p.y - 0.25, width: 0.5, height: 0.5, fill: "none", stroke: "var(--muted)", "stroke-width": 0.08 }));
+  for (const f of s.fighters) {
+    const g = el("g", { opacity: f.side !== s.side && f.activated ? 0.45 : 1 });
+    if (f.id === s.mover) g.append(el("circle", { cx: f.x, cy: f.y, r: f.r + 0.25, fill: "none", stroke: "var(--ink)", "stroke-width": 0.12 }));
+    g.append(el("circle", { cx: f.x, cy: f.y, r: f.r, fill: f.color, "fill-opacity": 0.85, stroke: "var(--board)", "stroke-width": 0.06 }));
+    g.append(el("title", {}, `${f.name} (${f.side === s.side ? "moving side" : "enemy"}) ${f.hp}/${f.maxHp}`));
+    if (f.dazed) g.append(el("path", { d: `M${f.x - f.r * 0.7},${f.y - f.r * 0.7}L${f.x + f.r * 0.7},${f.y + f.r * 0.7}M${f.x + f.r * 0.7},${f.y - f.r * 0.7}L${f.x - f.r * 0.7},${f.y + f.r * 0.7}`, stroke: "var(--ink)", "stroke-width": 0.08 }));
+    svg.append(g);
+  }
+  if (ruler) {
+    const d = Math.hypot(ruler.x2 - ruler.x1, ruler.y2 - ruler.y1);
+    svg.append(el("line", { ...ruler, stroke: "var(--ruler)", "stroke-width": 0.1 }));
+    svg.append(el("text", { x: ruler.x2 + 0.3, y: ruler.y2 - 0.3, "font-size": 0.8, fill: "var(--ruler)", "font-weight": 700 }, d.toFixed(2) + '"'));
+  }
+  renderSide(s, c, mover);
+  renderLegend(s);
+}
+
+const ftag = (f) => `<span class="dot" style="background:${f.color}"></span>`;
+function renderSide(s, c, mover) {
+  const side = $("side");
+  if (!c) { side.innerHTML = "No candidates"; return; }
+  const moved = Math.hypot(c.x - mover.x, c.y - mover.y);
+  const best = s.ranked[0].value;
+  const objs = (c.objectives || []).map((id) => s.objById[id] ? `<span class="dia" style="background:${s.objById[id].color2}"></span> ${s.objById[id].label.trim()}` : id);
+  const rangeRows = s.ranges.map((r) => {
+    const ids = c.targets?.[r.level] || [];
+    return `<tr><td>Range ${r.level} (${r.inches}")</td><td>${ids.length ? ids.map((id) => ftag(s.byId[id]) + " " + s.byId[id].name).join(", ") : "nobody"}</td></tr>`;
+  }).join("");
+  const threats = (c.threats || []).map((t) => `${ftag(s.byId[t.id])} ${s.byId[t.id].name} <span class="muted">${Math.round(t.p * 100)}%</span>`).join(", ") || "none";
+  side.innerHTML = `
+    <h2>Moving</h2>
+    <div class="row">${ftag(mover)} <b>${mover.name}</b> <span class="muted">${mover.hp}/${mover.maxHp} HP · speed ${mover.speed}</span></div>
+    <h2>Variant</h2>
+    <div class="row">
+      <button id="vprev">↑</button><span>${variant + 1} / ${s.ranked.length}</span><button id="vnext">↓</button>
+      <span class="muted">sorted by value</span>
+    </div>
+    <div class="big" style="margin-top:6px">${c.value.toFixed(2)} VP <span class="muted" style="font-size:14px">${c.value === best ? "best" : (c.value - best).toFixed(2) + " vs best"}</span></div>
+    <table>
+      <tr><td>Point</td><td>${c.x}, ${c.y} · moves ${moved.toFixed(2)}"</td></tr>
+      <tr><td>Why kept</td><td><ul>${c.why.map((w) => `<li>${w}</li>`).join("")}</ul></td></tr>
+      <tr><td>Within 1" of</td><td>${objs.join(", ") || "no objective"}</td></tr>
+      ${rangeRows}
+      <tr><td>In reach of</td><td>${threats} <span class="muted">(unactivated enemies, chance to Daze)</span></td></tr>
+      <tr><td>Daze chance</td><td>${c.danger != null ? Math.round(c.danger * 100) + "%" : "?"}</td></tr>
+    </table>
+    <h2>What follows (one playout, average dice)</h2>
+    ${c.end && (c.end.x !== c.x || c.end.y !== c.y) ? `<div class="muted">Ends the exchange at ${c.end.x}, ${c.end.y} (dotted on the board)</div>` : ""}
+    <ol style="margin:4px 0;padding-left:20px;max-height:260px;overflow:auto">${(c.trace || []).map((t) => `<li>${t}</li>`).join("") || "<li class='muted'>nothing logged</li>"}</ol>
+    <h2>Search: best actions overall</h2>
+    ${s.search.map((a) => `<div><b>${a.value.toFixed(2)}</b> · ${a.action}</div>`).join("")}
+    <p class="muted">Value: expected VP balance after this move and the enemy's reply, by the bot's evaluation. ↑/↓ variants, ←/→ positions.</p>`;
+  $("vprev").onclick = () => setVariant(variant - 1);
+  $("vnext").onclick = () => setVariant(variant + 1);
+}
+
+function renderLegend(s) {
+  const sideName = (side) => (side === s.side ? "Moving side" : "Enemy");
+  const fighters = ["p1", "p2"].sort((a) => (a === s.side ? -1 : 1)).map((side) =>
+    `<div class="muted" style="margin-top:4px">${sideName(side)}</div>` +
+    s.fighters.filter((f) => f.side === side).map((f) =>
+    `<div>${ftag(f)} ${f.name} <span class="muted">${f.hp}/${f.maxHp}${f.activated ? " · activated" : ""}${f.dazed ? " · Dazed" : ""}${f.grunt ? " · grunt" : ""}</span></div>`).join("")).join("");
+  const objectives = s.objectives.map((o) =>
+    `<div><span class="dia" style="background:${o.color2}"></span> ${o.label.trim()}${o.holder ? ` <span class="muted">held by ${s.byId[o.holder]?.name || o.holder}</span>` : ""}</div>`).join("");
+  $("legend").innerHTML = fighters + `<div class="muted" style="margin-top:4px">Objectives</div>` + objectives;
+}
+
+const setVariant = (v) => { const s = scenarios[index]; variant = (v + s.ranked.length) % s.ranked.length; render(); };
+const go = (i) => { index = (i + scenarios.length) % scenarios.length; variant = 0; ruler = null; render(); };
+$("prev").onclick = () => go(index - 1);
+$("next").onclick = () => go(index + 1);
+$("rand").onclick = () => go(Math.floor(Math.random() * scenarios.length));
+for (const id of ["allThreat", "showLegacy"]) $(id).onchange = render;
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") go(index + 1);
+  if (e.key === "ArrowLeft") go(index - 1);
+  if (e.key === "ArrowDown") { e.preventDefault(); setVariant(variant + 1); }
+  if (e.key === "ArrowUp") { e.preventDefault(); setVariant(variant - 1); }
+});
+// Ruler: press and drag on the board.
+const board = $("board");
+const toBoard = (ev) => {
+  const p = board.createSVGPoint();
+  p.x = ev.clientX; p.y = ev.clientY;
+  const q = p.matrixTransform(board.getScreenCTM().inverse());
+  return { x: q.x, y: q.y };
+};
+let dragging = false;
+board.addEventListener("pointerdown", (ev) => { const p = toBoard(ev); ruler = { x1: p.x, y1: p.y, x2: p.x, y2: p.y }; dragging = true; board.setPointerCapture(ev.pointerId); render(); });
+board.addEventListener("pointermove", (ev) => { if (!dragging) return; const p = toBoard(ev); ruler.x2 = p.x; ruler.y2 = p.y; render(); });
+board.addEventListener("pointerup", () => { dragging = false; });
+renderTabs();
+render();
+</script>
+</body>
+</html>

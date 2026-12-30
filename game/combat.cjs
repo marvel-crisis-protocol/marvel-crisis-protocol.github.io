@@ -1,6 +1,8 @@
 const { randomInt } = require("node:crypto");
 const { details, pool, grantedAttacks } = require("./catalog.cjs");
+const cardRules = require("./card-rules.cjs");
 const log = require("./log.cjs");
+const getMission = () => require("./mission.cjs");
 const {
   within,
   lineOfSight,
@@ -13,6 +15,143 @@ const {
   distanceToTerrain,
   range,
 } = require("./geometry.cjs");
+
+const HARDCODED_DAMAGE_REDUCTION = [
+  "I Can Take It",
+  "Kree-Mutant Physiology",
+  "Organic Steel",
+  "Carbonadium Armor",
+  "Carborundum Matrix Alloy",
+  "Glaive of Immortality",
+  "Unbreakable Skin",
+  "Invulnerability",
+  "Invulnerable Skin",
+  "Invincible Iron Man",
+  "Being of Immeasurable Power",
+];
+const HARDCODED_DEFENSE_BONUS = [
+  "Spirit of Brother Daniel",
+  "Unstable Outline",
+  "Servant to the Sorcerer Supreme",
+  "Phasing",
+];
+const HANDCRAFTED_REACTIVE_POWERS = new Set([
+  "Unglaublich Acrobatics",
+  "Quick Draw",
+  "Diamond Form",
+  "Can‘t Catch Me",
+  "Perfect Block",
+  "Bozhe Moi",
+  "Rapid Phase",
+  "Fast Draw",
+  "Mental Lock",
+  "Telepathic Lock",
+  "Mind Over Matter",
+  "Wolverine!",
+  "Pym Particle Control",
+  "Too Dangerous to Ignore",
+  "Big Brother",
+  "Vibranium Armor",
+  "Vibranium Shield",
+  "Intimidating Presence",
+  "Martial Prowess",
+  "Legal Defense",
+  "Bodyguard",
+  "Winds of Watoomb",
+  "Recall Spirit",
+  "Focused Repulsion Field",
+  "Darkforce Barrier",
+  "Wing Shield",
+  "Hoggoth‘s Hoary Wisdom",
+  "Can‘t Touch This",
+  "Telekinetic Shield",
+  "I Am Iron Man",
+  "Molecular Regeneration",
+  "Ha, Ha, Ha, That Tickles!",
+  "Nice Punch...",
+  "Red Guardian‘s Suit",
+  "Stars and Garters",
+  "Calculated Risk",
+  "Hulk Not Puny Banner",
+  "Fireworks",
+  "Anti-Matter Barrier",
+  "Disruption Field",
+  "Midnight Field",
+  "Telepathic Suggestion",
+  "A Little Something Extra",
+  "Spider-Sense",
+  "Supersonic Reflexes",
+  "Polarity Shielding",
+  "Shield Mind",
+  "Supreme Control",
+  "Burning Resolve",
+  "Ice Slide",
+  "Air Lift",
+  "Hostile Takeover",
+  "Untamed Force",
+  "Slippery",
+  "Enhanced Agility",
+  "Counter-Strike",
+  "Royal Rebuke",
+  "Frenzy",
+  "Puff of Smoke",
+  "Curse",
+  "Kill Box",
+  "Beware Falling Debris",
+  "Nightmare Visions",
+  "Psychic Distraction",
+  "Telekinetic Deflection",
+  "Anti-Healing Factor Corrosive",
+  "Kinetic Energy Absorption",
+  "Defender of Wakanda",
+  "Big Sis",
+  "Lil‘ Sis",
+  "Super Genius",
+  "Special Forces",
+  "Upgrades",
+  "Try a Little Harder Next Time",
+  "Disconcerting, Yet Provocative!",
+  "Telepathic Emotion Manifestation",
+  "Head of R&D",
+  "Vaulting Boots of Valtorr",
+  "Cosmic Justice",
+  "Death‘s Decree",
+  "Talons of Farallah",
+  "Ferocity of Cyttorak",
+  "Energy Boost",
+  "Tiny Superhero",
+  "Rough Around the Edges",
+  "I Don‘t Need a Powerup to Kick Your Butt",
+  "Aggressive",
+  "Gamma Transfusion",
+  "Cold Snap",
+  "Professor's Guidance",
+  "Temporal Domination",
+  "Telepathic Precognition",
+]);
+const HANDCRAFTED_LEADERSHIPS = new Set([
+  "Freedom Force",
+  "Army of Evil",
+  "Unbreakable Red Line",
+  "X-Men Gold",
+  "Coming of Age",
+  "X-Factor Investigations",
+  "Strength of the New generation",
+  "Blessed by Ghekre",
+  "From the Ruins . . .",
+  "Strength of the Ancestors",
+  "Defenders of Arcadia",
+  "Death‘s Agenda",
+  "Xavier's School for Gifted Youngsters",
+  "Earth‘s Mightiest Heroes",
+  "King of Wakanda",
+  "Get You An Upgrade",
+  "Wetworks",
+  "My Cabal is Only for the Strong",
+  "Judgment of the Vishanti",
+  "Sinister Six",
+  "X-Men Blue",
+]);
 
 const faces = [
   "critical",
@@ -877,14 +1016,16 @@ const characterProfiles = {
   },
 };
 function attackProfile(actor, attack) {
-  if (attack.borrowedFrom) return {};
+  if (!attack || attack.borrowedFrom) return {};
   const own = characterProfiles[actor.slug + ":" + attack.name];
   if (own) return own;
   if (actor.slug === "colossus" && attack.name === "Strike")
     return colossusStrike;
-  return actor.slug === "the-blob" && attack.name === "Strike"
-    ? blobStrike
-    : profiles[attack.name];
+  if (actor.slug === "the-blob" && attack.name === "Strike")
+    return blobStrike;
+  if (Object.hasOwn(profiles, attack.name)) return profiles[attack.name];
+  if (attack.noAddDice || attack.noModify) return { fixedPool: true };
+  return cardRules.parseAttackProfile(attack);
 }
 const colossusStrike = {
   builder: "damage",
@@ -934,7 +1075,7 @@ const activePowers = {
   "Blast Off": { mode: "place", range: 2 },
   "Change Size": { mode: "self" },
   "Hitch a Ride": { mode: "place", range: 3, dropFirst: true },
-  "Friday AI": { mode: "self" },
+  "Friday AI": { mode: "self", repeat: true },
   "On Your Left": { mode: "advance", speed: "M" },
   "Street Fighter": {
     mode: "target",
@@ -1476,13 +1617,19 @@ function attackCard(actor, index) {
   );
 }
 function isPower(fighter, name) {
-  return (face(fighter).superPowers || []).some(
-    (p) =>
-      p.name === name ||
-      p.name.startsWith(name + ",") ||
-      p.name.includes(", " + name + ",") ||
-      p.name.endsWith(", " + name),
-  );
+  const matchName = (pName, target) =>
+    pName === target ||
+    pName.startsWith(target + ",") ||
+    pName.includes(", " + target + ",") ||
+    pName.endsWith(", " + target);
+  return (face(fighter).superPowers || []).some((p) => {
+    if (matchName(p.name, name)) return true;
+    if (name === "Wall Crawler" && matchName(p.name, "Wallcrawler"))
+      return true;
+    if (name === "Wallcrawler" && matchName(p.name, "Wall Crawler"))
+      return true;
+    return false;
+  });
 }
 const displacementSize = (fighter) =>
   isPower(fighter, "Adamantium Skeleton") ? 3 : fighter.size;
@@ -2116,13 +2263,14 @@ function gain(fighter, amount) {
 
 function condition(fighter, name) {
   if (!usable(fighter) || has(fighter, name)) return;
-  const immune = face(fighter).superPowers?.some((p) =>
-    p.name
-      .match(/Immun(?:e|ity) \[([^\]]+)\]/i)?.[1]
-      .toLowerCase()
-      .split(/,\s*/)
-      .includes(name),
-  );
+  const immune =
+    face(fighter).superPowers?.some((p) =>
+      p.name
+        .match(/Immun(?:e|ity) \[([^\]]+)\]/i)?.[1]
+        .toLowerCase()
+        .split(/,\s*/)
+        .includes(name),
+    ) || cardRules.parseCharacterRules(face(fighter)).keywords.immunities.includes(name);
   if (!immune) (fighter.conditions ||= []).push(name);
 }
 
@@ -2232,6 +2380,18 @@ function damage(
   if (power(target, "Invincible Iron Man")) amount = Math.max(1, amount - 1);
   if (enemy && power(target, "Being of Immeasurable Power"))
     amount = Math.max(0, amount - 1);
+  if (
+    enemy &&
+    !HARDCODED_DAMAGE_REDUCTION.some((p) => power(target, p))
+  ) {
+    const dr = cardRules.parseCharacterRules(face(target)).innates.damageReduction;
+    if (dr) amount = Math.max(dr.min ?? 0, amount - dr.amount);
+  }
+  if (enemy && target.tacticReduceDamage) {
+    const red = target.tacticReduceDamage;
+    target.tacticReduceDamage = null;
+    amount = Math.max(red.min ?? 0, amount - red.amount);
+  }
   if (amount <= 0) return 0;
   const maximum = Number(face(target).stamina);
   const dealt = Math.min(amount, maximum - (target.damage || 0));
@@ -2591,8 +2751,306 @@ function movementModel(fighter) {
     : fighter;
 }
 
+function genericPowerSettings(actor, card) {
+  const parsed = cardRules
+    .parseCharacterRules(face(actor))
+    .activePowers.find((p) => p.name === card.name);
+  if (!parsed) return null;
+  const action = !!parsed.actionCost;
+  const baseCost = parsed.cost || 0;
+  const repeat = !parsed.oncePerTurn && (baseCost > 0 || action);
+  const common = { generic: parsed, action, repeat };
+  switch (parsed.kind) {
+    case "throw-terrain":
+      return {
+        ...common,
+        mode: "target",
+        effect: "throw",
+        terrain: parsed.size || 4,
+        range: parsed.range || 2,
+        speed: parsed.speed || "S",
+      };
+    case "throw-character":
+      return {
+        ...common,
+        mode: "target",
+        effect: "throw",
+        enemy: parsed.enemy ? parsed.size || 4 : 0,
+        ally: !!parsed.ally && !parsed.enemy,
+        any: !!parsed.ally && !!parsed.enemy,
+        sizeLimit: parsed.size || 4,
+        terrain: parsed.terrain ? parsed.size || 4 : 0,
+        range: parsed.range || 2,
+        speed: parsed.speed || "S",
+      };
+    case "push":
+      return {
+        ...common,
+        mode: "target",
+        effect: "push",
+        enemy: parsed.enemy ? parsed.size || 4 : 0,
+        ally: !!parsed.ally && !parsed.enemy,
+        any: !!parsed.ally && !!parsed.enemy,
+        sizeLimit: parsed.size || 4,
+        range: parsed.range || 3,
+        speed: parsed.speed || "S",
+        direction:
+          parsed.direction && parsed.direction !== "any"
+            ? parsed.direction
+            : undefined,
+        referenceActor: true,
+      };
+    case "place": {
+      const placeRange =
+        typeof parsed.range === "number"
+          ? parsed.range
+          : Math.min(3, Math.max(1, Number(parsed.maxCost) || 2));
+      if (parsed.who === "self") {
+        return {
+          ...common,
+          mode: "place",
+          range: placeRange,
+        };
+      }
+      return {
+        ...common,
+        mode: "target",
+        effect: "place",
+        ally: parsed.who === "ally",
+        any: parsed.who === "any",
+        self: !!parsed.includeSelf,
+        enemy: parsed.who === "enemy" ? 99 : 0,
+        range: parsed.targetRange || 3,
+        destinationRange: placeRange,
+      };
+    }
+    case "advance": {
+      if (parsed.charge) {
+        return {
+          ...common,
+          mode: "sequence",
+          order: ["move", "attack"],
+          action: true,
+          repeat: false,
+        };
+      }
+      if (parsed.hitAndRun) {
+        return {
+          ...common,
+          mode: "sequence",
+          order: ["attack", "move"],
+          action: true,
+          repeat: false,
+        };
+      }
+      const speed = parsed.speed || actor.speed || "S";
+      if (parsed.who === "ally") {
+        return {
+          ...common,
+          mode: "target",
+          effect: "advance",
+          ally: true,
+          range: 3,
+          speed,
+        };
+      }
+      return {
+        ...common,
+        mode: "advance",
+        speed,
+      };
+    }
+    case "heal":
+      if (parsed.selfOnly || !parsed.range) {
+        return {
+          ...common,
+          mode: "self",
+          effect: "generic-heal-self",
+          amount: parsed.amount || 0,
+          removeCondition: !!parsed.removeCondition,
+          repeat: false,
+        };
+      }
+      return {
+        ...common,
+        mode: "target",
+        effect: "generic-heal-target",
+        ally: true,
+        self: true,
+        range: parsed.range,
+        amount: parsed.amount || 0,
+        removeCondition: !!parsed.removeCondition,
+      };
+    case "condition":
+      if (parsed.allInRange) {
+        return {
+          ...common,
+          mode: "self",
+          effect: "generic-condition-aoe",
+          condition: parsed.condition,
+          conditions: parsed.conditions,
+          damage: parsed.damage || 0,
+          powerDrain: parsed.powerDrain || 0,
+          range: parsed.range || 2,
+          repeat: false,
+        };
+      }
+      return {
+        ...common,
+        mode: "target",
+        effect: "generic-condition-target",
+        enemy: 99,
+        condition: parsed.condition,
+        conditions: parsed.conditions,
+        damage: parsed.damage || 0,
+        powerDrain: parsed.powerDrain || 0,
+        range: parsed.range || 2,
+      };
+    case "damage":
+      if (parsed.allInRange) {
+        return {
+          ...common,
+          mode: "self",
+          effect: "generic-damage-aoe",
+          amount: parsed.amount || 1,
+          powerDrain: parsed.powerDrain || 0,
+          range: parsed.range || 2,
+          repeat: false,
+        };
+      }
+      return {
+        ...common,
+        mode: "target",
+        effect: "generic-damage-target",
+        enemy: 99,
+        amount: parsed.amount || 1,
+        powerDrain: parsed.powerDrain || 0,
+        range: parsed.range || 2,
+      };
+    case "gain-power":
+      if (parsed.selfOnly || !parsed.range) {
+        return {
+          ...common,
+          mode: "self",
+          effect: "generic-gain-power",
+          amount: parsed.amount || 1,
+          repeat: false,
+        };
+      }
+      return {
+        ...common,
+        mode: "target",
+        effect: "generic-gain-power-target",
+        ally: true,
+        self: true,
+        range: parsed.range,
+        amount: parsed.amount || 1,
+        repeat: false,
+      };
+    case "transform":
+      if (details[actor.slug]?.secondStatCard) {
+        return {
+          ...common,
+          mode: "self",
+          effect: "generic-transform",
+          targetForm: parsed.targetForm,
+          repeat: false,
+        };
+      }
+      return {
+        ...common,
+        mode: "self",
+        effect: "generic-power",
+        repeat: false,
+      };
+    case "boost-attack":
+      if (parsed.targetEnemyAura) {
+        return {
+          ...common,
+          mode: "target",
+          effect: "generic-boost-enemy",
+          enemy: 99,
+          range: 5,
+          dice: parsed.dice || 1,
+          repeat: false,
+        };
+      }
+      return {
+        ...common,
+        mode: "self",
+        effect: "generic-boost-attack",
+        dice: parsed.dice || 0,
+        fullAction: !!parsed.fullAction,
+        alsoDefense: !!parsed.alsoDefense,
+        ignoreSight: !!parsed.ignoreSight,
+        ignoreCover: !!parsed.ignoreCover,
+        repeat: false,
+      };
+    case "steal-objective":
+      return {
+        ...common,
+        mode: "target",
+        effect: parsed.dropOnly
+          ? "generic-drop-objective"
+          : parsed.to === "ally"
+            ? "generic-give-objective"
+            : "generic-steal-objective",
+        from: parsed.from || "enemy",
+        range: parsed.range || 1,
+        repeat: false,
+      };
+    case "shake":
+      return {
+        ...common,
+        mode: "self",
+        effect: "generic-shake",
+        repeat: false,
+      };
+    case "drain-power":
+      return {
+        ...common,
+        mode: "target",
+        effect: "generic-drain-power",
+        enemy: 99,
+        amount: parsed.amount || 1,
+        range: parsed.range || 3,
+      };
+    case "reroll-attack":
+      return {
+        ...common,
+        mode: "self",
+        effect: "generic-reroll-attack",
+        count: parsed.count || 2,
+        repeat: false,
+      };
+    case "extra-attack":
+      return {
+        ...common,
+        mode: "self",
+        effect: "generic-extra-attack",
+        zeroCostOnly: !!parsed.zeroCostOnly,
+        range: parsed.range || 0,
+        repeat: false,
+      };
+    default:
+      return {
+        ...common,
+        mode: "self",
+        effect: "generic-power",
+        repeat: false,
+      };
+  }
+}
+
 function status(f) {
   const card = face(f);
+  const parsedRules = cardRules.parseCharacterRules(card);
+  const parsedActive = new Map(
+    parsedRules.activePowers.map((p) => [p.name, p]),
+  );
+  const parsedReactive = new Map(
+    parsedRules.reactivePowers.map((p) => [p.name, p]),
+  );
   return {
     climbsOnAdvance: !!movementModel(f).climbsOnAdvance,
     interactRange: interactRange(f),
@@ -2609,49 +3067,35 @@ function status(f) {
       ...a,
       implemented: !!attackProfile(f, a) && !!rangeOf(a),
     })),
-    powers: (card.superPowers || []).map((p) => ({
-      ...p,
-      range: activePowers[p.name]?.range,
-      placement: activePowers[p.name]?.mode === "place",
-      implemented:
-        !!activePowers[p.name] ||
-        [
-          "Perfect Block",
-          "Fast Draw",
-          "Rapid Phase",
-          "Calculated Risk",
-          "Curse",
-          "Can‘t Catch Me",
-          "Polarity Shielding",
-          "Slippery",
-          "Ha, Ha, Ha, That Tickles!",
-          "Nice Punch...",
-          "Hulk Not Puny Banner",
-          "I Am Iron Man",
-          "Molecular Regeneration",
-          "J.A.R.V.I.S.",
-          "Untamed Force",
-          "Kill Box",
-          "Beware Falling Debris",
-          "A Little Something Extra",
-          "Enhanced Agility",
-          "Big Brother",
-          "Bozhe Moi",
-          "Telekinetic Shield",
-          "Diamond Form",
-          "Shield Mind",
-          "Nightmare Visions",
-          "Stars and Garters",
-          "Quick Draw",
-          "Puff of Smoke",
-          "Unglaublich Acrobatics",
-          "Ice Slide",
-          "Air Lift",
-          "Hostile Takeover",
-          "I Don‘t Need a Powerup to Kick Your Butt",
-          "Rough Around the Edges",
-        ].includes(p.name),
-    })),
+    powers: (card.superPowers || []).map((p) => {
+      const handcrafted = activePowers[p.name];
+      const gen = !handcrafted && p.type === "active" ? parsedActive.get(p.name) : null;
+      const genRange =
+        gen && typeof gen.range === "number" ? gen.range : undefined;
+      return {
+        ...p,
+        range: handcrafted?.range ?? genRange,
+        placement:
+          handcrafted?.mode === "place" ||
+          (gen?.kind === "place" && gen.who === "self"),
+        implemented:
+          !!handcrafted ||
+          p.type === "active" ||
+          (p.type === "reactive" &&
+            (HANDCRAFTED_REACTIVE_POWERS.has(p.name) ||
+              [
+                "add-defense",
+                "fixed-defense",
+                "reduce-damage",
+                "reroll-defense",
+                "reroll-attack",
+                "reroll-opponent",
+                "bodyguard",
+                "counter-push",
+                "prevent-move",
+              ].includes(parsedReactive.get(p.name)?.kind))),
+      };
+    }),
   };
 }
 
@@ -2677,6 +3121,12 @@ function attacks(state, actor, previous) {
   for (const id of [101, 102, 103])
     if (previous?.kind !== "borrowed" && actor.grantedAttacks?.[id])
       entries.push([id, grantedAttacks[id]]);
+  if (
+    previous?.kind !== "borrowed" &&
+    !actor.extraAttacks?.[105] &&
+    getMission().grantedAttack(state, actor)
+  )
+    entries.push([105, grantedAttacks[105]]);
   if (previous?.kind !== "borrowed")
     for (const [id, attack] of Object.entries(actor.extraAttacks || {}))
       entries.push([Number(id), attack]);
@@ -2695,7 +3145,9 @@ function attacks(state, actor, previous) {
     const origin = attackOrigin(state, actor, index, attack);
     const types = rules.types || [attack.type];
     const trick =
-      (actor.trickShot && attack.name === "Arrow Shot") || rules.ignoreSight;
+      (actor.trickShot && attack.name === "Arrow Shot") ||
+      rules.ignoreSight ||
+      !!actor.tacticIgnoreSight;
     const options = targets
       .filter((target) => {
         if (target.id === attack.borrowedFrom) return false;
@@ -2706,7 +3158,9 @@ function attacks(state, actor, previous) {
         if (previous?.kind === "flurry" && target.id !== previous.target)
           return false;
         if (
+          !actor.tacticIgnoreStealth &&
           (power(target, "Stealth") ||
+            cardRules.parseCharacterRules(face(target)).keywords.stealth ||
             isPower(target, "Goddess of Storms") ||
             (isPower(target, "Invisible in Shadow") &&
               state.terrain.some(
@@ -2806,19 +3260,32 @@ function attacks(state, actor, previous) {
 
 const limitedExtracts = ["Power Core", "Senator", "Spellbook"];
 function canHoldExtract(state, actor, token) {
+  if (
+    token.role !== "extract" ||
+    isPower(actor, "Wild Rage") ||
+    isPower(actor, "Savagery Protocols") ||
+    isPower(actor, "Assassin") ||
+    (token.name === "Senator" && isPower(actor, "Tiny Superhero")) ||
+    (actor.slug !== "doctor-voodoo" && hasDaniel(state, actor)) ||
+    actor.psychosis ||
+    isPower(actor, "Berserker Wrath")
+  )
+    return false;
+  const m = getMission();
+  const limit = m.maxHold(state, token);
+  if (limit < Infinity) {
+    const current = (state.objectives || []).filter(
+      (o) =>
+        o.holder === actor.id &&
+        (m.isSourceCrisis(state.mission?.extract) ? o.spawned : o.role === "extract"),
+    );
+    if (current.length >= limit) return false;
+  }
   return (
-    token.role === "extract" &&
-    !isPower(actor, "Wild Rage") &&
-    !isPower(actor, "Savagery Protocols") &&
-    !isPower(actor, "Assassin") &&
-    !(token.name === "Senator" && isPower(actor, "Tiny Superhero")) &&
-    !(actor.slug !== "doctor-voodoo" && hasDaniel(state, actor)) &&
-    !actor.psychosis &&
-    !isPower(actor, "Berserker Wrath") &&
-    (!limitedExtracts.includes(token.name) ||
-      !state.objectives.some(
-        (o) => o.holder === actor.id && o.name === token.name,
-      ))
+    !limitedExtracts.includes(token.name) ||
+    !state.objectives.some(
+      (o) => o.holder === actor.id && o.name === token.name,
+    )
   );
 }
 function interactRange(fighter) {
@@ -2831,25 +3298,58 @@ function interactRange(fighter) {
 
 function powers(state, actor) {
   return (face(actor).superPowers || []).flatMap((card) => {
-    const base = activePowers[card.name];
+    if (card.type !== "active") return [];
+    const base = activePowers[card.name] || genericPowerSettings(actor, card);
     const settings = base?.flareLimit
       ? { ...base, enemy: actor.flares || 0, terrain: actor.flares || 0 }
       : base;
+    if (!settings) return [];
     const spendable = availablePower(state, actor) - rootTax(actor);
+    const rawCost = settings.generic
+      ? settings.generic.cost || 0
+      : settings.variableCost
+        ? 1
+        : Number(card.powerCost) || 0;
     const cost =
-      (settings?.variableCost ? 1 : Number(card.powerCost)) +
+      rawCost +
       rootTax(actor) +
-      (settings?.escalatingCost
+      (settings.escalatingCost
         ? (state.usedPowers || []).filter((name) => name === card.name).length
         : 0);
     if (
-      card.type !== "active" ||
-      !settings ||
       availablePower(state, actor) < cost ||
       (settings.action && state.actionsLeft < 1) ||
       (!settings.repeat && state.usedPowers?.includes(card.name))
     )
       return [];
+    if (settings.effect === "generic-transform" && (actor.form || 0) === settings.targetForm)
+      return [];
+    if (
+      settings.effect === "generic-heal-self" &&
+      !(actor.damage > 0 || (settings.removeCondition && actor.conditions?.length))
+    )
+      return [];
+    if (
+      (settings.effect === "generic-condition-aoe" ||
+        settings.effect === "generic-damage-aoe") &&
+      !state.fighters.some(
+        (f) =>
+          f.side !== actor.side &&
+          usable(f) &&
+          within(rangeOrigin(actor), f, settings.range),
+      )
+    )
+      return [];
+    if (settings.effect === "generic-gain-power" && (actor.power || 0) >= 10)
+      return [];
+    if (settings.effect === "generic-shake" && !actor.conditions?.length)
+      return [];
+    if (settings.effect === "generic-extra-attack") {
+      const avail = attacks(state, actor).filter(
+        (a) => !settings.zeroCostOnly || a.cost === 0,
+      );
+      if (!avail.length) return [];
+    }
     const targets = [];
     if (settings.mode === "target") {
       if (settings.effect === "submit") {
@@ -2888,12 +3388,62 @@ function powers(state, actor) {
             ally.side === actor.side &&
             usable(ally) &&
             within(actor, ally, settings.range) &&
+            getMission().canTransfer(state, token) &&
             canHoldExtract(state, actor, token)
           )
             targets.push({
               value: token.id,
               label: ally.name + " · " + token.name,
             });
+        }
+      } else if (settings.effect === "generic-steal-objective") {
+        for (const token of state.objectives) {
+          const holder = token.holder && fighter(state, token.holder);
+          if (
+            holder &&
+            holder.id !== actor.id &&
+            (settings.from === "ally"
+              ? holder.side === actor.side
+              : holder.side !== actor.side) &&
+            usable(holder) &&
+            within(actor, holder, settings.range) &&
+            getMission().canTransfer(state, token) &&
+            canHoldExtract(state, actor, token)
+          )
+            targets.push({
+              value: token.id,
+              label: holder.name + " · " + token.name,
+            });
+        }
+      } else if (settings.effect === "generic-drop-objective") {
+        for (const token of state.objectives) {
+          const holder = token.holder && fighter(state, token.holder);
+          if (
+            holder &&
+            holder.side !== actor.side &&
+            usable(holder) &&
+            within(actor, holder, settings.range)
+          )
+            targets.push({
+              value: token.id,
+              label: holder.name + " · " + token.name,
+            });
+        }
+      } else if (settings.effect === "generic-give-objective") {
+        const held = state.objectives.find(
+          (o) => o.holder === actor.id && getMission().canTransfer(state, o),
+        );
+        if (held) {
+          for (const ally of state.fighters) {
+            if (
+              ally.side === actor.side &&
+              ally.id !== actor.id &&
+              usable(ally) &&
+              within(actor, ally, settings.range) &&
+              canHoldExtract(state, ally, held)
+            )
+              targets.push({ value: ally.id, label: ally.name });
+          }
         }
       } else if (settings.effect === "purge") {
         if ((actor.samples ?? 1) > 0)
@@ -2913,6 +3463,16 @@ function powers(state, actor) {
               (f.side !== actor.side ||
                 (f.id === actor.id && !settings.self) ||
                 state.fieldLeaderMoves?.includes(f.id))) ||
+            (settings.generic && settings.any && !settings.self && f.id === actor.id) ||
+            (settings.any &&
+              settings.sizeLimit &&
+              (["push", "throw"].includes(settings.effect)
+                ? displacementSize(f)
+                : f.size) > settings.sizeLimit) ||
+            (settings.effect === "generic-heal-target" &&
+              !(f.damage > 0 || (settings.removeCondition && f.conditions?.length))) ||
+            (settings.effect === "generic-gain-power-target" && (f.power || 0) >= 10) ||
+            (settings.effect === "generic-drain-power" && !(f.power > 0)) ||
             (!settings.any &&
               !settings.ally &&
               (f.side === actor.side ||
@@ -2943,7 +3503,9 @@ function powers(state, actor) {
                 (f.side !== actor.side && mindShielded(f)) ||
                 (settings.effect === "push" &&
                   (f.phasing === "density" ||
-                    (f.side !== actor.side && isPower(f, "Organic Steel"))))))
+                    (f.side !== actor.side &&
+                      (isPower(f, "Organic Steel") ||
+                        cardRules.parseCharacterRules(face(f)).innates.unpushable))))))
           )
             continue;
           targets.push({
@@ -3045,6 +3607,18 @@ const xavierSchool = "Xavier's School for Gifted Youngsters";
 function spend(state, model, amount, superpower = true) {
   model.power -= amount;
   const side = model.side;
+  if (superpower && amount >= 1) {
+    const leadRule = activeLeadershipRules(state, side);
+    if (
+      leadRule?.hooks?.powerRefundOnSpend &&
+      !state.leadershipUses?.[side]?.includes("gen-refund:" + model.id)
+    ) {
+      (state.leadershipUses ||= { p1: [], p2: [] })[side].push(
+        "gen-refund:" + model.id,
+      );
+      gain(model, leadRule.hooks.powerRefundOnSpend);
+    }
+  }
   if (
     !superpower ||
     amount < 1 ||
@@ -3143,7 +3717,7 @@ function usePower(state, actor, selected, action, random) {
       actor.weightTraining = true;
       return;
     case "Friday AI":
-      actor.nextDice = (actor.nextDice || 0) + 2;
+      actor.stokeFlames = (actor.stokeFlames || 0) + 2;
       return;
     case "Change Size": {
       const form = actor.form ? 0 : 1;
@@ -3274,6 +3848,97 @@ function usePower(state, actor, selected, action, random) {
       }
       return;
   }
+  if (selected.effect === "generic-power") return;
+  if (selected.effect === "generic-gain-power") {
+    gain(actor, selected.amount || 1);
+    return;
+  }
+  if (selected.effect === "generic-heal-self") {
+    if (selected.amount > 0) heal(state, actor, selected.amount);
+    if (selected.removeCondition && actor.conditions?.length)
+      actor.conditions.shift();
+    return;
+  }
+  if (selected.effect === "generic-condition-aoe") {
+    const conds = selected.conditions || (selected.condition ? [selected.condition] : []);
+    for (const enemy of state.fighters.filter(
+      (f) =>
+        f.side !== actor.side &&
+        usable(f) &&
+        within(rangeOrigin(actor), f, selected.range),
+    )) {
+      for (const c of conds) condition(enemy, c);
+      if (selected.damage > 0) damage(state, enemy, selected.damage, actor);
+      if (selected.powerDrain > 0)
+        enemy.power = Math.max(0, (enemy.power || 0) - selected.powerDrain);
+    }
+    return;
+  }
+  if (selected.effect === "generic-damage-aoe") {
+    for (const enemy of state.fighters.filter(
+      (f) =>
+        f.side !== actor.side &&
+        usable(f) &&
+        within(rangeOrigin(actor), f, selected.range),
+    )) {
+      damage(state, enemy, selected.amount || 1, actor);
+      if (selected.powerDrain > 0)
+        enemy.power = Math.max(0, (enemy.power || 0) - selected.powerDrain);
+    }
+    return;
+  }
+  if (selected.effect === "generic-transform") {
+    if (details[actor.slug]?.secondStatCard) {
+      const form = selected.targetForm;
+      state.effects.push({
+        type: "transform",
+        side: actor.side,
+        mover: actor.id,
+        mode: "place",
+        form,
+        range: 1,
+        required: true,
+        model: transformModel(actor, form),
+        name: actor.name,
+        reference: { x: actor.x, y: actor.y, radius: actor.radius },
+      });
+    }
+    return;
+  }
+  if (selected.effect === "generic-boost-attack") {
+    if (selected.fullAction) {
+      actor.stokeFlames = (actor.stokeFlames || 0) + (selected.dice || 0);
+    } else if (selected.dice > 0) {
+      actor.nextDice = (actor.nextDice || 0) + selected.dice;
+    }
+    if (selected.alsoDefense) {
+      actor.tacticDefenseDice =
+        (actor.tacticDefenseDice || 0) + (selected.dice || 0);
+    }
+    if (selected.ignoreSight) actor.tacticIgnoreSight = true;
+    if (selected.ignoreCover) actor.tacticIgnoreCover = true;
+    return;
+  }
+  if (selected.effect === "generic-shake") {
+    if (actor.conditions?.length) actor.conditions.shift();
+    return;
+  }
+  if (selected.effect === "generic-reroll-attack") {
+    actor.genericAttackRerolls = Math.max(
+      actor.genericAttackRerolls || 0,
+      selected.count || 2,
+    );
+    return;
+  }
+  if (selected.effect === "generic-extra-attack") {
+    state.effects.push({
+      type: "granted-attack",
+      side: actor.side,
+      source: actor.id,
+      ...(selected.zeroCostOnly ? { zeroCostOnly: true } : {}),
+    });
+    return;
+  }
   if (selected.mode === "place" || selected.mode === "advance") {
     Object.assign(actor, { x: action.x, y: action.y });
     return;
@@ -3330,6 +3995,70 @@ function usePower(state, actor, selected, action, random) {
   if (selected.chainIncinerate && target) condition(target, "incinerate");
   if (selected.oncePerRound)
     (state.roundUses ||= []).push(selected.value + ":" + action.target);
+  if (selected.effect === "generic-heal-target") {
+    if (selected.amount > 0) heal(state, target, selected.amount);
+    if (selected.removeCondition && target.conditions?.length)
+      target.conditions.shift();
+    return;
+  }
+  if (selected.effect === "generic-gain-power-target") {
+    gain(target, selected.amount || 1);
+    return;
+  }
+  if (selected.effect === "generic-condition-target") {
+    const conds = selected.conditions || (selected.condition ? [selected.condition] : []);
+    for (const c of conds) condition(target, c);
+    if (selected.damage > 0) damage(state, target, selected.damage, actor);
+    if (selected.powerDrain > 0)
+      target.power = Math.max(0, (target.power || 0) - selected.powerDrain);
+    return;
+  }
+  if (selected.effect === "generic-damage-target") {
+    damage(state, target, selected.amount || 1, actor);
+    if (selected.powerDrain > 0)
+      target.power = Math.max(0, (target.power || 0) - selected.powerDrain);
+    return;
+  }
+  if (selected.effect === "generic-drain-power") {
+    target.power = Math.max(0, (target.power || 0) - (selected.amount || 1));
+    return;
+  }
+  if (selected.effect === "generic-boost-enemy") {
+    (state.markedEnemies ||= []).push({
+      target: target.id,
+      side: actor.side,
+      dice: selected.dice || 1,
+    });
+    return;
+  }
+  if (selected.effect === "generic-steal-objective") {
+    const token = state.objectives.find((o) => o.id === action.target);
+    if (token) {
+      token.holder = actor.id;
+      delete token.x;
+      delete token.y;
+    }
+    return;
+  }
+  if (selected.effect === "generic-drop-objective") {
+    const token = state.objectives.find((o) => o.id === action.target);
+    if (token?.holder) {
+      const holder = fighter(state, token.holder);
+      if (holder) dropObjectives(state, holder, token.id);
+    }
+    return;
+  }
+  if (selected.effect === "generic-give-objective") {
+    const token = state.objectives.find(
+      (o) => o.holder === actor.id && getMission().canTransfer(state, o),
+    );
+    if (token && target) {
+      token.holder = target.id;
+      delete token.x;
+      delete token.y;
+    }
+    return;
+  }
   if (selected.effect === "soul-barb") {
     const kind =
       action.condition && target.conditions?.includes(action.condition)
@@ -3645,6 +4374,56 @@ function targetReactions(state, actor, target, pending = {}) {
           index: attack.index,
         });
   }
+  for (const rp of cardRules.parseCharacterRules(face(target)).reactivePowers) {
+    if (HANDCRAFTED_REACTIVE_POWERS.has(rp.name)) continue;
+    const cost = (rp.cost || 0) + rootTax(target);
+    if (target.power < cost) continue;
+    if (rp.kind === "add-defense" && rp.canSelf !== false) {
+      if (pending.damageType && !rp.types.includes(pending.damageType))
+        continue;
+      if (
+        rp.oncePerTurn &&
+        state.reactionUses?.includes("generic-def:" + target.id + ":" + rp.name)
+      )
+        continue;
+      options.push({
+        value: "generic-def:" + rp.name,
+        label: rp.name + " · +" + rp.dice + " def · " + cost + " Power",
+        cost,
+        dice: rp.dice,
+        powerName: rp.name,
+        oncePerTurn: !!rp.oncePerTurn,
+      });
+    } else if (rp.kind === "fixed-defense") {
+      const inRange = rp.farRange
+        ? !within(actor, target, rp.range || 2)
+        : within(actor, target, rp.range || 2);
+      if (!inRange) continue;
+      options.push({
+        value: "generic-fixed-def:" + rp.name,
+        label: rp.name + " · " + rp.dice + " def · " + cost + " Power",
+        cost,
+        dice: rp.dice,
+        counterDamage: rp.counterDamage || 2,
+        powerName: rp.name,
+      });
+    } else if (
+      rp.kind === "counter-push" &&
+      rp.timing === "targeted" &&
+      rp.targetWho === "attacker" &&
+      within(actor, target, rp.range || 3)
+    ) {
+      options.push({
+        value: "generic-counter-push:" + rp.name,
+        label: rp.name + " · Push · " + cost + " Power",
+        cost,
+        powerName: rp.name,
+        mode: rp.mode || "push",
+        speed: rp.speed || "S",
+        direction: rp.direction && rp.direction !== "any" ? rp.direction : undefined,
+      });
+    }
+  }
   return options;
 }
 function leadership(state, side, title) {
@@ -3654,6 +4433,26 @@ function leadership(state, side, title) {
     state.fighters.some(
       (f) => f.side === side && !f.ko && f.slug === chosen.split(":")[0],
     )
+  );
+}
+function activeLeadershipRules(state, side) {
+  const chosen = state.leaders?.[side];
+  if (!chosen) return null;
+  const colonIdx = chosen.indexOf(":");
+  if (colonIdx === -1) return null;
+  const slug = chosen.slice(0, colonIdx);
+  const title = chosen.slice(colonIdx + 1);
+  for (const hc of HANDCRAFTED_LEADERSHIPS) {
+    if (title.includes(hc)) return null;
+  }
+  const leader = state.fighters.find(
+    (f) => f.side === side && !f.ko && f.slug === slug,
+  );
+  if (!leader) return null;
+  return (
+    cardRules
+      .parseCharacterRules(face(leader))
+      .leaderships.find((l) => l.name === title) || null
   );
 }
 function rawDice(count, random) {
@@ -3690,8 +4489,10 @@ function grantFailurePower(state, recipients) {
 }
 function failurePower(state, roller, rolled) {
   grantFailurePower(state, failureObservers(state, roller, rolled));
+  getMission().onDiceRoll(state, roller, rolled);
 }
 function recordFailure(state, pending, role, roller, rolled) {
+  getMission().onDiceRoll(state, roller, rolled);
   const observers = failureObservers(state, roller, rolled);
   if (!observers.length) return;
   const observed = (pending.failureObservers ||= {});
@@ -3779,7 +4580,7 @@ function modEvent(state, pending, rolled, defense, actor, target, rules) {
     [target, "defense", defense],
   ]) {
     if (rules.lockDefense && role === "defense") continue;
-    if (rules.fixedPool && role === "rolled") continue;
+    if ((rules.fixedPool || attackCard(actor, pending.index)?.noModify) && role === "rolled") continue;
     const eligible = values
       .map((die, i) => (die !== "failure" ? i : -1))
       .filter((i) => i >= 0);
@@ -4370,6 +5171,26 @@ function modEvent(state, pending, rolled, defense, actor, target, rules) {
         false,
       ],
       [
+        role === "rolled" && model.genericAttackRerolls,
+        "generic-atk-reroll",
+        "Attack Reroll",
+        model.genericAttackRerolls,
+        false,
+      ],
+      (() => {
+        const leadRule = activeLeadershipRules(state, model.side);
+        const count = leadRule?.hooks?.rerollPerTurn || 0;
+        const useKey = model.id + ":lead-reroll";
+        return [
+          count > 0 && !state.reactionUses?.includes(useKey),
+          "generic-lead-reroll",
+          leadRule?.name || "Leadership Reroll",
+          count,
+          false,
+          useKey,
+        ];
+      })(),
+      [
         role === "rolled" && pending.reroll,
         "follow-up",
         "Reroll the extra attack",
@@ -4397,6 +5218,125 @@ function modEvent(state, pending, rolled, defense, actor, target, rules) {
           ...(exact && { exact: true }),
         });
       if (option) return option;
+    }
+    const missionEligible = values
+      .map((d, i) => (d !== "failure" ? i : -1))
+      .filter((i) => i >= 0);
+    const mDefRerolls =
+      role === "defense" ? getMission().defenseRerolls(state, target) : 0;
+    if (mDefRerolls > 0 && missionEligible.length) {
+      const option = candidate("mission-def-reroll", target.side, {
+        label: "Crisis Defense Reroll",
+        dice: defense,
+        max: mDefRerolls,
+        kind: "reroll",
+        cost: 0,
+        payer: target.id,
+        role: "defense",
+        eligible: missionEligible,
+      });
+      if (option) return option;
+    }
+    const mAtkRerolls =
+      role === "rolled" ? getMission().attackRerolls(state, actor, target) : 0;
+    if (mAtkRerolls > 0 && missionEligible.length) {
+      const option = candidate("mission-atk-reroll", actor.side, {
+        label: "Spotlight Reroll",
+        dice: rolled,
+        max: mAtkRerolls,
+        kind: "reroll",
+        cost: 0,
+        payer: actor.id,
+        role: "rolled",
+        eligible: missionEligible,
+        missionAtkReroll: true,
+      });
+      if (option) return option;
+    }
+    if (role === "defense" && target.tacticDefenseRerolls && missionEligible.length) {
+      const option = candidate("tactic-def-reroll", target.side, {
+        label: "Tactic Defense Reroll",
+        dice: defense,
+        max: Math.min(target.tacticDefenseRerolls, missionEligible.length),
+        kind: "reroll",
+        cost: 0,
+        payer: target.id,
+        role: "defense",
+        eligible: missionEligible,
+      });
+      if (option) return option;
+    }
+    if (role === "rolled" && !rules.fixedPool && reactiveAllowed(target, actor, state)) {
+      for (const rp of cardRules.parseCharacterRules(face(actor)).reactivePowers) {
+        if (
+          rp.kind !== "reroll-attack" ||
+          rp.allyRange != null ||
+          HANDCRAFTED_REACTIVE_POWERS.has(rp.name)
+        )
+          continue;
+        const cost = (rp.cost || 0) + rootTax(actor);
+        const eligible = rolled
+          .map((d, i) => (d !== "failure" || rp.includeFailures ? i : -1))
+          .filter((i) => i >= 0);
+        if (!eligible.length || actor.power < cost) continue;
+        const option = candidate("generic-reroll-atk:" + rp.name, actor.side, {
+          label: rp.name,
+          dice: rolled,
+          max: Math.min(rp.count || 1, eligible.length),
+          kind: "reroll",
+          cost,
+          payer: actor.id,
+          role: "rolled",
+          eligible,
+        });
+        if (option) return option;
+      }
+    }
+    if (role === "rolled" && !rules.fixedPool) {
+      for (const reactor of state.fighters.filter(
+        (f) =>
+          f.side === target.side &&
+          usable(f) &&
+          reactiveAllowed(actor, f, state),
+      )) {
+        for (const rp of cardRules.parseCharacterRules(face(reactor))
+          .reactivePowers) {
+          if (
+            rp.kind !== "reroll-opponent" ||
+            rp.roll !== "attack" ||
+            HANDCRAFTED_REACTIVE_POWERS.has(rp.name)
+          )
+            continue;
+          const cost = (rp.cost || 0) + rootTax(reactor);
+          const useKey = reactor.id + ":" + rp.name;
+          if (
+            reactor.power < cost ||
+            !within(actor, reactor, rp.range || 3) ||
+            (rp.oncePerTurn && state.reactionUses?.includes(useKey))
+          )
+            continue;
+          const eligible = rolled
+            .map((d, i) => (d !== "failure" ? i : -1))
+            .filter((i) => i >= 0);
+          if (!eligible.length) continue;
+          const option = candidate(
+            "generic-reroll-opp:" + reactor.id + ":" + rp.name,
+            reactor.side,
+            {
+              label: rp.name + " · " + reactor.name,
+              dice: rolled,
+              max: Math.min(rp.count || 1, eligible.length),
+              kind: "reroll",
+              cost,
+              payer: reactor.id,
+              role: "rolled",
+              eligible,
+              ...(rp.oncePerTurn ? { usage: useKey } : {}),
+            },
+          );
+          if (option) return option;
+        }
+      }
     }
   }
   if (!rules.lockDefense && reactiveAllowed(actor, target, state)) {
@@ -4440,13 +5380,39 @@ function modEvent(state, pending, rolled, defense, actor, target, rules) {
       });
       if (option) return option;
     }
+    for (const rp of cardRules.parseCharacterRules(face(target)).reactivePowers) {
+      if (
+        rp.kind !== "reroll-defense" ||
+        HANDCRAFTED_REACTIVE_POWERS.has(rp.name)
+      )
+        continue;
+      const cost = (rp.cost || 0) + rootTax(target);
+      const eligible = defense
+        .map((d, i) => (d !== "failure" ? i : -1))
+        .filter((i) => i >= 0);
+      if (!eligible.length || target.power < cost) continue;
+      const option = candidate("generic-reroll-def:" + rp.name, target.side, {
+        label: rp.name,
+        dice: defense,
+        max: Math.min(rp.count || 1, eligible.length),
+        kind: "reroll",
+        cost,
+        payer: target.id,
+        role: "defense",
+        eligible,
+      });
+      if (option) return option;
+    }
   }
   const cover =
     !rules.lockDefense &&
+    !rules.ignoreCover &&
+    !actor.tacticIgnoreCover &&
     !(
       pending.reviewed?.includes("wetworks-rolled") && within(actor, target, 3)
     ) &&
     !rules.ignoreSight &&
+    !actor.tacticIgnoreSight &&
     !(
       actor.trickShot && attackCard(actor, pending.index).name === "Arrow Shot"
     ) &&
@@ -4462,7 +5428,9 @@ function modEvent(state, pending, rolled, defense, actor, target, rules) {
       target,
       state.terrain,
     ).cover ||
-      grantedCover(state, target));
+      grantedCover(state, target) ||
+      getMission().hasCover(state, actor, target) ||
+      cardRules.parseCharacterRules(face(target)).innates.cover);
   if (cover) {
     const eligible = defense
       .map((d, i) => (!["failure", "block"].includes(d) ? i : -1))
@@ -4659,6 +5627,7 @@ function applyModifier(state, event, action, random) {
             !leadershipRerolls.includes(event.id),
           );
         if (event.usage) (state.reactionUses ||= []).push(event.usage);
+        if (event.missionAtkReroll) getMission().useAttackReroll(state, payer);
         if (event.leadershipUse)
           (state.leadershipUses ||= { p1: [], p2: [] })[payer.side].push(
             event.leadershipUse,
@@ -4868,9 +5837,10 @@ function resolve(state, pending, block, random) {
     : 0;
   const attackCount =
     Number(attack.strength) +
-    (rules.fixedPool
+    (rules.fixedPool || attack.noAddDice
       ? 0
       : grantedDice +
+        getMission().attackBonusDice(state, actor, target) +
         (pending.crushDice || 0) +
         (actor.momentumReady ? 3 : 0) +
         (pending.diceBonus || 0) +
@@ -4893,6 +5863,9 @@ function resolve(state, pending, block, random) {
         (rules.woundDice ? actor.damage || 0 : 0) +
         (actor.herb ? 1 : 0) +
         (actor.nextDice || 0) +
+        (state.markedEnemies || [])
+          .filter((m) => m.side === actor.side && m.target === target.id)
+          .reduce((sum, m) => sum + (m.dice || 0), 0) +
         (actor.weightTraining ? target.size || 0 : 0) +
         (rules.dupeDice && nearDuplicates(state, actor, target)
           ? rules.dupeDice
@@ -4977,6 +5950,16 @@ function resolve(state, pending, block, random) {
           ? 0
           : (pending.block ? 2 : 0) +
             (pending.defenseBonus || 0) +
+            (target.tacticDefenseDice || 0) +
+            (!HARDCODED_DEFENSE_BONUS.some((p) => isPower(target, p))
+              ? (() => {
+                  const db = cardRules.parseCharacterRules(face(target)).innates
+                    .defenseBonus;
+                  if (!db) return 0;
+                  const dtype = pending.defenseType || pending.damageType;
+                  return (db.all || 0) + (db[dtype] || 0);
+                })()
+              : 0) +
             (target.selfDiscovery ? 3 : 0) +
             (hasDaniel(state, target) && target.slug === "doctor-voodoo"
               ? 2
@@ -5156,6 +6139,39 @@ function resolve(state, pending, block, random) {
         ],
       };
   }
+  if (incoming > 0 && reactiveAllowed(actor, target, state)) {
+    for (const rp of cardRules.parseCharacterRules(face(target)).reactivePowers) {
+      if (
+        rp.kind !== "reduce-damage" ||
+        HANDCRAFTED_REACTIVE_POWERS.has(rp.name)
+      )
+        continue;
+      const id = "generic-reduce:" + rp.name;
+      if (pending.reviewed?.includes(id)) continue;
+      const maxRed = Math.min(
+        rp.amount || 1,
+        Math.max(0, incoming - (pending.reduction || 0) - (rp.min || 0)),
+      );
+      const cost = (rp.cost || 0) + rootTax(target);
+      if (maxRed > 0 && target.power >= cost)
+        return {
+          suspended: true,
+          events: [
+            {
+              type: "modify-dice",
+              kind: "reduce",
+              id,
+              label: rp.name,
+              side: target.side,
+              cost,
+              payer: target.id,
+              max: maxRed,
+              resume: { ...pending, moved: true, rolls: { rolled, defense } },
+            },
+          ],
+        };
+    }
+  }
   const reduced = pending.reduction || 0;
   const dreamers = state.fighters.filter(
     (f) =>
@@ -5194,8 +6210,15 @@ function resolve(state, pending, block, random) {
   if (rules.extra === "reality") (actor.realityTargets ||= []).push(target.id);
   for (const [test, ...values] of rules.before || [])
     if (matches(test)) values.forEach((name) => condition(target, name));
-  if (rules.drain && wilds) {
-    const lost = Math.min(target.power, rules.drain === "wild" ? 1 : wilds);
+  if (rules.drain && (typeof rules.drain === "number" || wilds)) {
+    const lost = Math.min(
+      target.power,
+      typeof rules.drain === "number"
+        ? rules.drain
+        : rules.drain === "wild"
+          ? 1
+          : wilds,
+    );
     target.power -= lost;
     if (rules.drain === "sap") gain(actor, lost);
   }
@@ -5269,13 +6292,19 @@ function resolve(state, pending, block, random) {
   if (pending.prowess && !dealt && usable(actor) && usable(target))
     damage(state, actor, 2, target);
   if (rules.healOnDamage && dealt && usable(actor))
-    heal(state, actor, rules.healOnDamage);
+    heal(
+      state,
+      actor,
+      rules.healPerDamage ? rules.healOnDamage * dealt : rules.healOnDamage,
+    );
 
   if (rules.afterDrain && wilds)
     target.power = Math.max(0, target.power - wilds);
   if (rules.backlash && rolled.includes("critical")) damage(state, actor, 2);
   for (const [test, ...values] of rules.conditions || [])
     if (matches(test, dealt)) values.forEach((name) => condition(target, name));
+  for (const [test, ...values] of rules.selfConditions || [])
+    if (matches(test, dealt)) values.forEach((name) => condition(actor, name));
   for (const [rule, kind] of [
     [rules.cleanse, "cleanse"],
     [rules.salve, "salve"],
@@ -5534,7 +6563,7 @@ function resolve(state, pending, block, random) {
         });
     }
   }
-  if (rules.explosive && wilds) {
+  if (rules.explosive && matches(rules.explosiveOn || "wild")) {
     for (const f of state.fighters.filter(
       (f) => f.id !== actor.id && usable(f) && within(actor, f, 2),
     )) {
@@ -5702,6 +6731,19 @@ function resolve(state, pending, block, random) {
         moves: effects,
       });
     else events.unshift(...effects);
+  } else if (
+    usable(actor) &&
+    rules.flurry &&
+    !pending.extra &&
+    usable(target) &&
+    matches(rules.flurryOn || "wild")
+  ) {
+    events.push({
+      type: "flurry-attack",
+      name: "Flurry",
+      side: actor.side,
+      target: target.id,
+    });
   }
   if (
     pending.quickDraw != null &&
@@ -5741,13 +6783,13 @@ function resolve(state, pending, block, random) {
     (actor.form || 0) !== rules.transformTo[0]
   ) {
     const form = rules.transformTo[0];
-    if (form === 1) dropCivilians(state, actor);
     events.push({
       type: "transform",
       side: actor.side,
       mover: actor.id,
       mode: "place",
       form,
+      dropCivilians: form === 1,
       range: 1,
       required: rules.transformTo[1],
       model: transformModel(actor, form),
@@ -5799,6 +6841,60 @@ function resolve(state, pending, block, random) {
       target: actor.id,
       cost: 2 + rootTax(target),
     });
+  if (usable(target) && usable(actor) && reactiveAllowed(actor, target, state)) {
+    for (const rp of cardRules.parseCharacterRules(face(target)).reactivePowers) {
+      if (
+        rp.kind !== "counter-push" ||
+        rp.timing !== "after-attack" ||
+        HANDCRAFTED_REACTIVE_POWERS.has(rp.name)
+      )
+        continue;
+      const cost = (rp.cost || 0) + rootTax(target);
+      if (
+        target.power < cost ||
+        !within(actor, target, rp.range || 3) ||
+        (rp.noDamageOnly && dealt > 0)
+      )
+        continue;
+      events.push({
+        type: "generic-counter-push",
+        side: target.side,
+        source: target.id,
+        target: actor.id,
+        cost,
+        powerName: rp.name,
+        mode: rp.mode || "push",
+        speed: rp.speed || "S",
+        direction:
+          rp.direction && rp.direction !== "any" ? rp.direction : undefined,
+        condition: rp.condition || null,
+      });
+    }
+  }
+  {
+    const atkLead = activeLeadershipRules(state, actor.side);
+    if (atkLead) {
+      const used = (state.leadershipUses ||= { p1: [], p2: [] })[actor.side];
+      if (
+        dealt > 0 &&
+        atkLead.hooks?.powerOnDamage &&
+        usable(actor) &&
+        !used.includes("gen-dmg:" + actor.id)
+      ) {
+        used.push("gen-dmg:" + actor.id);
+        gain(actor, atkLead.hooks.powerOnDamage);
+      }
+      if (
+        rolled.includes("critical") &&
+        atkLead.hooks?.powerOnCrit &&
+        usable(actor) &&
+        !used.includes("gen-crit:" + actor.id)
+      ) {
+        used.push("gen-crit:" + actor.id);
+        gain(actor, atkLead.hooks.powerOnCrit);
+      }
+    }
+  }
   if (
     dealt &&
     leadership(state, actor.side, "X-Men Blue") &&
@@ -5835,7 +6931,7 @@ function resolve(state, pending, block, random) {
         ? rolled.filter((die) => die === "failure").length
         : rules.conditionTrigger === "each-wild"
           ? wilds
-          : Number(wilds > 0);
+          : Number(matches(rules.conditionTrigger || "wild", dealt));
     for (let i = 0; i < choices; i++)
       events.push({
         type: "choose-condition",
@@ -5957,6 +7053,11 @@ module.exports = {
   damage,
   resolveNicePunch,
   dropObjectives,
+  dropCivilians,
+  HANDCRAFTED_REACTIVE_POWERS,
+  HANDCRAFTED_LEADERSHIPS,
+  activeLeadershipRules,
+  rangeOf,
   status,
   attacks,
   powers,

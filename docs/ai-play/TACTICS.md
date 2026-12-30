@@ -1,6 +1,6 @@
 # AI player tactics
 
-Version 1.6 — based on four matches (see `matches/`): `2026-11-14-avengers-vs-cabal` (Cabal 19:9), `2026-11-14-match2-avengers-vs-cabal` (Cabal 16:9), `2026-11-14-match3-avengers-vs-cabal` (Avengers 17:11), `2026-11-14-match4-xmen-vs-brotherhood` (X-Men 19:10).
+Version 1.7 — based on six matches (see `matches/`), the last one reviewed move by move by the rollout search: `2026-11-14-avengers-vs-cabal` (Cabal 19:9), `2026-11-14-match2-avengers-vs-cabal` (Cabal 16:9), `2026-11-14-match3-avengers-vs-cabal` (Avengers 17:11), `2026-11-14-match4-xmen-vs-brotherhood` (X-Men 19:10).
 
 Match 3 confirmed sections 2a, 2b and 6: both players planned fighter → objective at deployment, cheap fighters held objectives, holders retreated with their Spellbooks — and the side that did it better scored 4–5 VP every round. A rule is added here only when the engine log confirms it, not a model's opinion.
 
@@ -82,6 +82,13 @@ How to assign:
 - So an M fighter on a 35 mm base reaches an objective ≤ 8.57" away (centre-to-centre) with 1 Advance, and ≤ 14.95" with 2 Advances in one activation. An L fighter: ≤ 10.8" and ≤ 19.4".
 - Match 2 example: Crossbones started 12.65" from a console — 2 Advances, first turn. He made one (to 8,12) and ended the activation, although a second Advance led to 5.25,16, within Range 1 of the console. That most likely cost 1 VP in the very first round.
 - `objectiveDistance` in the state gives this estimate for the active fighter.
+
+### Lessons confirmed by the search review (match 6)
+
+The rollout search replayed all 196 decisions of match 6. The most frequent clear errors of both players:
+- **A holder ends its activation standing still with actions left.** An Extract objective scores wherever the holder stands, so the holder should walk onto a Secure objective (its own or a contested one) and score twice. Shadowcat (R2, R3), Colossus (R2) and Quicksilver (R1) all ended idle next to a better square; each cost about 1–2 VP.
+- **Optional moves are skipped.** Quicksilver twice skipped an optional `displace` (Speedster, a free move) that would have improved his position. A free move is almost never worse than staying.
+- **Unused activation powers.** Cyclops ended without Field Leader, Quicksilver without Speedster. Before `end`, scan `actions` for powers and tactic cards.
 
 ## 5. Whom to attack
 

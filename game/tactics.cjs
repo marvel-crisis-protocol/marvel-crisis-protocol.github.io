@@ -1,10 +1,65 @@
 const { pool } = require("./catalog.cjs");
 const combat = require("./combat.cjs");
+const cardRules = require("./card-rules.cjs");
 const {
   within,
   distanceToTerrain,
   range: rangeInches,
 } = require("./geometry.cjs");
+
+const HANDCRAFTED_TACTICS = new Set([
+  "battle-plan",
+  "battle-bound",
+  "going-all-out",
+  "reposition",
+  "survival",
+  "stark-armory",
+  "repulsor-refraction",
+  "helios-laser-bombardment",
+  "till-the-end-of-the-line-ca10",
+  "go-get-em-tiger",
+  "glory-of-ultron",
+  "i-am-a-baron-after-all",
+  "illicit-tech",
+  "well-laid-plans-ca10",
+  "heavy-firepower-ca10",
+  "children-of-the-atom",
+  "first-class",
+  "headmistress",
+  "journey-through-limbo",
+  "patch-up-cp143",
+  "to-me-my-x-men",
+  "xaviers-dream",
+  "pardon-me-sugah",
+  "indomitable",
+  "hold-still",
+  "asteroid-m",
+  "the-books-of-truth",
+  "the-pawns-go-first",
+  "genetic-superiority",
+  "pyrotechnics",
+  "no-more-mutants",
+  "do-you-know-who-i-am",
+  "magnetic-refraction",
+  "sacrifice-ca10",
+]);
+
+function tacticAffiliation(card) {
+  if (!card || !card.affiliation) return null;
+  return typeof card.affiliation === "string"
+    ? card.affiliation
+    : card.affiliation.name || null;
+}
+
+function matchesCharacterReq(f, req) {
+  const card = pool.characters[f.slug];
+  if (!card) return false;
+  if (req.includes("|")) {
+    const [reqSlug, reqAe] = req.split("|");
+    return f.slug === reqSlug || card.alterEgo === reqAe;
+  }
+  return f.slug === req || card.alterEgo === req;
+}
 
 const name = (id) => pool.tactics[id].name;
 const holdStillAttack = require("./catalog.cjs").grantedAttacks[104];
@@ -126,6 +181,168 @@ function activationOptions(state, fighter) {
       cost: 1 + hammerTax(state, fighter),
     });
   result.push(...tournamentOptions(state, fighter));
+  result.push(...genericOptions(state, fighter));
+  return result;
+}
+
+function genericOptions(state, fighter) {
+  const side = fighter.side;
+  const own = living(state, side);
+  const foes = enemies(state, side);
+  const result = [];
+  for (const id of state.squads[side]?.tactics || []) {
+    if (HANDCRAFTED_TACTICS.has(id) || !available(state, side, id)) continue;
+    const card = pool.tactics[id];
+    if (!card) continue;
+    const rule = cardRules.parseTacticRule(card);
+    const aff = rule.affiliation || tacticAffiliation(card);
+    if (aff && state.squads[side]?.affiliation !== aff) continue;
+    if (
+      rule.requiredCharacters.length &&
+      !rule.requiredCharacters.every((req) =>
+        own.some((f) => matchesCharacterReq(f, req)),
+      )
+    )
+      continue;
+    if (rule.isAction && state.actionsLeft < 1) continue;
+    const baseCost = rule.cost || 0;
+    if (!canSpend(state, fighter, baseCost)) continue;
+
+    let choiceList = null;
+    let blocked = false;
+    for (const eff of rule.effects) {
+      if (eff.kind === "throw") {
+        const range = eff.range || 2;
+        const size = eff.size || 4;
+        if (eff.throwKind === "terrain") {
+          const pieces = state.terrain
+            .filter(
+              (p) =>
+                p.size <= size &&
+                distanceToTerrain(fighter, p) <= rangeInches[range] + 1e-8,
+            )
+            .map((p) => [p.id, p.name]);
+          if (!pieces.length) {
+            blocked = true;
+            break;
+          }
+          choiceList ||= pieces;
+        } else {
+          const targets = foes
+            .filter((f) => f.size <= size && within(fighter, f, range))
+            .map((f) => [f.id, f.name]);
+          if (!targets.length) {
+            blocked = true;
+            break;
+          }
+          choiceList ||= targets;
+        }
+      } else if (eff.kind === "damage" || eff.kind === "condition") {
+        const range = eff.range || 3;
+        const inRange = foes.filter((f) => within(fighter, f, range));
+        if (!inRange.length) {
+          blocked = true;
+          break;
+        }
+        if (eff.target !== "all-enemies") {
+          choiceList ||= inRange.map((f) => [f.id, f.name]);
+        }
+      } else if (eff.kind === "heal") {
+        const range = eff.range || 3;
+        if (eff.target === "ally") {
+          const damaged = own
+            .filter((f) => f.damage > 0 && within(fighter, f, range))
+            .map((f) => [f.id, f.name]);
+          if (!damaged.length) {
+            blocked = true;
+            break;
+          }
+          choiceList ||= damaged;
+        } else if (
+          eff.target === "self" &&
+          rule.effects.length === 1 &&
+          !(fighter.damage > 0)
+        ) {
+          blocked = true;
+          break;
+        }
+      } else if (eff.kind === "drain-power") {
+        const range = eff.range || 3;
+        const inRange = foes.filter(
+          (f) => f.power > 0 && within(fighter, f, range),
+        );
+        if (!inRange.length) {
+          blocked = true;
+          break;
+        }
+        if (eff.target !== "all-enemies") {
+          choiceList ||= inRange.map((f) => [f.id, f.name]);
+        }
+      } else if (eff.kind === "granted-attack") {
+        const atk = eff.attack;
+        if (atk) {
+          const r = combat.rangeOf(atk) || 3;
+          if (!foes.some((f) => within(fighter, f, r))) {
+            blocked = true;
+            break;
+          }
+        }
+      } else if (eff.kind === "extra-attack") {
+        const avail = combat
+          .attacks(state, fighter)
+          .filter((a) => !eff.zeroCostOnly || a.cost === 0);
+        if (!avail.length) {
+          blocked = true;
+          break;
+        }
+      } else if (eff.kind === "steal-objective") {
+        const range = eff.range || 2;
+        const stealable = state.objectives.filter((o) => {
+          const holder = o.holder && state.fighters.find((f) => f.id === o.holder);
+          return (
+            holder &&
+            holder.side !== side &&
+            combat.usable(holder) &&
+            within(fighter, holder, range) &&
+            combat.canHoldExtract(state, fighter, o)
+          );
+        });
+        if (!stealable.length) {
+          blocked = true;
+          break;
+        }
+        choiceList ||= stealable.map((o) => [o.id, o.name]);
+      } else if (eff.kind === "move" && eff.mode === "push" && (eff.target === "enemy" || eff.target === "all-enemies")) {
+        const range = eff.range || 3;
+        const inRange = foes.filter((f) => within(fighter, f, range));
+        if (!inRange.length) {
+          blocked = true;
+          break;
+        }
+        if (eff.target !== "all-enemies") {
+          choiceList ||= inRange.map((f) => [f.id, f.name]);
+        }
+      } else if (eff.kind === "move" && eff.target === "ally") {
+        const allies = own
+          .filter((f) => within(fighter, f, 3))
+          .map((f) => [f.id, f.name]);
+        if (!allies.length) {
+          blocked = true;
+          break;
+        }
+        choiceList ||= allies;
+      }
+    }
+    if (blocked) continue;
+    result.push({
+      value: id,
+      label: card.name,
+      cost: baseCost + hammerTax(state, fighter),
+      generic: true,
+      isAction: rule.isAction,
+      ...(choiceList ? { choices: choices(choiceList) } : {}),
+    });
+  }
   return result;
 }
 
@@ -556,6 +773,257 @@ function activate(state, actor, option, action) {
         });
       break;
     }
+    default: {
+      if (!option.generic) break;
+      if (option.isAction) state.actionsLeft = Math.max(0, state.actionsLeft - 1);
+      const card = pool.tactics[option.value];
+      const rule = cardRules.parseTacticRule(card);
+      const chosenFighter = action.choice
+        ? state.fighters.find((f) => f.id === action.choice)
+        : null;
+      const chosenTerrain = action.choice
+        ? state.terrain.find((p) => p.id === action.choice)
+        : null;
+      const own = living(state, actor.side);
+      const foes = enemies(state, actor.side);
+      for (const eff of rule.effects) {
+        switch (eff.kind) {
+          case "heal": {
+            const amt =
+              eff.amount === "all"
+                ? 99
+                : eff.amount === "variable"
+                  ? Math.max(1, state.round || 1)
+                  : Number(eff.amount) || 1;
+            if (eff.target === "all-allies") {
+              for (const f of own.filter(
+                (a) => !eff.range || within(actor, a, eff.range),
+              ))
+                combat.heal(state, f, amt);
+            } else if (eff.target === "ally" && chosenFighter) {
+              combat.heal(state, chosenFighter, amt);
+            } else {
+              combat.heal(state, actor, amt);
+            }
+            break;
+          }
+          case "remove-conditions": {
+            const clear = (f) => {
+              if (!f?.conditions?.length) return;
+              if (eff.count === "all") f.conditions = [];
+              else f.conditions.splice(0, Number(eff.count) || 1);
+            };
+            if (eff.target === "all-allies") {
+              for (const f of own) clear(f);
+            } else if (eff.target === "ally" && chosenFighter) {
+              clear(chosenFighter);
+            } else {
+              clear(actor);
+            }
+            break;
+          }
+          case "gain-power": {
+            const amt = Number(eff.amount) || 1;
+            if (eff.target === "all-allies") {
+              for (const f of own) combat.gain(f, amt);
+            } else if (eff.target === "ally" && chosenFighter) {
+              combat.gain(chosenFighter, amt);
+            } else {
+              combat.gain(actor, amt);
+            }
+            break;
+          }
+          case "add-dice": {
+            const amt = Number(eff.amount) || 0;
+            if (amt <= 0) break;
+            if (eff.roll === "defense") {
+              actor.tacticDefenseDice = (actor.tacticDefenseDice || 0) + amt;
+            } else {
+              actor.nextDice = (actor.nextDice || 0) + amt;
+            }
+            break;
+          }
+          case "buff": {
+            if (eff.ignoreStealth) actor.tacticIgnoreStealth = true;
+            if (eff.ignoreSight) actor.tacticIgnoreSight = true;
+            if (eff.ignoreCover) actor.tacticIgnoreCover = true;
+            break;
+          }
+          case "drain-power": {
+            const amt = Number(eff.amount) || 2;
+            const range = eff.range || 3;
+            if (eff.target === "all-enemies") {
+              for (const foe of foes.filter((f) => within(actor, f, range)))
+                foe.power = Math.max(0, (foe.power || 0) - amt);
+            } else if (chosenFighter) {
+              chosenFighter.power = Math.max(
+                0,
+                (chosenFighter.power || 0) - amt,
+              );
+            }
+            break;
+          }
+          case "granted-attack": {
+            if (eff.attack) {
+              (actor.extraAttacks ||= {})[201] = { ...eff.attack };
+              state.effects.push({
+                type: "granted-attack",
+                side: actor.side,
+                source: actor.id,
+                index: 201,
+              });
+            }
+            break;
+          }
+          case "extra-attack": {
+            state.effects.push({
+              type: "granted-attack",
+              side: actor.side,
+              source: actor.id,
+              ...(eff.zeroCostOnly ? { zeroCostOnly: true } : {}),
+            });
+            break;
+          }
+          case "steal-objective": {
+            const token = state.objectives.find((o) => o.id === action.choice);
+            if (token && combat.canHoldExtract(state, actor, token)) {
+              token.holder = actor.id;
+              delete token.x;
+              delete token.y;
+            }
+            break;
+          }
+          case "reactivate": {
+            const spent = own.find(
+              (f) => f.activated && f.id !== actor.id && within(actor, f, 3),
+            );
+            if (spent) spent.activated = false;
+            else actor.nextDice = (actor.nextDice || 0) + 1;
+            break;
+          }
+          case "reroll": {
+            const amt = eff.amount === "all" ? 10 : Number(eff.amount) || 1;
+            if (eff.roll === "defense" || eff.roll === "any") {
+              actor.tacticDefenseRerolls = Math.max(
+                actor.tacticDefenseRerolls || 0,
+                amt,
+              );
+            }
+            if (eff.roll === "attack" || eff.roll === "any") {
+              actor.baronRerolls = Math.max(actor.baronRerolls || 0, amt);
+            }
+            break;
+          }
+          case "reduce-damage": {
+            actor.tacticReduceDamage = {
+              amount: eff.amount === "all" ? 99 : Number(eff.amount) || 1,
+              min: eff.min || 0,
+            };
+            break;
+          }
+          case "throw": {
+            if (chosenTerrain) {
+              state.effects.push({
+                type: "throw-terrain",
+                side: actor.side,
+                piece: chosenTerrain.id,
+                source: actor.id,
+                name: chosenTerrain.name,
+                speed: eff.speed || "S",
+              });
+            } else if (chosenFighter) {
+              state.effects.push({
+                type: "displace",
+                side: actor.side,
+                mover: chosenFighter.id,
+                name: chosenFighter.name,
+                source: actor.id,
+                mode: "throw",
+                cause: "tactic",
+                speed: eff.speed || "S",
+                required: false,
+              });
+            }
+            break;
+          }
+          case "move": {
+            if (eff.mode === "push") {
+              const range = eff.range || 3;
+              const pushed =
+                eff.target === "all-enemies"
+                  ? foes.filter((f) => within(actor, f, range))
+                  : chosenFighter
+                    ? [chosenFighter]
+                    : [];
+              for (const m of pushed) {
+                state.effects.push({
+                  type: "displace",
+                  side: actor.side,
+                  mover: m.id,
+                  name: m.name + " · " + option.label,
+                  source: actor.id,
+                  mode: "push",
+                  cause: "tactic",
+                  speed: eff.speed || "S",
+                  ...(eff.direction && eff.direction !== "any"
+                    ? { direction: eff.direction }
+                    : {}),
+                  required: false,
+                  reference: { x: actor.x, y: actor.y, radius: actor.radius },
+                });
+              }
+              break;
+            }
+            const movers =
+              eff.target === "all-allies"
+                ? own.filter((f) => within(actor, f, 3))
+                : eff.target === "ally" && chosenFighter
+                  ? [chosenFighter]
+                  : [actor];
+            for (const m of movers) {
+              state.effects.push({
+                type: "displace",
+                side: actor.side,
+                mover: m.id,
+                name: m.name + " · " + option.label,
+                source: actor.id,
+                mode: eff.mode === "place" ? "place" : "advance",
+                cause: "tactic",
+                speed: eff.speed || m.speed || "S",
+                range: eff.range || 2,
+                required: false,
+                reference: { x: m.x, y: m.y, radius: m.radius },
+              });
+            }
+            break;
+          }
+          case "damage": {
+            const amt = Number(eff.amount) || 1;
+            const range = eff.range || 3;
+            if (eff.target === "all-enemies") {
+              for (const foe of foes.filter((f) => within(actor, f, range)))
+                combat.damage(state, foe, amt, actor);
+            } else if (chosenFighter) {
+              combat.damage(state, chosenFighter, amt, actor);
+            }
+            break;
+          }
+          case "condition": {
+            const range = eff.range || 3;
+            if (eff.target === "all-enemies") {
+              for (const foe of foes.filter((f) => within(actor, f, range)))
+                combat.condition(foe, eff.condition);
+            } else if (chosenFighter) {
+              combat.condition(chosenFighter, eff.condition);
+            }
+            break;
+          }
+          default:
+            break;
+        }
+      }
+      break;
+    }
   }
   queueRefund(state, actor.side, paid);
 }
@@ -808,8 +1276,11 @@ function resetTurn(state) {
 }
 
 module.exports = {
+  HANDCRAFTED_TACTICS,
+  tacticAffiliation,
   activationOptions,
   activate,
+  play: activate,
   phaseEffects,
   phaseChoices,
   playPhase,

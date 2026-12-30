@@ -1,0 +1,99 @@
+{
+ "tuned": {
+  "score": 1,
+  "projected": 0.67,
+  "projectedLate": 0,
+  "health": 0.125,
+  "dazed": -0.125,
+  "injured": -0.067,
+  "ko": -0.33,
+  "power": 0.0125,
+  "distance": -0.01,
+  "exposed": 0,
+  "danger": -0.3,
+  "holderDanger": -0.5
+ },
+ "method": "grid",
+ "report": {
+  "base": {
+   "danger": -0.15,
+   "holderDanger": -0.5
+  },
+  "table": [
+   {
+    "danger": -0.3,
+    "holderDanger": -0.5,
+    "wins": 15.5,
+    "games": 24,
+    "margin": 1.08,
+    "unfinished": 1
+   },
+   {
+    "danger": -0.05,
+    "holderDanger": -0.2,
+    "wins": 14,
+    "games": 24,
+    "margin": 0.79,
+    "unfinished": 0
+   },
+   {
+    "danger": -0.15,
+    "holderDanger": -1,
+    "wins": 13,
+    "games": 24,
+    "margin": -0.17,
+    "unfinished": 0
+   },
+   {
+    "danger": -0.3,
+    "holderDanger": -0.2,
+    "wins": 12,
+    "games": 24,
+    "margin": 1.29,
+    "unfinished": 2
+   },
+   {
+    "danger": -0.15,
+    "holderDanger": -0.2,
+    "wins": 11.5,
+    "games": 24,
+    "margin": 1,
+    "unfinished": 1
+   },
+   {
+    "danger": -0.3,
+    "holderDanger": -1,
+    "wins": 11.5,
+    "games": 24,
+    "margin": -0.25,
+    "unfinished": 1
+   },
+   {
+    "danger": -0.05,
+    "holderDanger": -1,
+    "wins": 8,
+    "games": 24,
+    "margin": -1.54,
+    "unfinished": 0
+   },
+   {
+    "danger": -0.05,
+    "holderDanger": -0.5,
+    "wins": 7.5,
+    "games": 24,
+    "margin": -1.33,
+    "unfinished": 1
+   }
+  ],
+  "confirm": {
+   "danger": -0.3,
+   "holderDanger": -0.5,
+   "wins": 14,
+   "games": 24,
+   "margin": 1.75,
+   "unfinished": 0
+  },
+  "accepted": true
+ },
+ "fittedAt": "2026-11-15T14:58:33.078Z"
+}

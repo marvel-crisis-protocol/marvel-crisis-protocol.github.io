@@ -9,6 +9,7 @@ PORT=<port> node scripts/ai-player.cjs brief   <side>                  # roster,
 PORT=<port> node scripts/ai-player.cjs wait    <side> 100              # wait for your decision (up to 100 s); returns state and actions
 PORT=<port> node scripts/ai-player.cjs state   <side>                  # current state without waiting
 PORT=<port> node scripts/ai-player.cjs scout   <side>                  # enemy profiles: HP, defenses, attacks, conditions they inflict, role
+PORT=<port> node scripts/ai-player.cjs advise  <side>                 # ask the rollout search for the 3 best moves now (1–3 s)
 PORT=<port> node scripts/ai-player.cjs card    <side> <slug>           # stat card: attacks and superpowers
 PORT=<port> node scripts/ai-player.cjs mission <side>                  # chosen crises: rules and VP scoring
 PORT=<port> node scripts/ai-player.cjs reach   <side> <type> [fighter|power] [x,y]   # legal points; with x,y — the closest to that target
@@ -18,6 +19,7 @@ PORT=<port> node scripts/ai-player.cjs act     <side> '<JSON>' '<short reason>' 
 - Deployment alternates: after each of your `deploy` commands, call `wait` again.
 - Interact and Active superpowers do not spend actions (Interact costs 1 Power), except superpowers whose text starts with "Action:". So `power` can appear in actions even with `actionsLeft: 0`.
 - Use **only** actions listed in `actions`. Take `type` and `value` from there.
+- **Do not move to attack a target that is already in range.** Before an `advance` meant to reach a target, look at `actions[].attacks[].targets`: if the target is listed there, attack now — the move wastes an action (two attacks, or a costlier attack, are worth more). Move first only to reach a target that is not listed, or to stay on an objective you would otherwise leave.
 - Before `advance` / `climb` / `deploy` / a moving superpower, get a point with `reach … x,y` and send one of the `best` points.
   Example: `reach p1 advance 18,18` → `act p1 '{"type":"advance","x":15.5,"y":12}' 'moving to the Power Core'`.
   Deployment: `reach p1 deploy p1:hulk 18,6` → `act p1 '{"type":"deploy","fighter":"p1:hulk","x":18,"y":6}' '...'`.
@@ -29,6 +31,16 @@ PORT=<port> node scripts/ai-player.cjs act     <side> '<JSON>' '<short reason>' 
 - `scoringNow`: which objectives would score for you or the enemy if Cleanup happened now. Your main compass.
 - `objectiveDistance` (active fighter only): distance to each free objective and how many Advances it takes to reach Range 1.
 - `underThreat`: which enemies can reach each of your fighters (their Advance + longest attack) and whether they have already activated this round.
+
+### Consulting the search (`advise`)
+
+`advise` plays every candidate move out to the end of the enemy's reply with a simple bot and returns the 3 best moves, each with `vsBest`: expected VP compared with the best move (0 = best, −1 = one VP worse).
+
+- Each move has `expect` — what the search sees after it: `vpNextCleanup` (your VP minus the enemy's from the next Cleanup), `dazedSwing` and `danger`. `ifYouEndNow` gives the same for ending the activation, when that is not in the top 3. **Read `expect` before overruling**: if the suggested move has a higher `vpNextCleanup` than staying, it is not a retreat, whatever it looks like.
+- **Carried objectives move with the carrier.** A fighter holding an Extract token (Hammer, Spellbook, Core…) keeps scoring it wherever it goes; leaving a Secure point loses only that point.
+- Use it for decisions that matter: which fighter to activate, the main action of an activation, risky reactions. It is not needed for trivial prompts.
+- It is advice, not an order. The bot is myopic (it looks only to the end of the enemy's reply) and does not know your plan. If you overrule it, say why in `why`.
+- The returned `action` can be sent to `act` as it is.
 
 ### Command formats (common mistakes from earlier matches)
 
@@ -47,6 +59,8 @@ PORT=<port> node scripts/ai-player.cjs act     <side> '<JSON>' '<short reason>' 
 | Superpower with a target | `{"type":"power","value":"<name>","target":"<id from the power's targets>"}`, then resolve any `displace` it creates |
 | Activate a fighter | `{"type":"activate","value":"<fighter id>"}` — only on your turn, when `activate` is in actions |
 | Interact | `{"type":"interact","value":"<value from actions[].interacts>"}` — copy the value exactly (e.g. `freedom|secure:…`) |
+| Drop an objective — point | `reach <side> drop-objective <x,y>` gives legal points |
+| Beam attack (range `B…`), e.g. Optic Devastation | `angle` is required; aim with `atan2(dy,dx)` from the attacker to the target |
 | Reduce damage | `{"type":"modify-dice","id":"<id>","amount":1}` |
 | Drop an objective | `{"type":"drop-objective","x":..,"y":..}` — within Range 2 (3") of its position |
 | Moving superpower | first `reach <side> power "<name>" x,y`, then `{"type":"power","value":"<name>","x":..,"y":..}` |

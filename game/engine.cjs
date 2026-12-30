@@ -2,9 +2,24 @@ const { randomInt, randomUUID } = require("node:crypto");
 const { pool, objectives } = require("./catalog.cjs");
 const geometry = require("./geometry.cjs");
 const combat = require("./combat.cjs");
+const cardRules = require("./card-rules.cjs");
 const mission = require("./mission.cjs");
 const tactics = require("./tactics.cjs");
 const log = require("./log.cjs");
+
+const HARDCODED_POWER_PHASE_POWERS = [
+  "Psionic of the Highest Order",
+  "Omega Level Multi-Versal Entity",
+  "Inner Rage",
+  "Incredible Psychic Potential",
+  "Chosen of the Vishanti",
+  "Keeper of the Eye of Agamotto",
+  "Gamma Transfusion",
+  "Techno-Organic Virus Suppression",
+  "Telepathic Cloak",
+  "Psionic Nexus",
+  "Latent Psychic Potential",
+];
 
 const sides = ["p1", "p2"];
 const other = (side) => (side === "p1" ? "p2" : "p1");
@@ -38,7 +53,6 @@ function roster(input) {
   for (const [field, catalog] of Object.entries({
     characters: pool.characters,
     tactics: pool.tactics,
-    crises: pool.crises,
   })) {
     expect(
       unique(input[field]) &&
@@ -50,8 +64,18 @@ function roster(input) {
     );
   }
   expect(
-    input.crises.filter((id) => pool.crises[id].type === "Secure").length === 5,
-    "A roster needs five Secure and five Extraction crises.",
+    unique(input.crises) &&
+      (input.crises.length === 6 || input.crises.length === 10) &&
+      input.crises.every((id) => Object.hasOwn(pool.crises, id)),
+    "A roster must include 6 (3+3) or 10 (5+5) official crises.",
+  );
+  const expectedPerKind = input.crises.length / 2;
+  expect(
+    input.crises.filter((id) => pool.crises[id].type === "Secure").length ===
+      expectedPerKind &&
+      input.crises.filter((id) => pool.crises[id].type === "Extraction")
+        .length === expectedPerKind,
+    "A roster needs either 3 Secure + 3 Extraction or 5 Secure + 5 Extraction crises.",
   );
   expect(
     new Set(
@@ -195,7 +219,7 @@ function ready(state, side) {
 const actorOf = (state) => state.fighters.find((f) => f.id === state.active);
 const selectable = (state, side) =>
   ready(state, side)
-    .filter((f) => f.id !== state.active)
+    .filter((f) => f.id !== state.active && f.id !== state.queuedParent)
     .map((f) => ({ type: "activate", value: f.id, label: f.name }));
 
 function makeFighter(side, slug) {
@@ -228,28 +252,45 @@ function beginActivation(state, active, locked = false) {
     fieldLeaderMoves: [],
     interacted: [],
   });
-  if (combat.isPower(active, "Cybernetic Enhancements"))
+  if (combat.isPower(active, "Cybernetic Enhancements") && active.damage > 0) {
     combat.heal(state, active, 1);
+    state.activationLocked = true;
+  }
   if (
     active.conditions?.length &&
     combat.leadership(state, active.side, "Unbreakable Red Line")
-  )
+  ) {
+    state.activationLocked = true;
     (state.effects ||= []).unshift({
       type: "red-line",
       side: active.side,
       target: active.id,
     });
+  }
+  {
+    const leadRule = combat.activeLeadershipRules(state, active.side);
+    if (leadRule?.hooks?.healOnActivation && active.damage > 0) {
+      combat.heal(state, active, leadRule.hooks.healOnActivation);
+      state.activationLocked = true;
+    }
+    if (leadRule?.hooks?.removeConditionOnActivation && active.conditions?.length) {
+      active.conditions.shift();
+      state.activationLocked = true;
+    }
+  }
   log(state, "Activated " + active.name, {
     side: active.side,
     fighter: active.id,
   });
   if (active.slug === "emma-frost") {
     active.formStartedDiamond = active.form === 1;
-    if (active.formStartedDiamond)
+    if (active.formStartedDiamond) {
+      state.activationLocked = true;
       state.effects.push({
         ...transformEvent(active, 0, false),
         losePower: true,
       });
+    }
   }
   if (
     active.slug === "captain-marvel-cosmic-avenger" &&
@@ -381,6 +422,28 @@ function movementProtection(state, effect) {
       power: "Indomitable",
       tactic: "indomitable",
     });
+  }
+  if (source.side !== mover.side && combat.reactiveAllowed(source, mover, state)) {
+    for (const rp of cardRules.parseCharacterRules(combat.face(mover))
+      .reactivePowers) {
+      if (
+        rp.kind !== "prevent-move" ||
+        rp.canSelf === false ||
+        combat.HANDCRAFTED_REACTIVE_POWERS.has(rp.name) ||
+        !rp.modes?.includes(effect.mode)
+      )
+        continue;
+      const pCost = (rp.cost || 0) + tax(mover);
+      if (mover.power >= pCost) {
+        options.push({
+          value: "generic-prevent:" + mover.id + ":" + rp.name,
+          label: rp.name + " · " + pCost + " Power",
+          protector: mover.id,
+          cost: pCost,
+          power: rp.name,
+        });
+      }
+    }
   }
   if (!options.length) return null;
   return {
@@ -601,6 +664,20 @@ function targetingReactions(state, pending) {
       combat.usable(f) &&
       combat.reactiveAllowed(attacker, f, state),
   )) {
+    const pymCost = 1 + Number(ally.conditions?.includes("root") || false);
+    if (
+      ally.id === defender.id &&
+      !ally.form &&
+      ally.power >= pymCost &&
+      combat.isPower(ally, "Pym Particle Control")
+    )
+      reactions.push({
+        value: "pym:" + ally.id,
+        key: "pym:" + ally.id,
+        label: "Pym Particle Control · " + pymCost + " Power",
+        cost: pymCost,
+        reactor: ally.id,
+      });
     const cost = 2 + Number(ally.conditions?.includes("root") || false);
     if (ally.power < cost) continue;
     if (
@@ -705,20 +782,6 @@ function targetingReactions(state, pending) {
         cost,
         reactor: ally.id,
       });
-    const pymCost = 1 + Number(ally.conditions?.includes("root") || false);
-    if (
-      ally.id === defender.id &&
-      !ally.form &&
-      ally.power >= pymCost &&
-      combat.isPower(ally, "Pym Particle Control")
-    )
-      reactions.push({
-        value: "pym:" + ally.id,
-        key: "pym:" + ally.id,
-        label: "Pym Particle Control · " + pymCost + " Power",
-        cost: pymCost,
-        reactor: ally.id,
-      });
     const windsCost = 3 + Number(ally.conditions?.includes("root") || false);
     if (
       ally.id === defender.id &&
@@ -820,6 +883,70 @@ function targetingReactions(state, pending) {
         cost,
         reactor: ally.id,
       });
+  }
+  for (const ally of state.fighters.filter(
+    (f) =>
+      f.side === defender.side &&
+      f.id !== defender.id &&
+      combat.usable(f) &&
+      combat.reactiveAllowed(attacker, f, state),
+  )) {
+    for (const rp of cardRules.parseCharacterRules(combat.face(ally))
+      .reactivePowers) {
+      if (combat.HANDCRAFTED_REACTIVE_POWERS.has(rp.name)) continue;
+      if (rp.kind === "bodyguard" && !pending.redirected) {
+        const bgCost = (rp.cost || 0) + combat.rootTax(ally);
+        if (
+          ally.power >= bgCost &&
+          geometry.within(ally, defender, rp.range || 2)
+        ) {
+          reactions.push({
+            value: "too-dangerous:" + ally.id,
+            key: "generic-bodyguard:" + rp.name + ":" + ally.id,
+            label: rp.name + " · " + ally.name + " · " + bgCost + " Power",
+            cost: bgCost,
+            reactor: ally.id,
+          });
+        }
+      } else if (rp.kind === "add-defense" && rp.allyRange != null) {
+        if (pending.damageType && !rp.types.includes(pending.damageType))
+          continue;
+        const adCost = (rp.cost || 0) + combat.rootTax(ally);
+        const adKey = "generic-ally-def:" + ally.id + ":" + rp.name;
+        if (
+          ally.power >= adCost &&
+          geometry.within(ally, defender, rp.allyRange) &&
+          (!rp.oncePerTurn || !state.reactionUses?.includes(adKey))
+        ) {
+          reactions.push({
+            value: adKey,
+            key: adKey,
+            label:
+              rp.name +
+              " · " +
+              ally.name +
+              " · +" +
+              rp.dice +
+              " def · " +
+              adCost +
+              " Power",
+            cost: adCost,
+            dice: rp.dice,
+            reactor: ally.id,
+            powerName: rp.name,
+            oncePerTurn: !!rp.oncePerTurn,
+          });
+        }
+      }
+    }
+  }
+  for (const helper of mission.shelterHelpers(state, defender)) {
+    reactions.push({
+      value: "shelter:" + helper.id,
+      key: "shelter:" + defender.id,
+      label: "Safe Shelter · " + helper.name + " · 1 Power (+1 def)",
+      cost: 1,
+    });
   }
   return reactions.filter((option) => !pending.reacted?.includes(option.key));
 }
@@ -1106,6 +1233,14 @@ function currentEffect(state, side) {
         },
         skip,
       ];
+    if (effect.type === "generic-counter-push")
+      return [
+        {
+          type: "generic-counter-push",
+          label: effect.powerName + " · " + effect.cost + " Power",
+        },
+        skip,
+      ];
     if (effect.type === "red-line") {
       const target = state.fighters.find((f) => f.id === effect.target);
       return [
@@ -1334,22 +1469,36 @@ function currentEffect(state, side) {
             .filter(
               (a) =>
                 (effect.index == null || a.index === effect.index) &&
-                (!effect.indices || effect.indices.includes(a.index)),
+                (!effect.indices || effect.indices.includes(a.index)) &&
+                (!effect.zeroCostOnly || a.cost === 0),
             )
         : [];
       return attacks.length ? [{ type: "attack", attacks }] : [skip];
     }
     if (effect.type === "granted-move") {
+      const moveLimit = mission.moveActionLimit(state, actor);
       return combat.usable(actor) &&
-        !(
-          state.moves &&
-          mission.held(state, actor).some((o) => o.name === "Senator")
-        )
+        !(moveLimit != null && (state.moves || 0) >= moveLimit)
         ? [
             { type: "granted-move", climbsOnAdvance: effect.climbsOnAdvance },
             skip,
           ]
         : [skip];
+    }
+    if (effect.type === "guest-push") {
+      return [
+        {
+          type: "guest-push",
+          options: effect.targets.map((id) => {
+            const obj = state.objectives.find((o) => o.id === id);
+            return {
+              value: id,
+              label:
+                "Unexpected Guests · toward " + (obj?.code || obj?.name || id),
+            };
+          }),
+        },
+      ];
     }
     if (effect.type === "throw-terrain") return [{ ...effect, mode: "throw" }];
     if (effect.type === "purge") {
@@ -1717,15 +1866,23 @@ function endActivation(state, side, random, applyBleed = true) {
       });
       return;
     }
-    const healing = combat.isPower(actor, "Healing Factor [3]")
-      ? 3
-      : combat.isPower(actor, "Healing Factor [2]")
-        ? 2
-        : combat.isPower(actor, "Healing Factor [1]")
-          ? 1
-          : actor.sugahHealing || 0;
+    const parsedHeal = combat.isPower(actor, "Cybernetic Enhancements")
+      ? 0
+      : cardRules.parseCharacterRules(combat.face(actor)).keywords
+          .healingFactor;
+    const healing = Math.max(
+      parsedHeal,
+      combat.isPower(actor, "Healing Factor [3]")
+        ? 3
+        : combat.isPower(actor, "Healing Factor [2]")
+          ? 2
+          : combat.isPower(actor, "Healing Factor [1]")
+            ? 1
+            : actor.sugahHealing || 0,
+    );
     actor.sugahHealing = 0;
     if (healing && combat.usable(actor)) combat.heal(state, actor, healing);
+    mission.endActivation(state, actor);
     if (
       combat.isPower(actor, "Like Herding Cats") &&
       !state.fighters.some(
@@ -1770,6 +1927,7 @@ function endActivation(state, side, random, applyBleed = true) {
     actor.baronRerolls = 0;
     actor.heavyFirepower = false;
     actor.stokeFlames = 0;
+    actor.nextDice = 0;
     actor.apexDice = 0;
     delete actor.borrowedAttacks;
     actor.momentumReady = false;
@@ -1780,6 +1938,13 @@ function endActivation(state, side, random, applyBleed = true) {
     actor.sugahDice = 0;
     actor.sugahAttack = 0;
     actor.montesiUsed = false;
+    actor.tacticDefenseDice = 0;
+    actor.tacticDefenseRerolls = 0;
+    actor.tacticReduceDamage = null;
+    actor.genericAttackRerolls = 0;
+    actor.tacticIgnoreStealth = false;
+    actor.tacticIgnoreSight = false;
+    actor.tacticIgnoreCover = false;
     log(state, actor.name + " ends activation", {
       side,
       fighter: actor.id,
@@ -1795,6 +1960,7 @@ function endActivation(state, side, random, applyBleed = true) {
   }
   state.partnerOffered = null;
   tactics.resetTurn(state);
+  mission.resetTurn(state);
   state.leadershipUses = { p1: [], p2: [] };
   state.reactionUses = [];
   state.placements = {};
@@ -1907,13 +2073,11 @@ function commandOptions(state, side) {
       (name) => !hexField || !hexFieldConditions.includes(name),
     );
     const attacks = available && !stagger ? combat.attacks(state, actor) : [];
+    const moveLimit = mission.moveActionLimit(state, actor);
     const canMove =
       available &&
       !stagger &&
-      !(
-        state.moves &&
-        mission.held(state, actor).some((o) => o.name === "Senator")
-      );
+      !(moveLimit != null && (state.moves || 0) >= moveLimit);
     const powers = combat
       .powers(state, actor)
       .filter(
@@ -1989,6 +2153,7 @@ function view(state, side, full = false) {
 function beginRound(state) {
   state.phase = "activation";
   state.round += 1;
+  state.markedEnemies = [];
   state.decisionSide = state.priority;
   state.fighters.forEach((fighter) => {
     fighter.activated = false;
@@ -2028,12 +2193,25 @@ function beginRound(state) {
         combat.gain(fighter, 1);
       if (combat.isPower(fighter, "Latent Psychic Potential"))
         combat.gain(fighter, 2);
+      if (
+        !HARDCODED_POWER_PHASE_POWERS.some((p) => combat.isPower(fighter, p))
+      ) {
+        const extra = cardRules.parseCharacterRules(combat.face(fighter))
+          .innates.powerPhaseBonus;
+        if (extra > 0) combat.gain(fighter, extra);
+      }
+      {
+        const leadRule = combat.activeLeadershipRules(state, fighter.side);
+        if (leadRule?.hooks?.powerPhaseBonus) {
+          combat.gain(fighter, leadRule.hooks.powerPhaseBonus);
+        }
+      }
     }
   });
   mission.powerPhase(state);
   state.effects = [
     ...tactics.phaseEffects(state),
-    ...mission.cosmicEffects(state),
+    ...mission.powerPhaseEffects(state),
     ...sides
       .filter((side) =>
         combat.leadership(state, side, "Strength of the New generation"),
@@ -2154,12 +2332,12 @@ function act(state, side, action, random = randomInt) {
       expect(
         unique(tactics) &&
           tactics.length <= 5 &&
-          tactics.every(
-            (id) =>
-              selected.tactics.includes(id) &&
-              (!pool.tactics[id].affiliation ||
-                pool.tactics[id].affiliation.name === affiliation),
-          ),
+          tactics.every((id) => {
+            const aff = require("./tactics.cjs").tacticAffiliation(
+              pool.tactics[id],
+            );
+            return selected.tactics.includes(id) && (!aff || aff === affiliation);
+          }),
         "Choose up to five legal tactics.",
       );
       state.commits[side] = {
@@ -2408,6 +2586,8 @@ function act(state, side, action, random = randomInt) {
           action.damageType,
         );
         if (option.index === 100) actor.montesiUsed = true;
+        if (option.index === 105 && !actor.extraAttacks?.[105])
+          mission.useGrantedAttack(state, actor);
         if (option.name === "Firestorm")
           for (const ally of state.fighters.filter(
             (f) =>
@@ -2688,6 +2868,85 @@ function act(state, side, action, random = randomInt) {
         continueTargeting(state, pending, random);
         break;
       }
+      if (value?.startsWith("shelter:")) {
+        const defender = state.fighters.find((f) => f.id === pending.target);
+        const helper = state.fighters.find(
+          (f) => f.id === value.split(":").slice(1).join(":"),
+        );
+        const bonus = mission.useShelter(state, defender, helper);
+        if (bonus) pending.defenseBonus = (pending.defenseBonus || 0) + bonus;
+        continueTargeting(state, pending, random);
+        break;
+      }
+      if (value?.startsWith("generic-def:")) {
+        const target = state.fighters.find((f) => f.id === pending.target);
+        combat.spend(state, target, chosenReaction.cost);
+        pending.defenseBonus =
+          (pending.defenseBonus || 0) + chosenReaction.dice;
+        if (chosenReaction.oncePerTurn)
+          (state.reactionUses ||= []).push(
+            "generic-def:" + target.id + ":" + chosenReaction.powerName,
+          );
+        log(state, target.name + " uses " + chosenReaction.powerName, {
+          side,
+          fighter: target.id,
+          power: chosenReaction.powerName,
+        });
+        continueTargeting(state, pending, random);
+        break;
+      }
+      if (value?.startsWith("generic-ally-def:")) {
+        const ally = state.fighters.find((f) => f.id === chosenReaction.reactor);
+        combat.spend(state, ally, chosenReaction.cost);
+        pending.defenseBonus =
+          (pending.defenseBonus || 0) + chosenReaction.dice;
+        if (chosenReaction.oncePerTurn)
+          (state.reactionUses ||= []).push(chosenReaction.key);
+        log(state, ally.name + " uses " + chosenReaction.powerName, {
+          side,
+          fighter: ally.id,
+          target: pending.target,
+          power: chosenReaction.powerName,
+        });
+        continueTargeting(state, pending, random);
+        break;
+      }
+      if (value?.startsWith("generic-fixed-def:")) {
+        const target = state.fighters.find((f) => f.id === pending.target);
+        combat.spend(state, target, chosenReaction.cost);
+        pending.prowess = true;
+        log(state, target.name + " uses " + chosenReaction.powerName, {
+          side,
+          fighter: target.id,
+          power: chosenReaction.powerName,
+        });
+        continueTargeting(state, pending, random);
+        break;
+      }
+      if (value?.startsWith("generic-counter-push:")) {
+        const target = state.fighters.find((f) => f.id === pending.target);
+        const attacker = state.fighters.find((f) => f.id === pending.actor);
+        combat.spend(state, target, chosenReaction.cost);
+        state.pendingAttack = null;
+        state.effects.unshift({
+          type: "displace",
+          mode: chosenReaction.mode || "push",
+          speed: chosenReaction.speed || "S",
+          ...(chosenReaction.direction
+            ? { direction: chosenReaction.direction }
+            : {}),
+          side,
+          mover: attacker.id,
+          source: target.id,
+          name: chosenReaction.powerName,
+          required: true,
+          cause: "superpower",
+          reference: { x: target.x, y: target.y, radius: target.radius },
+          afterWinds: pending,
+        });
+        log(state, chosenReaction.powerName, { side, fighter: target.id });
+        break;
+      }
       if (value?.startsWith("sacrifice:")) {
         const defender = state.fighters.find((f) => f.id === pending.target);
         const ally = state.fighters.find(
@@ -2902,6 +3161,33 @@ function act(state, side, action, random = randomInt) {
       state.undo = [];
       combat.counterStrike(state, widow, attacker, random);
       resumeAfterDamage(state, random);
+      break;
+    }
+    case "generic-counter-push": {
+      const effect = state.effects.shift();
+      const source = state.fighters.find((f) => f.id === effect.source);
+      const target = state.fighters.find((f) => f.id === effect.target);
+      if (!combat.usable(source) || !combat.usable(target)) break;
+      combat.spend(state, source, effect.cost);
+      state.undo = [];
+      if (effect.condition) combat.condition(target, effect.condition);
+      const move = combat.moveEvent(
+        {
+          mode: effect.mode || "push",
+          speed: effect.speed || "S",
+          ...(effect.direction ? { direction: effect.direction } : {}),
+          required: true,
+        },
+        source,
+        target,
+        "superpower",
+      );
+      if (move) state.effects.unshift({ ...move, name: effect.powerName });
+      log(state, effect.powerName + " · " + target.name, {
+        side,
+        fighter: source.id,
+        target: target.id,
+      });
       break;
     }
     case "red-line": {
@@ -3132,6 +3418,7 @@ function act(state, side, action, random = randomInt) {
       );
       if (type === "transform") {
         const f = state.fighters.find((item) => item.id === effect.mover);
+        if (effect.dropCivilians) combat.dropCivilians(state, f);
         Object.assign(f, {
           form: effect.form,
           radius: effect.model.radius,
@@ -3163,7 +3450,9 @@ function act(state, side, action, random = randomInt) {
             ? effect.form
               ? effect.model.slug === "emma-frost"
                 ? " · Diamond"
-                : " · Binary"
+                : effect.model.slug === "ant-man"
+                  ? " · Tiny"
+                  : " · Binary"
               : " · Normal"
             : " · placement"),
         { side, point },
@@ -3545,9 +3834,8 @@ function act(state, side, action, random = randomInt) {
     }
     case "glory-choice": {
       const effect = state.effects[0];
-      const target = state.fighters.find(
-        (f) => f.id === effect.remaining.shift(),
-      );
+      const targetId = effect.remaining.shift();
+      const target = state.fighters.find((f) => f.id === targetId);
       if (value === "pay") {
         target.power--;
         effect.paid++;
@@ -3896,6 +4184,13 @@ function act(state, side, action, random = randomInt) {
       });
       break;
     }
+    case "guest-push": {
+      const effect = state.effects.shift();
+      expect(effect.targets.includes(value), "Choose a Secure objective.");
+      const push = mission.resolveGuestPush(state, effect.mover, value);
+      if (push) state.effects.unshift(push);
+      break;
+    }
     case "interact": {
       const actor = actorOf(state);
       const selected = allowed[0].interacts.find((o) => o.value === value);
@@ -3906,45 +4201,14 @@ function act(state, side, action, random = randomInt) {
         "Invalid Interact.",
       );
       checkpoint(state);
-      const freedom = value.startsWith("freedom|");
-      const objective = state.objectives.find(
-        (o) => o.id === (freedom ? value.split("|")[1] : value),
+      const result = mission.resolveInteract(
+        state,
+        actor,
+        { ...selected, target: action.target },
+        random,
       );
-      if (mission.freeInteract(state, actor))
-        (state.firstClassUsed ||= []).push(actor.id);
-      else if (!combat.isPower(actor, "X-Factor Investigations Workforce"))
-        actor.power -= 1;
-      (state.interacted ||= []).push(objective.id);
-      if (freedom) {
-        for (const o of state.objectives.filter((o) => o.freedom === side))
-          delete o.freedom;
-        objective.freedom = side;
-        log(state, actor.name + " · Freedom Force · " + objective.name, {
-          side,
-          fighter: actor.id,
-        });
-      } else if (selected.targets) {
-        const target = state.fighters.find((f) => f.id === action.target);
-        combat.heal(state, target, 1);
-        log(
-          state,
-          actor.name + " · " + objective.name + " heals " + target.name,
-          { side, fighter: actor.id },
-        );
-      } else {
-        objective.holder = actor.id;
-        if (
-          combat.leadership(state, side, "Freedom Force") &&
-          !state.leadershipUses?.[side]?.includes("freedom")
-        ) {
-          combat.gain(actor, 1);
-          (state.leadershipUses ||= { p1: [], p2: [] })[side].push("freedom");
-        }
-        log(state, actor.name + " picks up " + objective.name, {
-          side,
-          fighter: actor.id,
-        });
-      }
+      expect(result?.ok, "Invalid Interact.");
+      if (result.pushed || result.kind === "control") state.undo = [];
       break;
     }
     case "drop-objective": {
@@ -4005,6 +4269,7 @@ function act(state, side, action, random = randomInt) {
       break;
     case "pass":
       tactics.resetTurn(state);
+      mission.resetTurn(state);
       Object.assign(state, {
         active: null,
         activationLocked: false,
@@ -4133,6 +4398,17 @@ function act(state, side, action, random = randomInt) {
       }
     }
   }
+  // Cleanup effects (e.g. The Pawns Go First) resolved: start the next round
+  // before the automatic effects below, so its Cosmic Vault checks resolve.
+  if (
+    state.phase === "activation" &&
+    state.nextRoundPriority &&
+    !state.active &&
+    !state.drops?.length &&
+    !state.effects?.length &&
+    !pendingDecision(state)
+  )
+    nextRound(state, state.nextRoundPriority);
   if (
     state.phase === "activation" &&
     !pendingDecision(state) &&
@@ -4145,6 +4421,7 @@ function act(state, side, action, random = randomInt) {
     [
       "resume-attack",
       "cosmic-check",
+      "spider-infected",
       "failure-power",
       "quick-draw-damage",
       "hurricane-flight",
@@ -4153,6 +4430,12 @@ function act(state, side, action, random = randomInt) {
     state.phase !== "finished"
   ) {
     const effect = state.effects.shift();
+    if (effect.type === "spider-infected") {
+      const mover = state.fighters.find((f) => f.id === effect.mover);
+      const event = mission.resolveSpiderInfected(state, mover, random);
+      if (event) state.effects.unshift(event);
+      continue;
+    }
     if (effect.type === "failure-power") {
       combat.grantFailurePower(state, effect.observers);
       continue;

@@ -4,9 +4,19 @@ import { cardViews } from "./stores/index.js";
 
 const sides = ["p1", "p2"];
 
+function tacticPlayLabel(available) {
+  if (available.payments || available.amount) return "Play · Choose Power";
+  if (available.perTarget > 0)
+    return "Play · " + available.perTarget + " Power/target";
+  if (available.cost > 0) return "Play · " + available.cost + " Power";
+  return "Play · Free";
+}
+
 function TacticOptions({ card, disabled, onCancel, onCommand }) {
   const [choice, setChoice] = useState("");
   const [payments, setPayments] = useState({});
+  const [targets, setTargets] = useState([]);
+  const [amount, setAmount] = useState(() => card.amount?.min ?? 1);
   const option =
     card.choices?.find((item) => item.value === choice) || card.choices?.[0];
   const contributions =
@@ -16,6 +26,14 @@ function TacticOptions({ card, disabled, onCancel, onCommand }) {
         .filter((payer) => payments[payer.id])
         .map((payer) => [payer.id, payments[payer.id]]),
     );
+  const pickedTargets = card.targets
+    ? targets.filter((id) => card.targets.some((item) => item.value === id))
+    : undefined;
+  const invalidAmount =
+    !!card.amount &&
+    (!Number.isInteger(amount) ||
+      amount < card.amount.min ||
+      amount > card.amount.max);
   return (
     <fieldset className="game-options game-tactic-options">
       <legend>{card.label}</legend>
@@ -34,6 +52,35 @@ function TacticOptions({ card, disabled, onCancel, onCommand }) {
           </select>
         </label>
       )}
+      {card.amount && (
+        <label>
+          Power
+          <input
+            type="number"
+            min={card.amount.min}
+            max={card.amount.max}
+            value={amount}
+            onChange={(event) => setAmount(Number(event.target.value))}
+          />
+        </label>
+      )}
+      {card.targets?.map((item) => (
+        <label key={item.value}>
+          <input
+            type="checkbox"
+            checked={pickedTargets.includes(item.value)}
+            onChange={(event) =>
+              setTargets(
+                event.target.checked
+                  ? [...pickedTargets, item.value]
+                  : pickedTargets.filter((id) => id !== item.value),
+              )
+            }
+          />
+          {item.label}
+          {card.perTarget > 0 && " · " + card.perTarget + " Power"}
+        </label>
+      ))}
       {card.payments?.map((payer) => (
         <label key={payer.id}>
           {payer.label} · Power
@@ -55,7 +102,10 @@ function TacticOptions({ card, disabled, onCancel, onCommand }) {
         type="button"
         className="game-primary"
         disabled={
-          disabled || (contributions && !Object.keys(contributions).length)
+          disabled ||
+          (contributions && !Object.keys(contributions).length) ||
+          (pickedTargets && !pickedTargets.length) ||
+          invalidAmount
         }
         onClick={() =>
           onCommand({
@@ -63,6 +113,8 @@ function TacticOptions({ card, disabled, onCancel, onCommand }) {
             value: card.value,
             choice: option?.value,
             payments: contributions,
+            ...(pickedTargets && { targets: pickedTargets }),
+            ...(card.amount && { amount }),
           })
         }
       >
@@ -88,13 +140,13 @@ export function GameTactics({
   const strip = useRef(null);
   const scrollLeft = useRef(0);
   const tabButtons = useRef(null);
-  const hand = state.squads[viewedSide]?.tactics || [];
+  const hand = state.squads?.[viewedSide]?.tactics || [];
   const played = (state.playedTactics?.[viewedSide] || []).filter((id) =>
     hand.includes(id),
   );
   const used = new Set(played);
   const ordered = [...hand.filter((id) => !used.has(id)), ...played];
-  const choices = viewedSide === side ? playable : [];
+  const choices = viewedSide === side ? playable || [] : [];
   const chosen = choices.find((card) => card.value === selected);
   const playedKey = played.join("|");
   useLayoutEffect(() => {
@@ -118,7 +170,8 @@ export function GameTactics({
   }
 
   function choose(option) {
-    if (option.choices || option.payments) setSelected(option.value);
+    if (option.choices || option.payments || option.targets || option.amount)
+      setSelected(option.value);
     else onCommand({ type: "tactic", value: option.value });
   }
 
@@ -205,10 +258,12 @@ export function GameTactics({
                 tabIndex={0}
               >
                 {ordered.map((id) => {
-                  const card = catalog.tactics[id];
+                  const card = catalog.tactics?.[id];
+                  if (!card) return null;
                   const spent = used.has(id);
                   const available =
                     !spent && choices.find((option) => option.value === id);
+                  const cardName = card.name || id;
                   return (
                     <div
                       className="game-tactics-card"
@@ -225,7 +280,7 @@ export function GameTactics({
                         </span>
                         <button
                           type="button"
-                          aria-label={"Expand card: " + card.name}
+                          aria-label={"Expand card: " + cardName}
                           onClick={() =>
                             cardViews.showGame(
                               card,
@@ -245,10 +300,10 @@ export function GameTactics({
                           type="button"
                           className="game-primary game-tactics-play"
                           disabled={busy}
-                          aria-label={"Play: " + card.name}
+                          aria-label={"Play: " + cardName}
                           onClick={() => choose(available)}
                         >
-                          Play · {available.cost} Power
+                          {tacticPlayLabel(available)}
                         </button>
                       )}
                     </div>
@@ -257,7 +312,7 @@ export function GameTactics({
               </div>
             ) : (
               <p className="game-tactics-empty">
-                {state.squads[player]
+                {state.squads?.[player]
                   ? "No tactics in this squad."
                   : "Cards will be revealed after squad selection."}
               </p>

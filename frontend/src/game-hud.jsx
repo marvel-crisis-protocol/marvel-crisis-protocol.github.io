@@ -3,6 +3,10 @@ import { Rule, StatSurface } from "./cards.jsx";
 import { catalog as catalogStore } from "./stores/index.js";
 import { UIIcon } from "./ui-icons.jsx";
 
+// Card data marks a variable cost ("spend X power") as 100.
+const xCost = (cost) =>
+  cost === "X" || cost === "x" || Number(cost) === 100 ? "X" : cost;
+
 const players = ["p1", "p2"];
 const tabList = [
   ["fighter", "Character"],
@@ -10,38 +14,81 @@ const tabList = [
   ["tactics", "Tactics"],
   ["journal", "Log"],
 ];
-const shortName = (name) => name.split(" · ")[0];
+const shortName = (name = "") => String(name).split(" · ")[0];
+const fallbackPolicyShort = {
+  greedy: "Fast",
+  scripted: "Tactical",
+  search: "Strong",
+  "search-long": "Master",
+};
+function policyShortLabel(policyId, botPolicies) {
+  const match = botPolicies?.find((item) => item.id === policyId);
+  if (match?.label) return match.label.split(" (")[0];
+  return fallbackPolicyShort[policyId] || policyId || "";
+}
+function playerModeLabel(state, p, botPolicies) {
+  const controller = state.controllers?.[p];
+  if (controller === "cli") return "CLI";
+  if (controller === "bot") {
+    const tier = policyShortLabel(state.bots?.[p], botPolicies);
+    return tier ? "Bot · " + tier : "Bot";
+  }
+  return "Human";
+}
 
-export function Scoreboard({ state, side, onSide, phase, disabled }) {
+export function Scoreboard({
+  state,
+  side,
+  onSide,
+  phase,
+  disabled,
+  botPolicies,
+}) {
   return (
     <header className="game-scoreboard" aria-label="Match Score">
-      {players.map((p) => (
-        <button
-          key={p}
-          className={"game-score-team " + p}
-          aria-pressed={side === p}
-          aria-label={
-            p.toUpperCase() + " · " + shortName(state.rosters[p].name)
-          }
-          disabled={disabled}
-          onClick={() => onSide(p)}
-        >
-          <span className="game-team-copy">
-            <small>
-              {p.toUpperCase()}
-              <span className="game-player-mode">
-                {" "}
-                · {state.controllers[p] === "cli" ? "CLI" : "Local"}
-              </span>
-            </small>
-            <strong>{shortName(state.rosters[p].name)}</strong>
-          </span>
-          <span className="game-vp">
-            <b>{state.score?.[p] ?? 0}</b>
-            <small>VP</small>
-          </span>
-        </button>
-      ))}
+      {players.map((p) => {
+        const modeLabel = playerModeLabel(state, p, botPolicies);
+        const thinking = state.botThinking === p;
+        return (
+          <button
+            key={p}
+            type="button"
+            className={"game-score-team " + p}
+            data-thinking={thinking ? "true" : undefined}
+            aria-pressed={side === p}
+            aria-label={
+              p.toUpperCase() +
+              " · " +
+              shortName(state.rosters?.[p]?.name || p.toUpperCase()) +
+              " · " +
+              modeLabel +
+              (thinking ? " · Thinking" : "")
+            }
+            disabled={disabled}
+            onClick={() => onSide(p)}
+          >
+            <span className="game-team-copy">
+              <small>
+                {p.toUpperCase()}
+                <span className="game-player-mode"> · {modeLabel}</span>
+                {thinking && (
+                  <span className="game-thinking-indicator" aria-hidden="true">
+                    <i />
+                    Thinking
+                  </span>
+                )}
+              </small>
+              <strong>
+                {shortName(state.rosters?.[p]?.name || p.toUpperCase())}
+              </strong>
+            </span>
+            <span className="game-vp">
+              <b>{state.score?.[p] ?? 0}</b>
+              <small>VP</small>
+            </span>
+          </button>
+        );
+      })}
       <div className="game-score-center">
         <span className="game-eyebrow">
           {state.round ? "Round " + state.round : "Match Setup"}
@@ -130,7 +177,11 @@ export function Vitals({ fighter }) {
         </strong>
         <i
           aria-hidden="true"
-          style={{ "--health": Math.max(0, f.hp / f.maxHp) * 100 + "%" }}
+          style={{
+            "--health":
+              (f.maxHp > 0 ? Math.max(0, Math.min(1, f.hp / f.maxHp)) * 100 : 0) +
+              "%",
+          }}
         />
       </span>
       <span className="game-power" title="Power">
@@ -173,7 +224,11 @@ const FighterCard = React.memo(function FighterCard({ fighter }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [flipped, setFlipped] = useState(false);
-  useEffect(() => setFlipped(false), [fighter.form, fighter.injured]);
+  const [altForm, setAltForm] = useState(false);
+  useEffect(() => {
+    setFlipped(false);
+    setAltForm(false);
+  }, [fighter.slug, fighter.form, fighter.injured]);
   useEffect(() => {
     let live = true;
     catalogStore
@@ -190,22 +245,40 @@ const FighterCard = React.memo(function FighterCard({ fighter }) {
   }, [fighter.slug]);
   if (error) return <p role="status">{error}</p>;
   if (!data) return <p role="status">Loading card…</p>;
-  const form = fighter.form || 0;
-  const card = form === 1 ? data.secondStatCard : data.statCard;
-  const canFlip = !!card?.backSide;
+  const hasSecondForm = !!data.secondStatCard;
+  const activeForm = fighter.form === 1 && hasSecondForm ? 1 : 0;
+  const displayForm =
+    hasSecondForm && altForm ? (activeForm === 1 ? 0 : 1) : activeForm;
+  const card = displayForm === 1 ? data.secondStatCard : data.statCard;
+  if (!card) return <p role="status">Card unavailable.</p>;
+  const canFlip = !!card.backSide;
   const injured = !!fighter.injured && canFlip;
   const showingInjured = canFlip && flipped ? !injured : injured;
   const view = {
-    key: "game:" + fighter.id,
+    key: "game:" + fighter.id + ":" + displayForm,
     slug: fighter.slug,
     detail: data,
-    form,
+    form: displayForm,
     side: showingInjured ? "back" : "front",
   };
   const label = fighter.name;
   const flipLabel = showingInjured
     ? "Show Healthy Side"
     : "Show Injured Side";
+  const formLabel =
+    displayForm === 1 ? "Show Base Form" : "Show Alternate Form";
+  const formButton = hasSecondForm && (
+    <button
+      type="button"
+      className="game-card-icon"
+      style={{ bottom: canFlip ? "2.7rem" : "0.35rem" }}
+      aria-label={formLabel}
+      title={formLabel}
+      onClick={() => setAltForm((value) => !value)}
+    >
+      <UIIcon name="compare" />
+    </button>
+  );
   const flipButton = canFlip && (
     <button
       type="button"
@@ -227,12 +300,13 @@ const FighterCard = React.memo(function FighterCard({ fighter }) {
               <button
                 type="button"
                 className="game-card-icon game-card-open"
-                onClick={() => enlarged.current.showModal()}
+                onClick={() => enlarged.current?.showModal()}
                 aria-label={"Expand card: " + label}
                 title="Expand card"
               >
                 <UIIcon name="search" />
               </button>
+              {formButton}
               {flipButton}
             </>
           }
@@ -241,11 +315,18 @@ const FighterCard = React.memo(function FighterCard({ fighter }) {
       <dialog className="game-full-card" ref={enlarged} aria-label={label}>
         <div className="game-full-card-head">
           <strong>{label}</strong>
-          <button onClick={() => enlarged.current.close()}>Close</button>
+          <button type="button" onClick={() => enlarged.current?.close()}>
+            Close
+          </button>
         </div>
         <StatSurface
           view={{ ...view, key: view.key + ":full" }}
-          cardControls={flipButton}
+          cardControls={
+            <>
+              {formButton}
+              {flipButton}
+            </>
+          }
         />
       </dialog>
     </>
@@ -271,7 +352,8 @@ const powerInfo = {
   },
 };
 
-function keywordRules(name) {
+function keywordRules(name = "") {
+  if (!name) return [];
   const rules = [];
   if (/\b(?:Flight|Wall Crawler)\b/.test(name))
     rules.push("Counts as Size 5 when placing the movement tool for an Advance.");
@@ -297,10 +379,8 @@ function keywordRules(name) {
 function extraAttack(name) {
   const data = window.MCP_GAME_CARD_DATA;
   return [
-    data?.crises?.["the-montesi-formula-found-ca09"],
-    data?.tactics?.["helios-laser-bombardment"],
-    data?.tactics?.["repulsor-refraction"],
-    data?.tactics?.["illicit-tech"],
+    ...Object.values(data?.crises || {}),
+    ...Object.values(data?.tactics || {}),
   ]
     .flatMap((card) => card?.attacks || [])
     .find((attack) => attack.name === name);
@@ -381,13 +461,16 @@ export function FighterPanel({
         <p>Select a portrait on the battlefield or in the squad.</p>
       </div>
     );
-  const known = fighter.attacks.map((attack, index) => ({ ...attack, index }));
-  for (const a of attackOptions)
+  const known = (fighter.attacks || []).map((attack, index) => ({
+    ...attack,
+    index,
+  }));
+  for (const a of attackOptions || [])
     if (!known.some((item) => item.index === a.index)) {
       known.push({
         ...a,
         ...extraAttack(a.name),
-        type: a.types[0],
+        type: a.types?.[0] || "physical",
         powerCost: a.cost,
       });
     }
@@ -404,17 +487,20 @@ export function FighterPanel({
       <div className="game-action-list">
         <h4>Attacks</h4>
         {known.map((a) => {
-          const option = attackOptions.find((item) => item.index === a.index);
+          const option = (attackOptions || []).find(
+            (item) => item.index === a.index,
+          );
+          const attackType = a.type || "physical";
           return (
             <ActionEntry
               key={a.index}
-              type={"attack " + a.type}
-              icon={"badge-attack-" + a.type}
+              type={"attack " + attackType}
+              icon={"badge-attack-" + attackType}
               name={a.name}
               info={[
                 a.range && String(a.range).replace(/^([0-9])/, "R$1"),
-                a.strength && a.strength + " dice",
-                a.powerCost != null && a.powerCost + " Power",
+                a.strength != null && a.strength !== "" && a.strength + " dice",
+                a.powerCost != null && xCost(a.powerCost) + " Power",
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -435,44 +521,52 @@ export function FighterPanel({
           );
         })}
         <h4>Superpowers</h4>
-        {fighter.powers.map((power) => {
-          const option = powers.find((p) => p.value === power.name);
-          const kind = powerInfo[power.type];
-          const range =
+        {(fighter.powers || []).map((power, powerIndex) => {
+          const option = (powers || []).find((p) => p.value === power.name);
+          const kind = powerInfo[power.type] || {
+            label: power.type || "Power",
+            hint: "",
+          };
+          const rawRange =
             option?.range ??
             power.range ??
-            Number(
-              power.body?.match(
-                /(?<!not )\bwithin\s+\|!range\|\s*([1-5])\b/i,
-              )?.[1],
-            );
+            power.body?.match(
+              /(?<!not )\bwithin\s+\|!range\|\s*([1-5])\b/i,
+            )?.[1];
+          const range =
+            Number.isFinite(Number(rawRange)) && Number(rawRange) > 0
+              ? Number(rawRange)
+              : 0;
           const hint = option
             ? "Click to choose a target or use this superpower."
             : power.type === "active"
               ? "Currently unavailable. " + kind.hint
-              : kind?.hint;
+              : kind.hint;
+          const displayCost = option?.variableCost
+            ? "X"
+            : xCost(option?.cost ?? power.powerCost);
           return (
             <ActionEntry
-              key={power.name}
+              key={(power.name || "power") + ":" + powerIndex}
               type="ability"
-              icon={"badge-" + power.type}
+              icon={"badge-" + (power.type || "innate")}
               name={power.name}
               info={
-                power.powerCost == null
+                power.powerCost == null && !option?.variableCost
                   ? ""
-                  : (option?.cost ?? power.powerCost) + " Power"
+                  : displayCost + " Power"
               }
               badge={
                 option
                   ? "Ready"
                   : power.type === "active"
                     ? "Unavailable"
-                    : kind?.label || power.type
+                    : kind.label
               }
               hint={
                 range
-                  ? hint +
-                    " Hold Shift to add movement to range."
+                  ? (hint ? hint + " " : "") +
+                    "Hold Shift to add movement to range."
                   : hint
               }
               rules={power.body ? [power.body] : keywordRules(power.name)}
@@ -546,7 +640,9 @@ export function TeamStrip({
                 }
                 data-acted={f.activated || f.ko || f.dazed}
               >
-                <img src={catalog.characters[f.slug].portrait} alt="" />
+                {catalog.characters?.[f.slug]?.portrait && (
+                  <img src={catalog.characters[f.slug].portrait} alt="" />
+                )}
                 {active === f.id && (
                   <span className="game-portrait-turn" aria-hidden="true">
                     Turn
@@ -562,7 +658,10 @@ export function TeamStrip({
                 )}
                 <i
                   style={{
-                    "--health": Math.max(0, f.hp / f.maxHp) * 100 + "%",
+                    "--health":
+                      (f.maxHp > 0
+                        ? Math.max(0, Math.min(1, f.hp / f.maxHp)) * 100
+                        : 0) + "%",
                   }}
                 />
               </button>

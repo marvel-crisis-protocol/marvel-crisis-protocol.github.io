@@ -289,7 +289,7 @@ function card(slug) {
       ),
       superPowers: (s.superPowers || []).map(
         (p) =>
-          `${p.name} [${p.type}${p.powerCost && p.powerCost !== "0" ? ", cost " + p.powerCost : ""}] ${strip(p.body)}`,
+          `${p.name} [${p.type}${p.powerCost && p.powerCost !== "0" ? ", cost " + (Number(p.powerCost) === 100 ? "X (see text)" : p.powerCost) : ""}] ${strip(p.body)}`,
       ),
     })),
   };
@@ -389,16 +389,109 @@ function profile(slug, live) {
   };
 }
 
+// Raw engine state before a decision, for offline review (scripts/ai-review.cjs).
+// Read from the file the server saves; skipped when it does not match the view.
+// The raw engine state behind a view, read from the file the server saves.
+function rawState(view) {
+  // Servers started for parallel matches keep their state in their own file
+  // (MCP_GAME_STATE), so look at every state file next to the default ones.
+  const dir = path.join(__dirname, "../.runtime/ai-matches");
+  const files = [
+    process.env.MCP_GAME_STATE,
+    path.join(dir, "game.json"),
+    path.join(__dirname, "../.runtime/game.json"),
+    ...(fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^game.*\.json$/.test(f)).map((f) => path.join(dir, f)) : []),
+  ].filter(Boolean);
+  for (const file of files) {
+    try {
+      const raw = JSON.parse(fs.readFileSync(file, "utf8"));
+      if (raw.id === view.id && raw.revision === view.revision) return raw;
+    } catch {}
+  }
+  return null;
+}
+
+// Saves the raw state before a decision, for offline review (scripts/ai-review.cjs).
+function snapshot(view) {
+  const raw = rawState(view);
+  if (raw)
+    fs.appendFileSync(
+      path.join(matchDir(view.id), "snapshots.jsonl"),
+      JSON.stringify(raw) + "\n",
+    );
+}
+
+// Asks the rollout search for the best moves in the current decision.
+// Features of the position the search expects after `action` (one playout
+// with average dice, to the end of the enemy reply).
+function expectation(bot, raw, me, action) {
+  const seed = raw.revision || 1;
+  const next = bot.tryAct(raw, me, action, bot.typical(seed));
+  if (!next) return null;
+  const sim = bot.playoutState(next, me, bot.typical(seed), "exchange");
+  const f = bot.features(sim, me);
+  return {
+    vpNextCleanup: +((f.score || 0) + (f.projected || 0)).toFixed(1),
+    dazedSwing: +(-(f.dazed || 0) - (f.ko || 0)).toFixed(1),
+    danger: +(f.danger || 0).toFixed(2),
+  };
+}
+
+function advise(view, me) {
+  const raw = rawState(view);
+  if (!raw) throw Error("Cannot read the engine state for advice.");
+  if (!view.actions[me]?.length)
+    return { advice: "Not your decision right now." };
+  const bot = require("../game/ai/bot.cjs");
+  const started = Date.now();
+  const ranked = bot.rankActions(raw, me, bot.rng(raw.revision), {
+    width: Number(args[0] || 5),
+    rollouts: args[1] ? Number(args[1]) : undefined,
+  });
+  const best = ranked[0]?.value ?? 0;
+  const result = {
+    note:
+      "Search plays each move out to the end of the enemy reply with a simple bot, " +
+      "on average dice (only the move's own roll is sampled). " +
+      "vsBest = expected VP versus the best move (0 = best), ± = noise. " +
+      "If uncertain is true, the top moves are statistically tied: use your own plan.",
+    horizon: ranked.horizon,
+    uncertain: !!ranked.uncertain,
+    ms: Date.now() - started,
+    moves: ranked.slice(0, 3).map((r) => ({
+      action: r.action,
+      vsBest: +((r.value - best) / 12).toFixed(2),
+      noise: +((2 * r.se) / 12).toFixed(2),
+      expect: expectation(bot, raw, me, r.action),
+    })),
+  };
+  // What the search expects after each move, so a player can see why it
+  // prefers it: the same numbers for ending the activation now, if allowed.
+  const stay = ranked.find((r) => r.action.type === "end");
+  if (stay && !ranked.slice(0, 3).includes(stay))
+    result.ifYouEndNow = { vsBest: +((stay.value - best) / 12).toFixed(2), expect: expectation(bot, raw, me, stay.action) };
+  result.expectNote =
+    "expect = position after the enemy reply, with average dice: vpNextCleanup = your VP minus the enemy's " +
+    "from the next Cleanup if nothing else changed; dazedSwing = threat of Dazed/KO enemies minus yours; " +
+    "danger = threat-weighted chance of your fighters to be Dazed by enemies that still activate, minus the enemy's (lower is better).";
+  fs.appendFileSync(
+    path.join(matchDir(view.id), "advice.jsonl"),
+    JSON.stringify({ at: new Date().toISOString(), side: me, revision: view.revision, ...result }) + "\n",
+  );
+  return result;
+}
+
 async function main() {
   if (!["p1", "p2"].includes(side))
     throw Error(
-      "Commands: brief|wait|state|scout p1|p2 | card p1|p2 <slug> | mission p1|p2 | reach p1|p2 <type> [arg] | act p1|p2 '<JSON>' '<why>'",
+      "Commands: brief|wait|state|scout|advise p1|p2 | card p1|p2 <slug> | mission p1|p2 | reach p1|p2 <type> [arg] | act p1|p2 '<JSON>' '<why>'",
     );
   if (verb === "card") return card(args[0]);
   const view = await request("state?side=" + side);
   if (!view) throw Error("No active match.");
   if (verb === "brief") return brief(view, side);
   if (verb === "state") return compact(view, side);
+  if (verb === "advise") return advise(view, side);
   if (verb === "scout") {
     const enemy = side === "p1" ? "p2" : "p1";
     const live = view.fighters.filter((f) => f.side === enemy && !f.ko);
@@ -461,6 +554,24 @@ async function main() {
   if (verb === "act") {
     const action = JSON.parse(args[0]);
     const why = args[1] || "";
+    // Match rules set by the organiser (rules.json in the match folder), e.g.
+    // {"adviseRequired":["p1"]}: the side must call `advise` at this exact
+    // state before an activation step (activate, move, attack, power).
+    const rulesFile = path.join(matchDir(view.id), "rules.json");
+    const rules = fs.existsSync(rulesFile) ? JSON.parse(fs.readFileSync(rulesFile, "utf8")) : {};
+    const main = ["activate", "advance", "attack", "power", "climb", "interact", "tactic"];
+    if (rules.adviseRequired?.includes(side) && view.phase === "activation" && main.includes(action.type)) {
+      const adviceFile = path.join(matchDir(view.id), "advice.jsonl");
+      const asked = fs.existsSync(adviceFile)
+        ? fs.readFileSync(adviceFile, "utf8").trim().split("\n").filter(Boolean).map(JSON.parse)
+            .some((a) => a.side === side && a.revision === view.revision)
+        : false;
+      if (!asked)
+        return {
+          ok: false,
+          error: `Rule of this match: call \`advise ${side}\` first at this state (revision ${view.revision}), then act. Follow it, or say in why which plan job makes you overrule it.`,
+        };
+    }
     const entry = {
       side,
       revision: view.revision,
@@ -472,6 +583,7 @@ async function main() {
       action,
       why,
     };
+    snapshot(view);
     try {
       const next = await request("command", {
         side,

@@ -5,6 +5,7 @@ import { Board } from "./game-battlefield.jsx";
 import { FighterPanel, GameTabs, Scoreboard, TeamStrip } from "./game-hud.jsx";
 import { useGameFeedback } from "./game-feedback.js";
 import { GameTactics } from "./game-tactics.jsx";
+import { request as gameRequest } from "./game-client.js";
 import {
   ActionFeed,
   DecisionButton,
@@ -15,10 +16,122 @@ import {
   VolleyMenu,
 } from "./game-details.jsx";
 
-const base = "/__mcp_game/";
 const sides = ["p1", "p2"];
-const attackRange = (card, option) =>
-  option?.range ?? Number(String(card.range || "").replace(/^[AB]/, ""));
+const fallbackBotPolicies = [
+  {
+    id: "greedy",
+    label: "Fast (Greedy)",
+    description: "Instant 1-step evaluation",
+  },
+  {
+    id: "scripted",
+    label: "Tactical (Scripted)",
+    description: "Objective & combat heuristics",
+  },
+  {
+    id: "search",
+    label: "Strong (Search)",
+    description: "Monte Carlo rollout search",
+  },
+  {
+    id: "search-long",
+    label: "Master (Deep Search)",
+    description: "2-exchange rollout search",
+  },
+];
+const botPaces = [
+  { value: 150, label: "Fast (150ms)" },
+  { value: 450, label: "Normal (450ms)" },
+  { value: 900, label: "Slow (900ms)" },
+];
+const shortName = (name = "") => String(name).split(" · ")[0];
+const hasBotSide = (state) =>
+  sides.some((p) => state?.controllers?.[p] === "bot");
+function canBotAct(state) {
+  if (!state || state.phase === "finished" || !hasBotSide(state)) return false;
+  if (state.botThinking) return true;
+  if (state.awaitingSide)
+    return state.controllers?.[state.awaitingSide] === "bot";
+  return sides.some(
+    (p) => state.controllers?.[p] === "bot" && !state.committed?.[p],
+  );
+}
+const isBotActive = (state) => !state?.botPaused && canBotAct(state);
+function sameStateSnapshot(current, next) {
+  if (!current || !next) return current === next;
+  return (
+    current.id === next.id &&
+    current.revision === next.revision &&
+    current.perspective === next.perspective &&
+    current.botThinking === next.botThinking &&
+    current.botPaused === next.botPaused &&
+    current.botError === next.botError &&
+    current.botDelayMs === next.botDelayMs &&
+    current.controllers?.p1 === next.controllers?.p1 &&
+    current.controllers?.p2 === next.controllers?.p2 &&
+    current.bots?.p1 === next.bots?.p1 &&
+    current.bots?.p2 === next.bots?.p2
+  );
+}
+const attackRange = (card, option) => {
+  const raw = option?.range ?? String(card?.range || "").replace(/^[AB]/, "");
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : 0;
+};
+const tacticAffiliation = (card) =>
+  typeof card?.affiliation === "string"
+    ? card.affiliation
+    : card?.affiliation?.name || "";
+function isPlayableRoster(r, catalog) {
+  if (!r || !catalog) return false;
+  const chars = r.characters;
+  const tactics = r.tactics;
+  const crises = r.crises;
+  if (
+    !Array.isArray(chars) ||
+    chars.length !== 10 ||
+    new Set(chars).size !== 10 ||
+    !chars.every(
+      (id) =>
+        Object.hasOwn(catalog.characters, id) &&
+        !catalog.characters[id]?.isGrunt,
+    ) ||
+    new Set(
+      chars.map(
+        (id) =>
+          (catalog.characters[id]?.name || "") +
+          (catalog.characters[id]?.alterEgo || ""),
+      ),
+    ).size !== 10
+  ) {
+    return false;
+  }
+  if (
+    !Array.isArray(tactics) ||
+    tactics.length !== 10 ||
+    new Set(tactics).size !== 10 ||
+    !tactics.every((id) => Object.hasOwn(catalog.tactics, id)) ||
+    new Set(tactics.map((id) => catalog.tactics[id]?.name)).size !== 10
+  ) {
+    return false;
+  }
+  if (
+    !Array.isArray(crises) ||
+    (crises.length !== 6 && crises.length !== 10) ||
+    new Set(crises).size !== crises.length ||
+    !crises.every((id) => Object.hasOwn(catalog.crises, id))
+  ) {
+    return false;
+  }
+  const half = crises.length / 2;
+  const secureCount = crises.filter(
+    (id) => catalog.crises[id]?.type === "Secure",
+  ).length;
+  const extractCount = crises.filter(
+    (id) => catalog.crises[id]?.type === "Extraction",
+  ).length;
+  return secureCount === half && extractCount === half;
+}
 const phases = {
   priority: "Priority Roll",
   "crisis-type": "Choose Crisis Type",
@@ -57,7 +170,12 @@ const decisionLabels = {
 function matchStatus(state) {
   if (!state) return "Match Setup";
   const { phase, awaitingSide, decisionSide, active, pendingAttack } = state;
-  if (phase === "finished") return phases.finished;
+  if (phase === "finished") {
+    if (state.winner && state.finishReason !== "stopped") {
+      return "Player " + (state.winner === "p1" ? 1 : 2) + " Wins";
+    }
+    return phases.finished;
+  }
 
   const effect = state.effects?.[0];
   let activity = phases[phase];
@@ -73,7 +191,16 @@ function matchStatus(state) {
     activity = fighter ? "Activation: " + fighter.name : "Choose Character";
   }
 
-  if (!awaitingSide) return activity;
+  if (state.botPaused && canBotAct(state)) return "Bot Paused · " + activity;
+  if (state.botThinking) {
+    return "Bot (" + state.botThinking.toUpperCase() + ") · Thinking…";
+  }
+  if (!awaitingSide) {
+    return canBotAct(state) ? "Bot · " + activity : activity;
+  }
+  if (state.controllers?.[awaitingSide] === "bot") {
+    return "Bot (" + awaitingSide.toUpperCase() + ") · " + activity;
+  }
   const player = awaitingSide === "p1" ? 1 : 2;
   const prefix =
     phase !== "activation"
@@ -82,6 +209,30 @@ function matchStatus(state) {
         ? "Player " + player + " Turn"
         : "Player " + player + " Decision";
   return prefix + " · " + activity;
+}
+
+function turnBadgeText(state) {
+  if (!state) return "";
+  if (state.phase === "finished") return "Match Closed";
+  if (state.botPaused && canBotAct(state)) return "Bot Paused";
+  if (state.botThinking) {
+    return "Bot (" + state.botThinking.toUpperCase() + ") · Thinking…";
+  }
+  if (state.awaitingSide) {
+    const tag = state.awaitingSide.toUpperCase();
+    if (state.controllers?.[state.awaitingSide] === "bot") {
+      return "Bot (" + tag + ") Turn";
+    }
+    if (
+      state.phase === "activation" &&
+      state.decisionSide &&
+      state.awaitingSide !== state.decisionSide
+    ) {
+      return tag + " Decision";
+    }
+    return tag + " Turn";
+  }
+  return "Both Players";
 }
 
 const labels = {
@@ -99,77 +250,286 @@ const labels = {
   east: "East",
   west: "West",
 };
-async function request(route, body, signal) {
-  const response = await fetch(base + route, {
-    signal,
-    ...(body && {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    }),
-  });
-  if (
-    !(response.headers.get("Content-Type") || "").includes("application/json")
-  )
-    throw Error(
-      "Start the local MCP Companion server via npm run serve.",
-    );
-  const result = await response.json();
-  if (!response.ok) throw Error(result.error);
-  return result;
+const request = gameRequest;
+
+function MatchFinishedBanner({ state, disabled, onRematch }) {
+  const stopped = state.finishReason === "stopped" || !state.winner;
+  const winnerRoster = state.winner
+    ? shortName(state.rosters?.[state.winner]?.name || state.winner.toUpperCase())
+    : "";
+  const headline = stopped
+    ? "Match Ended Early"
+    : "Player " + (state.winner === "p1" ? 1 : 2) + " Wins · " + winnerRoster;
+  const p1Score = state.score?.p1 ?? 0;
+  const p2Score = state.score?.p2 ?? 0;
+  const roundsText = state.round
+    ? state.round + (state.round === 1 ? " Round" : " Rounds")
+    : "Ended in Setup";
+  return (
+    <section
+      className="game-finished-banner"
+      aria-label="Match Result"
+      data-winner={stopped ? undefined : state.winner}
+    >
+      <div className="game-finished-copy">
+        <span className="game-eyebrow">MATCH FINISHED</span>
+        <h2>{headline}</h2>
+        <div className="game-finished-meta">
+          <span
+            className="game-finished-score"
+            aria-label={`Final score Player 1 ${p1Score}, Player 2 ${p2Score}`}
+          >
+            <strong className="p1">P1 {p1Score}</strong>
+            <span aria-hidden="true">–</span>
+            <strong className="p2">{p2Score} P2</strong>
+          </span>
+          <span className="game-finished-rounds">{roundsText}</span>
+        </div>
+      </div>
+      <div className="game-finished-actions">
+        <button
+          type="button"
+          className="game-primary"
+          disabled={disabled}
+          onClick={onRematch}
+        >
+          Rematch
+        </button>
+      </div>
+    </section>
+  );
 }
 
-function RosterSetup({ catalog, records, onStart }) {
-  const [selected, setSelected] = useState({ p1: "avengers", p2: "cabal" });
-  const available = records.filter((r) =>
-    ["characters", "tactics", "crises"].every((kind) => {
-      const index = kind === "crises" ? catalog.crises : catalog[kind];
-      return (
-        r[kind]?.length === 10 &&
-        r[kind].every((id) => Object.hasOwn(index, id))
-      );
-    }),
-  );
+function RosterSetup({ catalog, records, botPolicies, disabled, onStart }) {
+  const defaultP1 = catalog.presets.some((r) => r.id === "avengers")
+    ? "avengers"
+    : catalog.presets[0]?.id || "";
+  const defaultP2 = catalog.presets.some((r) => r.id === "cabal")
+    ? "cabal"
+    : catalog.presets[1]?.id || defaultP1;
+  const defaultPolicy = botPolicies.some((p) => p.id === "search")
+    ? "search"
+    : botPolicies[0]?.id || "search";
+  const [selected, setSelected] = useState({ p1: defaultP1, p2: defaultP2 });
+  const [control, setControl] = useState({
+    p1: "human",
+    p2: "bot:" + defaultPolicy,
+  });
+  const [botDelayMs, setBotDelayMs] = useState(450);
+  const savedRecords = Array.isArray(records) ? records : [];
+  const available = savedRecords.filter((r) => isPlayableRoster(r, catalog));
+  const skippedCount = savedRecords.length - available.length;
+  const effectiveSelected = {
+    p1:
+      selected.p1.startsWith("saved:") &&
+      !available.some((r) => "saved:" + r.id === selected.p1)
+        ? defaultP1
+        : selected.p1,
+    p2:
+      selected.p2.startsWith("saved:") &&
+      !available.some((r) => "saved:" + r.id === selected.p2)
+        ? defaultP2
+        : selected.p2,
+  };
+  const isBotControl = (value) => value.startsWith("bot:");
+  const anyBot = isBotControl(control.p1) || isBotControl(control.p2);
+  const modePreset =
+    !isBotControl(control.p1) && isBotControl(control.p2)
+      ? "hvb"
+      : !isBotControl(control.p1) && !isBotControl(control.p2)
+        ? "hvh"
+        : isBotControl(control.p1) && isBotControl(control.p2)
+          ? "bvb"
+          : "custom";
+
+  function handleStart() {
+    const controllers = {
+      p1: isBotControl(control.p1) ? "bot" : "browser",
+      p2: isBotControl(control.p2) ? "bot" : "browser",
+    };
+    const bots = {
+      p1: isBotControl(control.p1) ? control.p1.slice(4) : null,
+      p2: isBotControl(control.p2) ? control.p2.slice(4) : null,
+    };
+    const rosters = Object.fromEntries(
+      sides.map((p) => [
+        p,
+        available.find((r) => "saved:" + r.id === effectiveSelected[p]) ||
+          effectiveSelected[p],
+      ]),
+    );
+    onStart({
+      ...rosters,
+      controllers,
+      bots,
+      botDelayMs,
+    });
+  }
+
   return (
-    <div className="game-controls">
-      {sides.map((side) => (
-        <label key={side}>
-          {side.toUpperCase()}{" "}
-          <select
-            value={selected[side]}
-            onChange={(event) =>
-              setSelected({ ...selected, [side]: event.target.value })
+    <section className="game-setup-card" aria-label="Match Setup">
+      <div className="game-setup-head">
+        <div>
+          <span className="game-eyebrow">NEW MATCH</span>
+          <h2>Configure Matchup</h2>
+        </div>
+        <div
+          className="game-action-chips"
+          role="group"
+          aria-label="Match Mode Presets"
+        >
+          <button
+            type="button"
+            aria-pressed={modePreset === "hvb"}
+            onClick={() =>
+              setControl({
+                p1: "human",
+                p2: isBotControl(control.p2)
+                  ? control.p2
+                  : "bot:" + defaultPolicy,
+              })
             }
           >
-            {catalog.presets.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-            {available.map((r) => (
-              <option key={r.id} value={"saved:" + r.id}>
-                {r.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      ))}
-      <button
-        onClick={() =>
-          onStart(
-            Object.fromEntries(
-              sides.map((side) => [
-                side,
-                available.find((r) => "saved:" + r.id === selected[side]) ||
-                  selected[side],
-              ]),
-            ),
-          )
-        }
-      >
-        Start Match
-      </button>
-    </div>
+            Human vs Bot
+          </button>
+          <button
+            type="button"
+            aria-pressed={modePreset === "hvh"}
+            onClick={() => setControl({ p1: "human", p2: "human" })}
+          >
+            Local 2-Player
+          </button>
+          <button
+            type="button"
+            aria-pressed={modePreset === "bvb"}
+            onClick={() =>
+              setControl({
+                p1: isBotControl(control.p1)
+                  ? control.p1
+                  : "bot:" + defaultPolicy,
+                p2: isBotControl(control.p2)
+                  ? control.p2
+                  : "bot:" + defaultPolicy,
+              })
+            }
+          >
+            Watch Bot vs Bot
+          </button>
+        </div>
+      </div>
+
+      <div className="game-setup-grid">
+        {sides.map((p) => {
+          const playerLabel = p === "p1" ? "Player 1" : "Player 2";
+          const policyId = isBotControl(control[p]) ? control[p].slice(4) : "";
+          const policy = policyId
+            ? botPolicies.find((item) => item.id === policyId)
+            : null;
+          return (
+            <div key={p} className={"game-setup-side " + p}>
+              <div className="game-setup-side-head">
+                <span className={"game-side-tag " + p}>{p.toUpperCase()}</span>
+                <strong>{playerLabel}</strong>
+              </div>
+              <label className="game-setup-field">
+                <span>Roster</span>
+                <select
+                  aria-label={playerLabel + " Roster"}
+                  value={effectiveSelected[p]}
+                  onChange={(event) =>
+                    setSelected({ ...selected, [p]: event.target.value })
+                  }
+                >
+                  {available.length > 0 ? (
+                    <>
+                      <optgroup label="Presets">
+                        {catalog.presets.map((r) => (
+                          <option key={r.id} value={r.id}>
+                            {r.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                      <optgroup label="Saved Rosters">
+                        {available.map((r) => (
+                          <option key={r.id} value={"saved:" + r.id}>
+                            {r.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    </>
+                  ) : (
+                    catalog.presets.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name}
+                      </option>
+                    ))
+                  )}
+                </select>
+              </label>
+              <label className="game-setup-field">
+                <span>Player Control</span>
+                <select
+                  aria-label={playerLabel + " Control"}
+                  value={control[p]}
+                  onChange={(event) =>
+                    setControl({ ...control, [p]: event.target.value })
+                  }
+                >
+                  <option value="human">Human</option>
+                  {botPolicies.map((item) => (
+                    <option key={item.id} value={"bot:" + item.id}>
+                      Bot: {item.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p className="game-setup-hint">
+                {policy ? policy.description : "Controlled in browser"}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+
+      {savedRecords.length > 0 && skippedCount > 0 && (
+        <p className="game-setup-hint">
+          {skippedCount} saved{" "}
+          {skippedCount === 1 ? "roster is" : "rosters are"} hidden (requires 10
+          characters, 10 tactics, and 6 or 10 supported crises).
+        </p>
+      )}
+
+      <div className="game-setup-footer">
+        {anyBot ? (
+          <label className="game-setup-pace">
+            <span>Bot Pace</span>
+            <select
+              aria-label="Bot Pace"
+              value={botDelayMs}
+              onChange={(event) => setBotDelayMs(Number(event.target.value))}
+            >
+              {botPaces.map((pace) => (
+                <option key={pace.value} value={pace.value}>
+                  {pace.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <p className="game-setup-hint">
+            Switch sides anytime from the scoreboard.
+          </p>
+        )}
+        <button
+          type="button"
+          className="game-primary"
+          disabled={disabled}
+          onClick={handleStart}
+        >
+          Start Match
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -180,19 +540,21 @@ function SquadForm({ roster, catalog, maximum, onSubmit }) {
   const toggle = (ids, id) =>
     ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id];
   const threat = characters.reduce(
-    (sum, slug) => sum + catalog.characters[slug].threatLevel,
+    (sum, slug) => sum + (catalog.characters?.[slug]?.threatLevel || 0),
     0,
   );
   const affiliations = [
     ...new Set(
       characters.flatMap((id) =>
-        catalog.characters[id].affiliations.map((a) => a.name),
+        (catalog.characters?.[id]?.affiliations || []).map((a) => a.name),
       ),
     ),
   ].filter(
     (name) =>
       characters.filter((id) =>
-        catalog.characters[id].affiliations.some((a) => a.name === name),
+        (catalog.characters?.[id]?.affiliations || []).some(
+          (a) => a.name === name,
+        ),
       ).length *
         2 >
       characters.length,
@@ -200,11 +562,12 @@ function SquadForm({ roster, catalog, maximum, onSubmit }) {
   const selectedAffiliation = affiliations.includes(affiliation)
     ? affiliation
     : "";
-  const visibleTactics = roster.tactics.filter(
-    (id) =>
-      !catalog.tactics[id].affiliation ||
-      catalog.tactics[id].affiliation === selectedAffiliation,
-  );
+  const visibleTactics = (roster?.tactics || []).filter((id) => {
+    const card = catalog.tactics?.[id];
+    if (!card) return false;
+    const cardAffiliation = tacticAffiliation(card);
+    return !cardAffiliation || cardAffiliation === selectedAffiliation;
+  });
   const selectedTactics = tactics.filter((id) => visibleTactics.includes(id));
   return (
     <div className="game-squad">
@@ -212,14 +575,18 @@ function SquadForm({ roster, catalog, maximum, onSubmit }) {
         <legend>
           Characters · {threat}/{maximum} Threat
         </legend>
-        {roster.characters.map((id) => {
-          const card = catalog.characters[id];
+        {(roster?.characters || []).map((id) => {
+          const card = catalog.characters?.[id];
+          if (!card) return null;
           const picked = characters.includes(id);
-          const duplicate = characters.some(
-            (slug) =>
-              catalog.characters[slug].alterEgo === card.alterEgo ||
-              (catalog.characters[slug].peerless && card.peerless),
-          );
+          const duplicate = characters.some((slug) => {
+            const pickedCard = catalog.characters?.[slug];
+            return (
+              pickedCard &&
+              ((card.alterEgo && pickedCard.alterEgo === card.alterEgo) ||
+                (pickedCard.peerless && card.peerless))
+            );
+          });
           return (
             <label key={id}>
               <input
@@ -247,17 +614,23 @@ function SquadForm({ roster, catalog, maximum, onSubmit }) {
             <option key={name}>{name}</option>
           ))}
         </select>
-        {visibleTactics.map((id) => (
-          <label key={id}>
-            <input
-              type="checkbox"
-              checked={tactics.includes(id)}
-              disabled={!tactics.includes(id) && selectedTactics.length === 5}
-              onChange={() => setTactics(toggle(selectedTactics, id))}
-            />
-            {catalog.tactics[id].name}
-          </label>
-        ))}
+        {visibleTactics.map((id) => {
+          const card = catalog.tactics?.[id];
+          if (!card) return null;
+          return (
+            <label key={id}>
+              <input
+                type="checkbox"
+                checked={selectedTactics.includes(id)}
+                disabled={
+                  !selectedTactics.includes(id) && selectedTactics.length === 5
+                }
+                onChange={() => setTactics(toggle(selectedTactics, id))}
+              />
+              {card.name}
+            </label>
+          );
+        })}
       </fieldset>
       <button
         disabled={!characters.length}
@@ -278,9 +651,11 @@ function SquadForm({ roster, catalog, maximum, onSubmit }) {
 
 function GamePanel() {
   const undoButton = useRef(null);
+  const matchMenu = useRef(null);
   const [catalog, setCatalog] = useState(null);
   const [side, setSide] = useState("p1");
   const [state, setState] = useState(null);
+  const [lastMatchConfig, setLastMatchConfig] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState("");
@@ -341,20 +716,23 @@ function GamePanel() {
     const abort = new AbortController();
     let timer;
     async function poll() {
+      let nextDelay = 700;
       try {
         const next = await request("state?side=" + side, null, abort.signal);
-        if (!abort.signal.aborted)
-          setState((current) =>
-            current?.revision > next?.revision ||
-            (current?.revision === next?.revision &&
-              current?.perspective === next?.perspective)
-              ? current
-              : next,
-          );
+        if (!abort.signal.aborted) {
+          setState((current) => {
+            if (!next) return next;
+            if (current?.id === next.id && current.revision > next.revision)
+              return current;
+            if (sameStateSnapshot(current, next)) return current;
+            return next;
+          });
+          if (isBotActive(next)) nextDelay = 350;
+        }
       } catch (e) {
         if (!abort.signal.aborted) setError(e.message);
       }
-      if (!abort.signal.aborted) timer = setTimeout(poll, 600);
+      if (!abort.signal.aborted) timer = setTimeout(poll, nextDelay);
     }
     poll();
     return () => {
@@ -386,8 +764,66 @@ function GamePanel() {
       source: "browser",
       revision: state.revision,
     });
+  const botPolicies = catalog?.botPolicies?.length
+    ? catalog.botPolicies
+    : fallbackBotPolicies;
+  const hasBot = hasBotSide(state);
+  const botCanAct = canBotAct(state);
+  const closeMatchMenu = () => {
+    if (matchMenu.current) matchMenu.current.open = false;
+    setConfirmFinish(false);
+  };
+  const updateBot = (patch) =>
+    mutate("bot", {
+      id: state.id,
+      perspective: side,
+      ...patch,
+    });
+  const startMatch = (config) => {
+    setLastMatchConfig(config);
+    const nextSide =
+      config.controllers?.p1 !== "browser" &&
+      config.controllers?.p2 === "browser"
+        ? "p2"
+        : "p1";
+    setSide(nextSide);
+    setSelected("");
+    setInspected("");
+    clearSelection();
+    mutate("new", { ...config, replace: state?.id });
+  };
+  const handleRematch = () => {
+    if (lastMatchConfig) {
+      startMatch(lastMatchConfig);
+      return;
+    }
+    if (!state || !catalog) return;
+    const resolveRoster = (p) => {
+      const roster = state.rosters?.[p];
+      if (!roster) return p === "p1" ? "avengers" : "cabal";
+      const preset = catalog.presets.find(
+        (item) => item.id === roster.id || item.name === roster.name,
+      );
+      return preset ? preset.id : roster;
+    };
+    const controllers = {
+      p1: state.controllers?.p1 === "bot" ? "bot" : "browser",
+      p2: state.controllers?.p2 === "bot" ? "bot" : "browser",
+    };
+    const bots = {
+      p1: controllers.p1 === "bot" ? state.bots?.p1 || "search" : null,
+      p2: controllers.p2 === "bot" ? state.bots?.p2 || "search" : null,
+    };
+    startMatch({
+      p1: resolveRoster("p1"),
+      p2: resolveRoster("p2"),
+      controllers,
+      bots,
+      botDelayMs: state.botDelayMs ?? 450,
+    });
+  };
   const ownActions =
-    state?.controllers[side] === "browser" ? state.actions[side] || [] : [];
+    state?.controllers?.[side] === "browser" ? state.actions[side] || [] : [];
   const deploy = ownActions.find((action) => action.type === "deploy");
   const deployFighter = deploy?.fighters.includes(selected)
     ? selected
@@ -420,9 +856,9 @@ function GamePanel() {
       !powerSpend ||
       target.minPower <= Number(powerSpend),
   );
-  const selectedType = attackOption?.types.includes(damageType)
+  const selectedType = attackOption?.types?.includes(damageType)
     ? damageType
-    : attackOption?.types[0];
+    : attackOption?.types?.[0];
   const attackTargets = attackOption?.targets?.filter(
     (target) => !target.types || target.types.includes(selectedType),
   );
@@ -592,7 +1028,7 @@ function GamePanel() {
           return (
             <DecisionButton
               key={type + ":" + opt.value}
-              card={cardId ? catalog.tactics[cardId] : undefined}
+              card={cardId ? catalog.tactics?.[cardId] : undefined}
               disabled={busy}
               onClick={() => command({ type, value: opt.value })}
             >
@@ -609,9 +1045,10 @@ function GamePanel() {
   const boardAim =
     (aim && { ...aim, damageType: selectedType }) ||
     (selectedPower?.mode === "target" &&
-      selectedPower.range && {
+      Number.isFinite(Number(selectedPower.range)) &&
+      Number(selectedPower.range) > 0 && {
         shape: "single",
-        range: selectedPower.range,
+        range: Number(selectedPower.range),
         fighter: state.active,
       });
   const control = selectable && (
@@ -735,7 +1172,7 @@ function GamePanel() {
       )}
       {attackOption?.shape === "single" && (
         <div className="game-action-chips" aria-label="Attack targets">
-          {attackTargets.map((t) => (
+          {(attackTargets || []).map((t) => (
             <button key={t.value} disabled={busy} onClick={() => fire(t.value)}>
               {t.label}
             </button>
@@ -752,14 +1189,14 @@ function GamePanel() {
             <option value="">
               {selectedPower.targets
                 ? "Minimum for target"
-                : 1 + selectedPower.tax + " Power"}
+                : 1 + (selectedPower.tax ?? 0) + " Power"}
             </option>
             {Array.from(
-              { length: selectedPower.maxPower },
+              { length: selectedPower.maxPower || 0 },
               (_, i) => i + 1,
             ).map((amount) => (
               <option key={amount} value={amount}>
-                {amount + selectedPower.tax}
+                {amount + (selectedPower.tax ?? 0)}
               </option>
             ))}
           </select>
@@ -783,7 +1220,7 @@ function GamePanel() {
       )}
       {selectedPower?.targets && (
         <div className="game-action-chips" aria-label="Superpower targets">
-          {powerTargets.map((t) => (
+          {(powerTargets || []).map((t) => (
             <button
               key={t.value}
               disabled={busy}
@@ -792,7 +1229,7 @@ function GamePanel() {
               {t.label}
               {selectedPower.variableCost &&
                 !powerSpend &&
-                " · " + (t.minPower + selectedPower.tax) + " Power"}
+                " · " + (t.minPower + (selectedPower.tax ?? 0)) + " Power"}
             </button>
           ))}
         </div>
@@ -801,6 +1238,17 @@ function GamePanel() {
   );
   const setup =
     state && state.phase !== "activation" && state.phase !== "finished";
+  const humanReaction = !!(
+    state &&
+    state.phase === "activation" &&
+    state.controllers?.[side] === "browser" &&
+    state.awaitingSide === side &&
+    (pending || (state.decisionSide && state.decisionSide !== side))
+  );
+  const currentBotDelay = state?.botDelayMs ?? 450;
+  const paceOptions = botPaces.some((p) => p.value === currentBotDelay)
+    ? botPaces
+    : [...botPaces, { value: currentBotDelay, label: currentBotDelay + "ms" }];
   return (
     <div className="game-panel">
       <header className="game-titlebar">
@@ -810,60 +1258,171 @@ function GamePanel() {
           <p
             className="game-match-status"
             role="status"
-            data-side={state?.awaitingSide}
+            data-side={state?.botThinking || state?.awaitingSide}
           >
             {matchStatus(state)}
           </p>
         </div>
         <div className="game-title-tools">
-          <button aria-pressed={feedback.sound} onClick={feedback.toggleSound}>
+          {state && state.phase !== "finished" && hasBot && (
+            <>
+              <button
+                type="button"
+                className="game-bot-pause"
+                aria-pressed={!!state.botPaused}
+                disabled={busy}
+                onClick={() => updateBot({ paused: !state.botPaused })}
+              >
+                {state.botPaused ? "Resume Bot" : "Pause Bot"}
+              </button>
+              {state.botPaused && botCanAct && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  title="Execute a single bot action"
+                  onClick={() => updateBot({ step: true })}
+                >
+                  Step
+                </button>
+              )}
+            </>
+          )}
+          <button
+            type="button"
+            aria-pressed={feedback.sound}
+            onClick={feedback.toggleSound}
+          >
             Sound {feedback.sound ? "On" : "Off"}
           </button>
           {state && state.phase !== "finished" && (
-            <details className="game-match-menu">
+            <details
+              ref={matchMenu}
+              className="game-match-menu"
+              onToggle={(event) => {
+                if (!event.currentTarget.open) setConfirmFinish(false);
+              }}
+            >
               <summary>Match</summary>
-              {state.controllers[side] === "cli" && (
-                <button
-                  disabled={busy}
-                  onClick={() => command({ type: "take" })}
-                >
-                  Take Control
-                </button>
-              )}
-              {confirmFinish ? (
-                <>
+              <div className="game-match-menu-list">
+                {state.controllers?.[side] !== "browser" ? (
                   <button
+                    type="button"
                     disabled={busy}
-                    onClick={() => mutate("finish", { id: state.id })}
+                    onClick={() => {
+                      closeMatchMenu();
+                      command({ type: "take" });
+                    }}
                   >
-                    End Without Result
+                    Take Control ({side.toUpperCase()})
                   </button>
-                  <button onClick={() => setConfirmFinish(false)}>
-                    Resume Match
+                ) : (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      closeMatchMenu();
+                      updateBot({
+                        side,
+                        mode: "bot",
+                        policy: state.bots?.[side] || "search",
+                      });
+                    }}
+                  >
+                    Hand to Bot ({side.toUpperCase()})
                   </button>
-                </>
-              ) : (
-                <button onClick={() => setConfirmFinish(true)}>
-                  End Match
-                </button>
-              )}
+                )}
+                {state.controllers?.[side] === "bot" && (
+                  <label className="game-match-menu-field">
+                    <span>{side.toUpperCase()} Bot Strength</span>
+                    <select
+                      aria-label={side.toUpperCase() + " Bot Strength"}
+                      disabled={busy}
+                      value={state.bots?.[side] || "search"}
+                      onChange={(event) =>
+                        updateBot({
+                          side,
+                          mode: "bot",
+                          policy: event.target.value,
+                        })
+                      }
+                    >
+                      {botPolicies.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {hasBot && (
+                  <label className="game-match-menu-field">
+                    <span>Bot Pace</span>
+                    <select
+                      aria-label="Bot Pace"
+                      disabled={busy}
+                      value={currentBotDelay}
+                      onChange={(event) =>
+                        updateBot({ delayMs: Number(event.target.value) })
+                      }
+                    >
+                      {paceOptions.map((pace) => (
+                        <option key={pace.value} value={pace.value}>
+                          {pace.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {confirmFinish ? (
+                  <>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        closeMatchMenu();
+                        mutate("finish", { id: state.id });
+                      }}
+                    >
+                      End Without Result
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmFinish(false)}
+                    >
+                      Cancel
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" onClick={() => setConfirmFinish(true)}>
+                    End Match
+                  </button>
+                )}
+              </div>
             </details>
           )}
         </div>
       </header>
-      {error && (
-        <p className="game-alert" role="alert">
-          {error}
-        </p>
+      {(error || state?.botError) && (
+        <div className="game-alert" role="alert">
+          {error && <p>{error}</p>}
+          {state?.botError && <p>Bot error: {state.botError}</p>}
+        </div>
       )}
-      {!catalog && !error && <p>Connecting to local engine…</p>}
+      {!catalog && !error && <p>Loading game engine…</p>}
+      {state?.phase === "finished" && catalog && (
+        <MatchFinishedBanner
+          state={state}
+          disabled={busy}
+          onRematch={handleRematch}
+        />
+      )}
       {catalog && (!state || state.phase === "finished") && (
         <RosterSetup
           catalog={catalog}
           records={library.snapshot.rosters}
-          onStart={(rosters) =>
-            mutate("new", { ...rosters, replace: state?.id })
-          }
+          botPolicies={botPolicies}
+          disabled={busy}
+          onStart={startMatch}
         />
       )}
       {state && (
@@ -872,6 +1431,7 @@ function GamePanel() {
             state={state}
             side={side}
             phase={phase}
+            botPolicies={botPolicies}
             disabled={busy}
             onSide={(value) => {
               setSide(value);
@@ -889,13 +1449,11 @@ function GamePanel() {
                 </div>
                 <span
                   className="game-turn-badge"
-                  data-side={state.awaitingSide}
+                  data-side={state.botThinking || state.awaitingSide}
+                  data-bot-thinking={state.botThinking ? "true" : undefined}
+                  data-paused={state.botPaused && botCanAct ? "true" : undefined}
                 >
-                  {state.awaitingSide
-                    ? state.awaitingSide.toUpperCase() + " Turn"
-                    : state.phase === "finished"
-                      ? "Match Closed"
-                      : "Both Players"}
+                  {turnBadgeText(state)}
                 </span>
               </div>
               <Board
@@ -1066,9 +1624,14 @@ function GamePanel() {
                 <section
                   className="game-prompt game-match-prompt"
                   aria-label="Match Actions"
+                  data-attention={humanReaction ? "true" : undefined}
                 >
                   <span className="game-eyebrow">
-                    {setup ? "SETUP" : "DECISION"}
+                    {setup
+                      ? "SETUP"
+                      : humanReaction
+                        ? "YOUR REACTION"
+                        : "DECISION"}
                   </span>
                   {state.committed[side] && (
                     <p>Selection submitted. Waiting for the other player.</p>
@@ -1097,7 +1660,7 @@ function GamePanel() {
                       >
                         {deploy.fighters.map((id) => (
                           <option key={id} value={id}>
-                            {fighters.find((f) => f.id === id).name}
+                            {fighters.find((f) => f.id === id)?.name || id}
                           </option>
                         ))}
                       </select>

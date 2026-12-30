@@ -457,3 +457,32 @@ test("tournament presets load with their tactics and an Uncanny X-Men squad can 
   });
   assert.ok(s.commits.p1);
 });
+
+test("the next round starts after a Cleanup tactic resolves", () => {
+  const { playMatch } = require("../game/ai/bot.cjs");
+  const match = playMatch({ p1: "brotherhood-tournament", p2: "avengers", seed: 1 });
+  assert.equal(match.finished, true);
+  assert.ok(match.state.log.some((e) => e.text.includes("The Pawns Go First")));
+});
+
+test("Cosmic Vault checks resolve when a Cleanup tactic starts the next round", () => {
+  const s = trial([
+    ["p1", "colossus", 8],
+    ["p2", "toad", 30],
+  ]);
+  const [colossus, toad] = s.fighters;
+  s.mission.secure = "cosmic-invasion-black-order-descends-on-earth-ca09";
+  s.objectives = [{ id: "vault", name: "Cosmic Vault", x: colossus.x, y: colossus.y, radius: 0.5 }];
+  s.active = null;
+  s.nextRoundPriority = "p1";
+  s.effects = [
+    { type: "phase-tactic", side: "p2", card: "the-pawns-go-first", pawn: toad.id, remaining: [toad.id] },
+  ];
+  s.decisionSide = "p2";
+  // The Vault roll is a blank: no power and no push to resolve.
+  act(s, "p2", { type: "skip-effect" }, () => 7);
+  assert.equal(s.round, 2);
+  assert.deepEqual(s.effects, []);
+  assert.ok(s.log.some((e) => e.text.startsWith("Cosmic Vault · Colossus")));
+  view(s, "p1");
+});

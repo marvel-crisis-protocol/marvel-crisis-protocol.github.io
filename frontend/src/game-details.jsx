@@ -4,6 +4,10 @@ import { GameCard } from "./cards.jsx";
 
 function clean(text = "") {
   return String(text)
+    .replace(/\|\\\|/g, " ")
+    .replace(/\|=([^=|]+)=[^|]*\|/g, "$1")
+    .replace(/\|\$[A-Z]-([^|]+)\|/g, "$1")
+    .replace(/\|~([^|]+)\|/g, "$1")
     .replace(/\|[!*!]([^|]+)\|/g, "$1")
     .replace(/\|§[^§]+§([^|]+)\|/g, "$1")
     .replace(/\|£[^£]+£([^|]+)\|/g, "$1")
@@ -108,29 +112,78 @@ export function DecisionButton({ card, disabled, onClick, children }) {
   );
 }
 
+function objectiveStatus(objective, fighters) {
+  const parts = [];
+  if (objective.role === "zone") parts.push("Zone");
+  if (objective.controller)
+    parts.push("Controlled by " + String(objective.controller).toUpperCase());
+  if (objective.exhausted) parts.push("Exhausted");
+  if (objective.damage > 0)
+    parts.push("Inactive (" + objective.damage + " damage)");
+  if (objective.holder) {
+    const holder = fighters?.find((f) => f.id === objective.holder);
+    parts.push("Held by " + (holder?.name || objective.holder));
+  }
+  return parts.join(" · ");
+}
+
 export function MissionDetails({ catalog, state }) {
   const cards = [
-    ...new Set([...Object.values(state.mission), ...state.offers]),
+    ...new Set([
+      ...Object.values(state.mission || {}),
+      ...(state.offers || []),
+    ]),
   ];
   if (!cards.length) return null;
   return (
     <section className="game-details">
       <h3>Mission</h3>
       {cards.map((id) => {
-        const card = catalog.crises[id];
+        const card = catalog.crises?.[id];
+        if (!card) return null;
+        const kind = card.type === "Secure" ? "secure" : "extract";
+        const isActive = state.mission?.[kind] === id;
+        const objectives = isActive
+          ? (state.objectives || []).filter((o) =>
+              kind === "secure"
+                ? o.role === "secure" || o.role === "zone"
+                : o.role === "extract",
+            )
+          : [];
+        const statusRows = objectives
+          .map((o, index) => ({
+            id: o.id || kind + ":" + index,
+            label: (o.name || card.name) + (objectives.length > 1 ? " #" + (index + 1) : ""),
+            status: objectiveStatus(o, state.fighters),
+          }))
+          .filter((row) => row.status);
+        const paragraphs = (card.paragraphs || []).filter(
+          (paragraph) => paragraph && paragraph !== ".",
+        );
         return (
           <details key={id}>
             <summary>
               {card.type} · {card.name} · {card.threatLevel} Threat
             </summary>
-            <p>{title(card.setupDescription)}</p>
-            <p>
-              <strong>Scoring.</strong> {title(card.scoringDescription)}
-            </p>
-            {card.paragraphs?.map((paragraph, index) => (
+            {card.setupDescription && <p>{title(card.setupDescription)}</p>}
+            {card.scoringDescription && (
+              <p>
+                <strong>Scoring.</strong> {title(card.scoringDescription)}
+              </p>
+            )}
+            {paragraphs.map((paragraph, index) => (
               <p key={index}>{title(paragraph)}</p>
             ))}
             {card.body && <p>{title(card.body)}</p>}
+            {statusRows.length > 0 && (
+              <ul>
+                {statusRows.map((row) => (
+                  <li key={row.id}>
+                    <strong>{row.label}:</strong> {row.status}
+                  </li>
+                ))}
+              </ul>
+            )}
           </details>
         );
       })}
@@ -149,9 +202,9 @@ export function ActionFeed({ state }) {
       <div role="status" aria-live="polite" aria-atomic="true">
         {state.phase === "finished" ? (
           <p>
-            {state.winner
-              ? state.winner.toUpperCase() + " Wins"
-              : "Match ended without a result"}
+            {state.winner && state.finishReason !== "stopped"
+              ? "Player " + (state.winner === "p1" ? 1 : 2) + " Wins"
+              : "Match ended early"}
           </p>
         ) : (
           <p>
@@ -160,17 +213,25 @@ export function ActionFeed({ state }) {
                 {active.side.toUpperCase()} · {active.name}.{" "}
               </strong>
             )}
-            {pendingTarget
-              ? pendingTarget.name + " is reacting to an attack."
-              : state.drops?.length && !state.effects?.length
-                ? "Waiting to place a dropped token."
-                : state.effects?.length
-                  ? "Waiting on an attack effect decision."
-                  : active
-                    ? "Actions left: " + state.actionsLeft + "."
-                    : state.awaitingSide
-                      ? "Waiting on " + state.awaitingSide.toUpperCase() + "."
-                      : "Both players are making a choice."}
+            {state.botPaused &&
+            state.awaitingSide &&
+            state.controllers?.[state.awaitingSide] === "bot"
+              ? "Bot (" + state.awaitingSide.toUpperCase() + ") is paused."
+              : state.botThinking
+                ? "Bot (" + state.botThinking.toUpperCase() + ") is thinking…"
+                : pendingTarget
+                  ? pendingTarget.name + " is reacting to an attack."
+                  : state.drops?.length && !state.effects?.length
+                    ? "Waiting to place a dropped token."
+                    : state.effects?.length
+                      ? "Waiting on an attack effect decision."
+                      : active
+                        ? "Actions left: " + state.actionsLeft + "."
+                        : state.awaitingSide
+                          ? "Waiting on " +
+                            state.awaitingSide.toUpperCase() +
+                            "."
+                          : "Both players are making a choice."}
           </p>
         )}
         {log[0] && (
@@ -317,24 +378,47 @@ function LoggedDice({ pools }) {
 export function InteractMenu({ interacts, disabled, onCommand }) {
   const [id, setId] = useState("");
   const [target, setTarget] = useState("");
+  if (!interacts?.length) return null;
   const objective = current(interacts, id);
+  if (!objective) return null;
   const recipient = objective.targets && current(objective.targets, target);
+  const labelCounts = interacts.reduce((counts, item) => {
+    counts[item.label] = (counts[item.label] || 0) + 1;
+    return counts;
+  }, {});
+  const seenLabels = {};
+  const costLabel =
+    objective.cost === 0
+      ? "Free"
+      : (objective.cost ?? 1) + " Power";
+  const hint =
+    objective.kind === "control"
+      ? "Roll dice to take control of this secure objective."
+      : objective.kind === "source"
+        ? "Search this source token to claim an objective token and flip it Exhausted."
+        : null;
   return (
     <fieldset className="game-options">
-      <legend>Interact · 1 Power</legend>
+      <legend>Interact · {costLabel}</legend>
       <label>
         Target{" "}
         <select
           value={objective.value}
           onChange={(event) => setId(event.target.value)}
         >
-          {interacts.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
+          {interacts.map((o) => {
+            seenLabels[o.label] = (seenLabels[o.label] || 0) + 1;
+            const suffix =
+              labelCounts[o.label] > 1 ? " #" + seenLabels[o.label] : "";
+            return (
+              <option key={o.value} value={o.value}>
+                {o.label + suffix}
+              </option>
+            );
+          })}
         </select>
       </label>
+      {hint && <p>{hint}</p>}
       {recipient && (
         <label>
           Heal{" "}
@@ -351,6 +435,7 @@ export function InteractMenu({ interacts, disabled, onCommand }) {
         </label>
       )}
       <button
+        type="button"
         disabled={disabled}
         onClick={() =>
           onCommand({

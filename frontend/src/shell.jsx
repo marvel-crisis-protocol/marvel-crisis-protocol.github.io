@@ -15,9 +15,7 @@ export const Navigation = observer(function Navigation() {
     ["mine", "03", "My Collection"],
     ["rosters", "04", "Rosters"],
     ["battle", "08", "Battle"],
-    ...(["127.0.0.1", "localhost"].includes(location.hostname)
-      ? [["game", "10", "Game"]]
-      : []),
+    ["game", "10", "Game"],
     ["purchases", "09", "Planned Purchases"],
     ["album", "11", "Tactics Album"],
     ["releases", "12", "Releases"],
