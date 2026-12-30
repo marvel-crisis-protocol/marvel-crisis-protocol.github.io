@@ -182,3 +182,124 @@ test("Game runs fully in Web Worker on static host with localStorage persistence
     await env.close();
   }
 });
+
+test("04 Rosters can launch playable rosters in Game and marks unavailable rosters clearly", async ({
+  page,
+}) => {
+  const { pool } = require("../../game/catalog.cjs");
+  const errors = trackPageErrors(page);
+  const env = await startStaticServer();
+  const basePreset = pool.presets[0];
+  const secure3 = basePreset.crises
+    .filter((id) => pool.crises[id].type === "Secure")
+    .slice(0, 3);
+  const extract3 = basePreset.crises
+    .filter((id) => pool.crises[id].type === "Extraction")
+    .slice(0, 3);
+  const seededLibrary = {
+    version: 1,
+    owned: [],
+    manuallyOwned: [],
+    purchasedSets: [],
+    wishlist: [],
+    groups: [],
+    hobbyProgress: {},
+    albumOrder: [],
+    looseTactics: [],
+    rosters: [
+      {
+        id: "roster-ready",
+        name: "My Ready Avengers",
+        affiliation: "Avengers",
+        characters: [...basePreset.characters],
+        tactics: [...basePreset.tactics],
+        crises: [...secure3, ...extract3],
+        groups: [],
+      },
+      {
+        id: "roster-unavailable",
+        name: "Rotated Draft List",
+        affiliation: "Avengers",
+        characters: basePreset.characters.slice(0, 8),
+        tactics: [...basePreset.tactics],
+        crises: [
+          "gamma-wave-sweeps-across-midwest-ca09",
+          ...secure3.slice(1),
+          ...extract3,
+        ],
+        groups: [],
+      },
+    ],
+  };
+
+  try {
+    await page.addInitScript((data) => {
+      localStorage.setItem("mcp-companion-catalog-v1", JSON.stringify(data));
+    }, seededLibrary);
+
+    // 1. Open 04 Rosters and verify available vs unavailable badges.
+    await page.goto(env.origin + "/#screen=rosters");
+    await expect(page.locator(".roster-tile")).toHaveCount(2);
+
+    const readyPlayBtn = page.locator(
+      '.roster-tile [data-gm="play-tile"][data-roster="roster-ready"]',
+    );
+    await expect(readyPlayBtn).toBeVisible();
+    await expect(readyPlayBtn).toContainText("Play in Game");
+
+    const unavailTag = page.locator(
+      '.roster-tile [data-gm="unavailable-tile"][data-roster="roster-unavailable"]',
+    );
+    await expect(unavailTag).toBeVisible();
+    await expect(unavailTag).toContainText("Game unavailable");
+
+    // Open the unavailable roster in the editor and confirm disabled button.
+    await page
+      .locator('.roster-tile [data-rs="edit"][data-id="roster-unavailable"]')
+      .first()
+      .click();
+    const editorGameBtn = page.locator('[data-gm="play-editor"]');
+    await expect(editorGameBtn).toBeVisible();
+    await expect(editorGameBtn).toBeDisabled();
+    await expect(editorGameBtn).toContainText("Game Unavailable");
+
+    // Go back to 04 Rosters and click Play in Game on the ready roster.
+    await page.locator('nav button[data-action="rosters"]').click();
+    await expect(readyPlayBtn).toBeVisible();
+    await readyPlayBtn.click();
+
+    // 2. Verify Game opens with "My Ready Avengers" preselected for Player 1,
+    //    and "Rotated Draft List" is visible as a disabled Unavailable option.
+    const setupCard = page.getByRole("region", { name: "Match Setup" });
+    await expect(setupCard).toBeVisible({ timeout: 15000 });
+
+    const p1Roster = setupCard.getByLabel("Player 1 Roster");
+    await expect(p1Roster).toHaveValue("saved:roster-ready");
+
+    const unavailableOption = p1Roster.locator(
+      'option[value="saved:roster-unavailable"]',
+    );
+    await expect(unavailableOption).toHaveAttribute("disabled", "");
+    await expect(unavailableOption).toContainText("Unavailable");
+    await expect(unavailableOption).toContainText("needs 10 characters (has 8)");
+    await expect(unavailableOption).toContainText("1 unavailable/rotated crisis");
+
+    const unavailableDetails = setupCard.locator(".game-setup-unavailable");
+    await expect(unavailableDetails).toContainText(
+      "04 Rosters: 1 available, 1 unavailable",
+    );
+
+    // 3. Start a match using the saved roster from 04 Rosters.
+    await setupCard.getByLabel("Player 2 Control").selectOption("bot:greedy");
+    await setupCard.getByLabel("Bot Pace").selectOption("150");
+    await setupCard.getByRole("button", { name: "Start Match" }).click();
+
+    await expect(page.locator(".game-score-team.p1")).toContainText(
+      "My Ready Avengers",
+    );
+    expect(errors.consoleErrors).toEqual([]);
+    expect(errors.pageErrors).toEqual([]);
+  } finally {
+    await env.close();
+  }
+});

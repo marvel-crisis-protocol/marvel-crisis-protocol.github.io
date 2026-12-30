@@ -6,6 +6,7 @@ import { FighterPanel, GameTabs, Scoreboard, TeamStrip } from "./game-hud.jsx";
 import { useGameFeedback } from "./game-feedback.js";
 import { GameTactics } from "./game-tactics.jsx";
 import { request as gameRequest } from "./game-client.js";
+import { evaluateRosterForGame } from "./game-roster-check.js";
 import {
   ActionFeed,
   DecisionButton,
@@ -82,56 +83,6 @@ const tacticAffiliation = (card) =>
   typeof card?.affiliation === "string"
     ? card.affiliation
     : card?.affiliation?.name || "";
-function isPlayableRoster(r, catalog) {
-  if (!r || !catalog) return false;
-  const chars = r.characters;
-  const tactics = r.tactics;
-  const crises = r.crises;
-  if (
-    !Array.isArray(chars) ||
-    chars.length !== 10 ||
-    new Set(chars).size !== 10 ||
-    !chars.every(
-      (id) =>
-        Object.hasOwn(catalog.characters, id) &&
-        !catalog.characters[id]?.isGrunt,
-    ) ||
-    new Set(
-      chars.map(
-        (id) =>
-          (catalog.characters[id]?.name || "") +
-          (catalog.characters[id]?.alterEgo || ""),
-      ),
-    ).size !== 10
-  ) {
-    return false;
-  }
-  if (
-    !Array.isArray(tactics) ||
-    tactics.length !== 10 ||
-    new Set(tactics).size !== 10 ||
-    !tactics.every((id) => Object.hasOwn(catalog.tactics, id)) ||
-    new Set(tactics.map((id) => catalog.tactics[id]?.name)).size !== 10
-  ) {
-    return false;
-  }
-  if (
-    !Array.isArray(crises) ||
-    (crises.length !== 6 && crises.length !== 10) ||
-    new Set(crises).size !== crises.length ||
-    !crises.every((id) => Object.hasOwn(catalog.crises, id))
-  ) {
-    return false;
-  }
-  const half = crises.length / 2;
-  const secureCount = crises.filter(
-    (id) => catalog.crises[id]?.type === "Secure",
-  ).length;
-  const extractCount = crises.filter(
-    (id) => catalog.crises[id]?.type === "Extraction",
-  ).length;
-  return secureCount === half && extractCount === half;
-}
 const phases = {
   priority: "Priority Roll",
   "crisis-type": "Choose Crisis Type",
@@ -300,7 +251,15 @@ function MatchFinishedBanner({ state, disabled, onRematch }) {
   );
 }
 
-function RosterSetup({ catalog, records, botPolicies, disabled, onStart }) {
+function RosterSetup({
+  catalog,
+  records,
+  botPolicies,
+  disabled,
+  pendingRosterId,
+  onConsumePendingRoster,
+  onStart,
+}) {
   const defaultP1 = catalog.presets.some((r) => r.id === "avengers")
     ? "avengers"
     : catalog.presets[0]?.id || "";
@@ -317,8 +276,21 @@ function RosterSetup({ catalog, records, botPolicies, disabled, onStart }) {
   });
   const [botDelayMs, setBotDelayMs] = useState(450);
   const savedRecords = Array.isArray(records) ? records : [];
-  const available = savedRecords.filter((r) => isPlayableRoster(r, catalog));
-  const skippedCount = savedRecords.length - available.length;
+  const evaluated = savedRecords.map((roster) => ({
+    roster,
+    check: evaluateRosterForGame(roster, catalog),
+  }));
+  const available = evaluated
+    .filter((entry) => entry.check.playable)
+    .map((entry) => entry.roster);
+  const unavailable = evaluated.filter((entry) => !entry.check.playable);
+  useEffect(() => {
+    if (!pendingRosterId) return;
+    if (available.some((r) => r.id === pendingRosterId)) {
+      setSelected((current) => ({ ...current, p1: "saved:" + pendingRosterId }));
+    }
+    onConsumePendingRoster?.();
+  }, [pendingRosterId, available.map((r) => r.id).join("|")]);
   const effectiveSelected = {
     p1:
       selected.p1.startsWith("saved:") &&
@@ -440,7 +412,7 @@ function RosterSetup({ catalog, records, botPolicies, disabled, onStart }) {
                     setSelected({ ...selected, [p]: event.target.value })
                   }
                 >
-                  {available.length > 0 ? (
+                  {evaluated.length > 0 ? (
                     <>
                       <optgroup label="Presets">
                         {catalog.presets.map((r) => (
@@ -449,10 +421,16 @@ function RosterSetup({ catalog, records, botPolicies, disabled, onStart }) {
                           </option>
                         ))}
                       </optgroup>
-                      <optgroup label="Saved Rosters">
-                        {available.map((r) => (
-                          <option key={r.id} value={"saved:" + r.id}>
-                            {r.name}
+                      <optgroup label="04 Rosters">
+                        {evaluated.map(({ roster: r, check }) => (
+                          <option
+                            key={r.id}
+                            value={"saved:" + r.id}
+                            disabled={!check.playable}
+                          >
+                            {check.playable
+                              ? r.name
+                              : `${r.name} (Unavailable — ${check.summary})`}
                           </option>
                         ))}
                       </optgroup>
@@ -491,12 +469,20 @@ function RosterSetup({ catalog, records, botPolicies, disabled, onStart }) {
         })}
       </div>
 
-      {savedRecords.length > 0 && skippedCount > 0 && (
-        <p className="game-setup-hint">
-          {skippedCount} saved{" "}
-          {skippedCount === 1 ? "roster is" : "rosters are"} hidden (requires 10
-          characters, 10 tactics, and 6 or 10 supported crises).
-        </p>
+      {unavailable.length > 0 && (
+        <details className="game-setup-unavailable">
+          <summary>
+            04 Rosters: {available.length} available, {unavailable.length}{" "}
+            unavailable
+          </summary>
+          <ul>
+            {unavailable.map(({ roster: r, check }) => (
+              <li key={r.id}>
+                <strong>{r.name}</strong> — Unavailable ({check.summary})
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
 
       <div className="game-setup-footer">
@@ -649,7 +635,7 @@ function SquadForm({ roster, catalog, maximum, onSubmit }) {
   );
 }
 
-function GamePanel() {
+function GamePanel({ records, pendingRosterId, onConsumePendingRoster }) {
   const undoButton = useRef(null);
   const matchMenu = useRef(null);
   const [catalog, setCatalog] = useState(null);
@@ -1416,12 +1402,32 @@ function GamePanel() {
           onRematch={handleRematch}
         />
       )}
+      {pendingRosterId && state && state.phase !== "finished" && (
+        <div className="game-roster-notice" role="status">
+          <span>
+            Selected{" "}
+            <strong>
+              {records.find((r) => r.id === pendingRosterId)?.name || "roster"}
+            </strong>{" "}
+            from 04 Rosters. End the current match to start a new game with it.
+          </span>
+          <button
+            type="button"
+            className="game-quiet"
+            onClick={onConsumePendingRoster}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
       {catalog && (!state || state.phase === "finished") && (
         <RosterSetup
           catalog={catalog}
-          records={library.snapshot.rosters}
+          records={records}
           botPolicies={botPolicies}
           disabled={busy}
+          pendingRosterId={pendingRosterId}
+          onConsumePendingRoster={onConsumePendingRoster}
           onStart={startMatch}
         />
       )}
@@ -1781,5 +1787,11 @@ function GamePanel() {
 }
 
 export const GameWorkspace = observer(function GameWorkspace() {
-  return ui.screen === "game" ? <GamePanel /> : null;
+  return ui.screen === "game" ? (
+    <GamePanel
+      records={library.snapshot.rosters}
+      pendingRosterId={ui.pendingGameRoster}
+      onConsumePendingRoster={() => ui.setPendingGameRoster("")}
+    />
+  ) : null;
 });

@@ -14,6 +14,10 @@ import {
 } from "./stores/index.js";
 import { cardStatus } from "./stores/rosters.js";
 import { formatAlbumNumbers } from "./tactics-album.js";
+import {
+  evaluateRosterForGame,
+  rosterStoreLookup,
+} from "./game-roster-check.js";
 import { RoleIcons } from "./character-roles.jsx";
 import { useDialogBackdrop } from "./dialog-backdrop.js";
 import { RosterSquads } from "./roster-squads.jsx";
@@ -38,6 +42,8 @@ const RosterTile = memo(function RosterTile({
   missing,
   portraits,
   groups,
+  gameCheck,
+  onPlayGame,
 }) {
   return (
     <article className="roster-tile">
@@ -89,6 +95,30 @@ const RosterTile = memo(function RosterTile({
               ? "Missing " + count(missing, "model", "models")
               : "All models owned"}
         </span>
+        {gameCheck &&
+          (gameCheck.playable ? (
+            <button
+              type="button"
+              className="tag game-roster-tag ready"
+              data-gm="play-tile"
+              data-roster={r.id}
+              onClick={(event) => {
+                event.stopPropagation();
+                onPlayGame(r.id);
+              }}
+            >
+              Play in Game →
+            </button>
+          ) : (
+            <span
+              className="tag missing-tag game-roster-tag unavailable"
+              data-gm="unavailable-tile"
+              data-roster={r.id}
+              title={"Unavailable in Game: " + gameCheck.summary}
+            >
+              Game unavailable
+            </span>
+          ))}
       </div>
       <div className="actions roster-tile-actions">
         <button
@@ -413,6 +443,8 @@ export const RosterEditor = observer(function RosterEditor({
   notes,
   secure,
   extract,
+  gameCheck,
+  onPlayGame,
 }) {
   const entryHeading = useRef(null),
     nameInput = useRef(null);
@@ -718,6 +750,25 @@ export const RosterEditor = observer(function RosterEditor({
               <button data-bt="prepare-editor" onClick={battle.prepareEditor}>
                 Start Battle →
               </button>
+              {gameCheck &&
+                (gameCheck.playable ? (
+                  <button
+                    type="button"
+                    data-gm="play-editor"
+                    onClick={onPlayGame}
+                  >
+                    Play in Game →
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    data-gm="play-editor"
+                    disabled
+                    title={"Unavailable in Game: " + gameCheck.summary}
+                  >
+                    Game Unavailable
+                  </button>
+                ))}
               <button
                 className="quiet"
                 data-rs="duplicate"
@@ -1223,6 +1274,20 @@ export const RosterPicker = observer(function RosterPicker({
 const countText = (r) =>
   `${count(r.characters.length, "character", "characters")} · ${count(r.tactics.length, "tactic", "tactics")} · Secure ${rosters.crisisCount(r, "Secure")} / Extract ${rosters.crisisCount(r, "Extraction")}`;
 export const RosterWorkspace = observer(function RosterWorkspace() {
+  const gameLookup = rosterStoreLookup(catalog, rosters);
+  const openInGame = (id) => {
+    rosters.requestLeave(() => {
+      ui.setPendingGameRoster(id);
+      actions.navigate("game");
+    });
+  };
+  const playDraftInGame = () => {
+    const id = rosters.draft?.id;
+    if (id && rosters.save()) {
+      ui.setPendingGameRoster(id);
+      actions.navigate("game");
+    }
+  };
   if (rosters.draft) {
     const r = rosters.draft,
       tab = rosters.tab;
@@ -1266,6 +1331,8 @@ export const RosterWorkspace = observer(function RosterWorkspace() {
         notes={rosters.notes}
         secure={rosters.crisisCount(r, "Secure")}
         extract={rosters.crisisCount(r, "Extraction")}
+        gameCheck={gameLookup ? evaluateRosterForGame(r, gameLookup) : null}
+        onPlayGame={playDraftInGame}
       />
     );
   }
@@ -1289,6 +1356,8 @@ export const RosterWorkspace = observer(function RosterWorkspace() {
           (id) =>
             rosters.groups.find((g) => g.id === id) || { id, name: "Group" },
         ),
+        gameCheck: gameLookup ? evaluateRosterForGame(r, gameLookup) : null,
+        onPlayGame: openInGame,
       }))}
       filters={rosters.filters}
       affiliations={rosters.affiliations}

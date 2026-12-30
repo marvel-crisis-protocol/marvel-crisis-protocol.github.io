@@ -13,6 +13,7 @@ export class UIStore {
   importError = "";
   membership = false;
   rosterName = "";
+  pendingGameRoster = "";
   actions = {};
   timer = null;
   constructor(storage) {
@@ -66,6 +67,9 @@ export class UIStore {
   }
   setRosterName(value) {
     this.rosterName = value;
+  }
+  setPendingGameRoster(id) {
+    this.pendingGameRoster = id || "";
   }
   configure(actions) {
     this.actions = actions;
