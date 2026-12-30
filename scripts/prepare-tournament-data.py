@@ -58,18 +58,18 @@ def main():
         raise ValueError('Run enrich_places.py before preparing the scored site')
     result_index = {(r['event_id'], r['player_id']): r for r in results}
     source_rosters = json.loads((source / 'rosters.json').read_text())
-    variant_counts = Counter((r['event_id'],r['participant_id']) for r in source_rosters)
-    rosters, unresolved = [], []
+    parsed_rosters, seen_signatures, deduplicated = [], set(), []
     for original in source_rosters:
-        result = result_index[(original['event_id'], original['participant_id'])]
         entries, tactics, crises, gems = [], [], [], []
         raw_text = '\n\n'.join(original.get('text_lists', []))
+        effective_raw_text = raw_text or (original.get('text', '') if original['status'] == 'restricted' else '')
+        row_unresolved = []
         if original['status'] == 'encoded':
             for groups in original['lists']:
                 for item in groups.get('Characters', []):
                     cid = resolve(item['name'])
                     if not cid:
-                        unresolved.append({'listId': original['list_id'], 'name': item['name']})
+                        row_unresolved.append({'listId': original['list_id'], 'name': item['name']})
                     entries.append({'id': cid, 'name': item['name'], 'gems': item.get('gems', [])})
                 tactics += [x['name'] for x in groups.get('Team Tactics', [])]
                 crises += [x['name'] for x in groups.get('Crises', [])]
@@ -90,8 +90,35 @@ def main():
                 cid = resolve(line, threat)
                 if cid and not any(x['id'] == cid for x in entries):
                     entries.append({'id': cid, 'name': characters[cid]['name'], 'gems': []})
+        # Deduplicate exact duplicate submissions for the same performance
+        # (e.g. players accidentally submitting the identical list twice on Longshanks).
+        signature = (
+            original['event_id'],
+            original['participant_id'],
+            original['status'],
+            tuple((e['id'], e['name'], tuple(e.get('gems', []))) for e in entries),
+            tuple(tactics),
+            tuple(crises),
+            tuple(json.dumps(g, sort_keys=True) for g in gems),
+            effective_raw_text,
+        )
+        if signature in seen_signatures:
+            deduplicated.append({'eventId': original['event_id'], 'playerId': original['participant_id'], 'listId': original['list_id']})
+            continue
+        seen_signatures.add(signature)
+        parsed_rosters.append((original, entries, tactics, crises, gems, effective_raw_text, row_unresolved))
+
+    variant_counts = Counter((orig['event_id'], orig['participant_id']) for orig, *_ in parsed_rosters)
+    variant_seen = Counter()
+    rosters, unresolved = [], []
+    for original, entries, tactics, crises, gems, effective_raw_text, row_unresolved in parsed_rosters:
+        result = result_index[(original['event_id'], original['participant_id'])]
+        unresolved.extend(row_unresolved)
         ids = list(dict.fromkeys(x['id'] for x in entries if x['id']))
-        variant_count = variant_counts[(original['event_id'],original['participant_id'])]
+        perf_key = (original['event_id'], original['participant_id'])
+        variant_seen[perf_key] += 1
+        variant_number = variant_seen[perf_key]
+        variant_count = variant_counts[perf_key]
         performance_points = result.get('performance_points')
         points_share = performance_points / variant_count if performance_points is not None else None
         for cid in ids:
@@ -100,10 +127,10 @@ def main():
                 characters[cid]['points'] += points_share
         links = original.get('external_links', [])
         rosters.append({'id': f"{original['event_id']}-{original['participant_id']}-{original['list_id']}",
-                        'listId': original['list_id'], 'variant': original.get('variant', 1),
+                        'listId': original['list_id'], 'variant': variant_number,
                         'kind': original['status'], 'characterIds': ids, 'characters': entries,
                         'inventoryComplete': bool(entries) and all(x['id'] for x in entries) and (original['status']=='encoded' or len(entries)==10),
-                        'tactics': tactics, 'crises': crises, 'gems': gems, 'rawText': raw_text or (original.get('text','') if original['status']=='restricted' else ''),
+                        'tactics': tactics, 'crises': crises, 'gems': gems, 'rawText': effective_raw_text,
                         'player': result['player'], 'playerId': result['player_id'],
                         'event': result['event'], 'eventId': result['event_id'], 'eventUrl': result['event_url'],
                         'date': result['event_start_date'], 'location': result['location'],
@@ -150,11 +177,11 @@ def main():
     scored = subprocess.run(['node',str(SITE/'score-tournament-snapshot.cjs')],input=json.dumps(data),text=True,capture_output=True,check=True)
     data = json.loads(scored.stdout)
     (output / 'data.js').write_text('window.ROSTER_ATLAS = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
-    (args.audit_dir / 'data-audit.json').write_text(json.dumps({'source':str(source),'snapshot':manifest['generated_at'],'data_sha256':hashlib.sha256((output/'data.js').read_bytes()).hexdigest(),'characters': len(characters), 'rosters': len(rosters),
+    (args.audit_dir / 'data-audit.json').write_text(json.dumps({'source':str(source),'snapshot':manifest['generated_at'],'data_sha256':hashlib.sha256((output/'data.js').read_bytes()).hexdigest(),'characters': len(characters), 'rosters': len(rosters), 'deduplicated_variants': len(deduplicated),
         'unresolved_encoded_characters':unresolved,
         'text_character_counts': dict(Counter(len(x['characterIds']) for x in rosters if x['kind'] == 'text')),
         'unindexed': [{'listId': x['listId'], 'player': x['player'], 'text': x['rawText']} for x in rosters if not x['characterIds']]}, ensure_ascii=False, indent=2))
-    print(f'Indexed {len(characters)} characters and {len(rosters)} rosters; {data["meta"]["unindexed"]} lists without identifiable characters')
+    print(f'Indexed {len(characters)} characters and {len(rosters)} rosters ({len(deduplicated)} duplicate variants removed); {data["meta"]["unindexed"]} lists without identifiable characters')
 
 
 if __name__ == '__main__':

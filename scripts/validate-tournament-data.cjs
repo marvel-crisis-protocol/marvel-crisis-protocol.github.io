@@ -12,11 +12,76 @@ const source = JSON.parse(fs.readFileSync(path.join(root, "results.json")));
 const sourceRosters = JSON.parse(
   fs.readFileSync(path.join(root, "rosters.json")),
 );
+
+function stableJson(value) {
+  if (Array.isArray(value)) return "[" + value.map(stableJson).join(",") + "]";
+  if (value && typeof value === "object") {
+    return (
+      "{" +
+      Object.keys(value)
+        .sort()
+        .map((k) => JSON.stringify(k) + ":" + stableJson(value[k]))
+        .join(",") +
+      "}"
+    );
+  }
+  return JSON.stringify(value);
+}
+
+function sourceSignature(original) {
+  const rawText =
+    (original.text_lists || []).join("\n\n") ||
+    (original.status === "restricted" ? original.text || "" : "");
+  if (original.status === "encoded") {
+    const chars = original.lists.flatMap((group) =>
+      (group.Characters || []).map((c) => [c.name, c.gems || []]),
+    );
+    const tactics = original.lists.flatMap((group) =>
+      (group["Team Tactics"] || []).map((x) => x.name),
+    );
+    const crises = original.lists.flatMap((group) =>
+      (group.Crises || []).map((x) => x.name),
+    );
+    const gems = original.lists.flatMap((group) =>
+      (group["Infinity Gems"] || []).map(stableJson),
+    );
+    return JSON.stringify([
+      original.event_id,
+      original.participant_id,
+      original.status,
+      chars,
+      tactics,
+      crises,
+      gems,
+      rawText,
+    ]);
+  }
+  return JSON.stringify([
+    original.event_id,
+    original.participant_id,
+    original.status,
+    rawText,
+  ]);
+}
+
+const expectedSourceRosters = [];
+const expectedCounts = new Map();
+const seenSignatures = new Set();
+for (const original of sourceRosters) {
+  const sig = sourceSignature(original);
+  if (seenSignatures.has(sig)) continue;
+  seenSignatures.add(sig);
+  expectedSourceRosters.push(original);
+  const key = original.event_id + ":" + original.participant_id;
+  expectedCounts.set(key, (expectedCounts.get(key) || 0) + 1);
+}
+
 assert(manifest.complete);
 assert.equal(manifest.errors, 0);
 assert.equal(data.meta.end, manifest.end);
-assert.equal(data.meta.rosters, manifest.roster_variants);
-assert.equal(data.rosters.length, manifest.roster_variants);
+assert(expectedSourceRosters.length <= manifest.roster_variants);
+assert.equal(data.meta.rosters, expectedSourceRosters.length);
+assert.equal(data.rosters.length, expectedSourceRosters.length);
 assert.equal(new Set(data.rosters.map((r) => r.id)).size, data.rosters.length);
 const appearances = new Map();
 for (const r of data.rosters) {
@@ -33,10 +98,16 @@ for (const r of data.rosters) {
 assert.equal(appearances.size, manifest.results);
 assert.equal(new Set(data.rosters.map((r) => r.eventId)).size, manifest.events);
 for (const r of source) {
-  const rows = appearances.get(r.event_id + ":" + r.player_id);
+  const key = r.event_id + ":" + r.player_id;
+  const rows = appearances.get(key);
   assert(rows?.length);
-  assert.equal(rows.length, r.roster_count);
+  assert.equal(rows.length, expectedCounts.get(key));
+  assert(rows.length <= r.roster_count);
   assert(rows.every((x) => x.variantCount === rows.length));
+  assert.deepEqual(
+    rows.map((x) => x.variant),
+    rows.map((_, i) => i + 1),
+  );
   if (rows[0].performancePoints !== null)
     assert(
       Math.abs(
@@ -49,7 +120,7 @@ assert.deepEqual(
   [...new Set(data.rosters.map((r) => String(r.playerId)))].sort(),
 );
 const byId = new Map(data.rosters.map((r) => [r.id, r]));
-for (const original of sourceRosters) {
+for (const original of expectedSourceRosters) {
   const row = byId.get(
     `${original.event_id}-${original.participant_id}-${original.list_id}`,
   );
@@ -65,6 +136,7 @@ for (const original of sourceRosters) {
     assert.equal(row.inventoryComplete, false);
 }
 assert.equal(JSON.stringify(core.scoreData(data)), JSON.stringify(data));
+const deduped = manifest.roster_variants - data.rosters.length;
 console.log(
-  `Validated ${manifest.events} events, ${manifest.results} performances, ${data.rosters.length} rosters, ${data.players.length} players, signed scoring and variant weights.`,
+  `Validated ${manifest.events} events, ${manifest.results} performances, ${data.rosters.length} rosters (${deduped} exact duplicates removed), ${data.players.length} players, signed scoring and variant weights.`,
 );
