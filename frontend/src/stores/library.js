@@ -87,6 +87,7 @@ export class LibraryStore {
         characters: [...r.characters],
         tactics: [...(r.tactics || [])],
         crises: [...(r.crises || [])],
+        gems: [...(r.gems || [])],
         groups: [...(r.groups || [])],
       })),
       groups: (value.groups || []).map((g) => ({ ...g })),

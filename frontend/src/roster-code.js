@@ -1,7 +1,14 @@
+import { latestGems } from "./validation.js";
+
 const MAX_CODE_LENGTH = 20000;
 const MAX_ITEMS = 200;
-const kinds = ["characters", "tactics", "crises"];
-const labels = { characters: "Character", tactics: "Tactic", crises: "Crisis" };
+const kinds = ["characters", "tactics", "crises", "gems"];
+const labels = {
+  characters: "Character",
+  tactics: "Tactic",
+  crises: "Crisis",
+  gems: "Infinity Gem",
+};
 
 // Exchange only roster membership and labels, never local IDs, groups or ownership.
 export function createRosterCodeCodec({
@@ -11,16 +18,41 @@ export function createRosterCodeCodec({
 }) {
   const bySlug = new Map();
   const byCode = new Map();
+  const rawTactics = cards?.tactics || [];
+  const rawGems = [
+    ...(cards?.gems || []),
+    ...rawTactics.filter((row) => row.isInfinityGem),
+  ];
+  const gemFamilies = new Map(
+    latestGems(rawGems).map((row) => [row.cardFamily || row.name, row.slug]),
+  );
+  const rowsByKind = {
+    characters: characters || [],
+    tactics: rawTactics.filter((row) => !row.isInfinityGem),
+    crises: cards?.crises || [],
+    gems: rawGems,
+  };
+  const resolveSlug = (kind, row) => {
+    if (kind === "characters") return row.slug;
+    const mapped = canonical(kind, row.slug);
+    if (mapped !== row.slug) return mapped;
+    if (kind === "gems") {
+      const viaTactics = canonical("tactics", row.slug);
+      if (viaTactics !== row.slug) return viaTactics;
+      return gemFamilies.get(row.cardFamily || row.name) || row.slug;
+    }
+    return row.slug;
+  };
   for (const kind of kinds) {
-    for (const row of kind === "characters" ? characters : cards[kind]) {
-      const slug = kind === "characters" ? row.slug : canonical(kind, row.slug);
+    for (const row of rowsByKind[kind]) {
+      const slug = resolveSlug(kind, row);
       bySlug.set(kind + ":" + row.slug, { ...row, slug });
       if (!/^\d{8}$/.test(row.exportCode ?? "")) continue;
       const entry = {
         kind,
         slug,
         name: row.name,
-        unsupported: row.isGrunt || row.isInfinityGem,
+        unsupported: !!row.isGrunt,
       };
       const old = byCode.get(row.exportCode);
       if (old?.unsupported && entry.unsupported) continue;
@@ -45,7 +77,8 @@ export function createRosterCodeCodec({
       groups: [],
     };
     for (const kind of kinds) {
-      const ids = roster[kind];
+      const ids =
+        kind === "gems" && roster[kind] === undefined ? [] : roster[kind];
       if (
         !Array.isArray(ids) ||
         ids.length > MAX_ITEMS ||
@@ -56,14 +89,14 @@ export function createRosterCodeCodec({
       for (const id of ids) {
         const row = bySlug.get(kind + ":" + id);
         if (!row) throw Error(`${labels[kind]} not found in catalog: ${id}`);
-        if (row.isGrunt || row.isInfinityGem)
+        if (row.isGrunt)
           throw Error(
             "This card is not supported in a roster: " + row.name,
           );
         if (result[kind].includes(row.slug)) {
           if (kind === "characters")
             throw Error("Duplicate character: " + row.name);
-          continue; // Different printings of a tactic/crisis are one roster member.
+          continue; // Different printings of a tactic/crisis/gem are one roster member.
         }
         result[kind].push(row.slug);
       }
@@ -75,13 +108,15 @@ export function createRosterCodeCodec({
     const value = normalize(roster);
     let code;
     if (format === "companion") {
-      const bytes = new TextEncoder().encode(
-        JSON.stringify([
-          value.name,
-          value.affiliation,
-          ...kinds.map((kind) => value[kind]),
-        ]),
-      );
+      const payload = [
+        value.name,
+        value.affiliation,
+        value.characters,
+        value.tactics,
+        value.crises,
+      ];
+      if (value.gems.length) payload.push(value.gems);
+      const bytes = new TextEncoder().encode(JSON.stringify(payload));
       if (bytes.length > MAX_CODE_LENGTH)
         throw Error("Roster is too large for a code.");
       code =
@@ -139,10 +174,10 @@ export function createRosterCodeCodec({
       } catch {
         throw Error("MCP Companion code is corrupted. Copy the entire code.");
       }
-      if (!Array.isArray(value) || value.length !== 5)
+      if (!Array.isArray(value) || (value.length !== 5 && value.length !== 6))
         throw Error("Invalid roster contents in code.");
-      const [name, affiliation, characters, tactics, crises] = value;
-      return normalize({ name, affiliation, characters, tactics, crises });
+      const [name, affiliation, characters, tactics, crises, gems = []] = value;
+      return normalize({ name, affiliation, characters, tactics, crises, gems });
     }
     if (/^https?:\/\//i.test(code)) {
       try {
@@ -160,12 +195,16 @@ export function createRosterCodeCodec({
     const tokens = code.split(",").map((token) => token.trim());
     if (
       tokens.length > MAX_ITEMS ||
-      tokens.some((token) => !/^\d{8}$/.test(token))
+      tokens.some((token) => !/^\d{8}(-\d{8})*$/.test(token))
     )
       throw Error(
         "A Jarvis code consists of comma-separated 8-digit card codes. Make sure the full code was copied.",
       );
-    const unknown = tokens.filter((token) => !byCode.has(token));
+    const partsList = tokens.map((token) => token.split("-"));
+    const allParts = partsList.flat();
+    if (allParts.length > MAX_ITEMS)
+      throw Error("Roster is too large for a Jarvis code.");
+    const unknown = allParts.filter((part) => !byCode.has(part));
     if (unknown.length)
       throw Error("Unknown card codes: " + [...new Set(unknown)].join(", "));
     const roster = {
@@ -174,15 +213,30 @@ export function createRosterCodeCodec({
       characters: [],
       tactics: [],
       crises: [],
+      gems: [],
     };
-    for (const token of tokens) {
-      const item = byCode.get(token);
-      if (item.ambiguous) throw Error("Ambiguous card code: " + token);
-      if (item.unsupported)
-        throw Error(
-          "This card is not supported in a roster: " + item.name,
-        );
-      roster[item.kind].push(item.slug);
+    for (let i = 0; i < partsList.length; i++) {
+      const items = partsList[i].map((part) => {
+        const item = byCode.get(part);
+        if (item.ambiguous) throw Error("Ambiguous card code: " + part);
+        if (item.unsupported)
+          throw Error(
+            "This card is not supported in a roster: " + item.name,
+          );
+        return item;
+      });
+      if (items.length === 1) {
+        roster[items[0].kind].push(items[0].slug);
+      } else {
+        const [holder, ...attached] = items;
+        if (
+          holder.kind !== "characters" ||
+          attached.some((item) => item.kind !== "gems")
+        )
+          throw Error("Invalid character-gem code: " + tokens[i]);
+        roster.characters.push(holder.slug);
+        for (const gem of attached) roster.gems.push(gem.slug);
+      }
     }
     return normalize(roster);
   }

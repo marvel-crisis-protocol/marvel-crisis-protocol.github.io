@@ -213,3 +213,38 @@ test("invalid imports do not mutate saved data; URLs, Back, reload, copy fallbac
   expect((await saved(page)).rosters).toEqual(seed.rosters);
   expect(errors).toEqual([]);
 });
+
+test("Infinity Gem codes import cleanly, display on the Gems tab, open their card and re-export", async ({
+  page,
+}) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(origin + "#screen=rosters");
+  await page.locator('[data-rs="import-code"]').click();
+  const dialog = page.locator("#roster-action-dialog");
+  await dialog.locator("#roster-code-text").fill("00150101,00250103");
+  await dialog
+    .getByRole("button", { name: "Open Roster", exact: true })
+    .click();
+  await expect(page.locator("#roster-tab-gems")).toContainText("1");
+  await page.locator("#roster-tab-gems").click();
+  await expect(
+    page.locator('[data-rs="card"][data-kind="gems"]'),
+  ).toContainText("Infinity Gem: Reality");
+  await page.locator('[data-rs="card"][data-kind="gems"]').click();
+  await expect(page.locator("#game-card-dialog")).toBeVisible();
+  await expect(page.locator("#game-card-title")).toHaveText(
+    "Infinity Gem: Reality",
+  );
+  await page.locator('[data-rs="close-card"]').click();
+  await page.locator("#editor-name").fill("Black Order Reality");
+  await page.locator('[data-rs="save"]').click();
+  const stored = (await saved(page)).rosters[0];
+  expect(stored.characters).toEqual(["corvus-glaive"]);
+  expect(stored.gems).toEqual(["infinity-gem-reality-ca10"]);
+  await page.locator('.roster-tile [data-rs="export-code"]').click();
+  await expect(dialog.locator("#roster-code-text")).toHaveValue(
+    "00150101,00250103",
+  );
+  expect(errors).toEqual([]);
+});

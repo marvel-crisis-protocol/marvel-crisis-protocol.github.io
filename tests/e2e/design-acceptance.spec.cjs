@@ -140,7 +140,7 @@ test("tabs support arrows, Home and End while keeping one Tab stop and labelled 
   await expect(page.getByRole("tabpanel", { name: /Tactics/ })).toBeVisible();
   expect(await tabs.locator('[tabindex="0"]').count()).toBe(1);
   await page.keyboard.press("End");
-  await expect(tabs.getByRole("tab", { name: /Crises/ })).toBeFocused();
+  await expect(tabs.getByRole("tab", { name: /Gems/ })).toBeFocused();
   await page.keyboard.press("Home");
   await expect(tabs.getByRole("tab", { name: /Characters/ })).toBeFocused();
   await open(

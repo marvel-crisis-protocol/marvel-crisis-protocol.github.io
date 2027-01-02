@@ -6,10 +6,12 @@ let codec, cardIndex, cards, create;
 test.before(async () => {
   create = (await import("../frontend/src/roster-code.js"))
     .createRosterCodeCodec;
-  const { latestCards } = await import("../frontend/src/validation.js");
-  cards = Object.fromEntries(
-    ["tactics", "crises"].map((kind) => [kind, latestCards(rawCards[kind])]),
-  );
+  const { latestCards, latestGems } = await import("../frontend/src/validation.js");
+  cards = {
+    tactics: latestCards(rawCards.tactics),
+    crises: latestCards(rawCards.crises),
+    gems: latestGems(rawCards.tactics),
+  };
   cardIndex = new Map();
   for (const kind of ["tactics", "crises"]) {
     const families = new Map(
@@ -20,6 +22,15 @@ test.before(async () => {
         kind + ":" + row.slug,
         families.get(row.cardFamily || row.name) || row,
       );
+  }
+  const gemFamilies = new Map(
+    cards.gems.map((c) => [c.cardFamily || c.name, c]),
+  );
+  for (const row of rawCards.tactics) {
+    if (!row.isInfinityGem) continue;
+    const canonicalGem = gemFamilies.get(row.cardFamily || row.name) || row;
+    cardIndex.set("gems:" + row.slug, canonicalGem);
+    cardIndex.set("tactics:" + row.slug, canonicalGem);
   }
   codec = create({
     characters: catalog.characters,
@@ -81,7 +92,58 @@ test("Companion codes preserve Unicode names, affiliation and membership across 
   assert.equal(codec.encode(value, "companion"), code);
 });
 
-test("separate Prime Sentinel copies remain distinct; unsupported gems, unknown IDs and malformed codes fail without partial lists", () => {
+test("Infinity Gems decode from standalone and hyphenated Jarvis codes and round-trip in both formats", () => {
+  const standalone = codec.decode("00150101,00250103");
+  assert.deepEqual(standalone.characters, ["corvus-glaive"]);
+  assert.deepEqual(standalone.gems, ["infinity-gem-reality-ca10"]);
+  assert.equal(codec.encode(standalone), "00150101,00250103");
+
+  const hyphenated = codec.decode("00150101-00250103");
+  assert.deepEqual(hyphenated, standalone);
+
+  const multiGem = codec.decode("01910101-01910104-00250101");
+  assert.deepEqual(multiGem.characters, ["adam-warlock"]);
+  assert.deepEqual(multiGem.gems, [
+    "infinity-gem-bonded-soul",
+    "infinity-gem-mind-ca10",
+  ]);
+  assert.equal(codec.encode(multiGem), "01910101,01910104,00250101");
+
+  const realLongshanksWithGems = codec.decode(
+    "https://www.jarvis-protocol.com/roster-validator?mctCode=00480101%2C01440101%2C00230101%2C00650101%2C02450103%2C01860102%2C00150101-00250103%2C00150102%2C00740101%2C00940101%2C00480202%2C00480203%2C00570202%2C01430202%2C01860202%2C00150202%2C00010215%2C00050203%2C01070202%2C00470203%2C20230303%2C00010301%2C20130302%2C20230302%2C20130310%2C20230307%2C20130309%2C20130303%2C00420301%2C00010304",
+  );
+  assert.equal(realLongshanksWithGems.characters.length, 10);
+  assert.equal(realLongshanksWithGems.tactics.length, 10);
+  assert.equal(realLongshanksWithGems.crises.length, 10);
+  assert.deepEqual(realLongshanksWithGems.gems, ["infinity-gem-reality-ca10"]);
+  assert.deepEqual(
+    codec.decode(codec.encode(realLongshanksWithGems)),
+    realLongshanksWithGems,
+  );
+
+  const companion = codec.encode(
+    { ...roster(), gems: ["infinity-gem-reality", "infinity-gem-power"] },
+    "companion",
+  );
+  const fromCompanion = codec.decode(companion);
+  assert.deepEqual(fromCompanion.gems, [
+    "infinity-gem-reality-ca10",
+    "infinity-gem-power-cp222",
+  ]);
+  assert.equal(codec.encode(fromCompanion, "companion"), companion);
+
+  // Even without a custom gem canonicalizer, duplicate printings sharing an exportCode stay unambiguous.
+  const defaultCanonicalCodec = create({
+    characters: catalog.characters,
+    cards: rawCards,
+  });
+  assert.deepEqual(defaultCanonicalCodec.decode("00250103,00250102").gems, [
+    "infinity-gem-reality-ca10",
+    "infinity-gem-power-cp222",
+  ]);
+});
+
+test("separate Prime Sentinel copies remain distinct; unsupported grunts, invalid gem attachments, unknown IDs and malformed codes fail without partial lists", () => {
   assert.deepEqual(codec.decode("20230101,20230102").characters, [
     "prime-sentinel-1",
     "prime-sentinel-2",
@@ -93,7 +155,10 @@ test("separate Prime Sentinel copies remain distinct; unsupported gems, unknown 
     "00040101 garbage",
     "00040101,99999999",
     "00040101,00040101",
-    "00250101",
+    "00040101-00010201",
+    "00010201-00250103",
+    "00150101-99999999",
+    "00150101-",
     "MCP2.abc",
     "MCP1.%bad",
     "MCP1.YQ",
@@ -108,12 +173,20 @@ test("separate Prime Sentinel copies remain distinct; unsupported gems, unknown 
     /not found/,
   );
   assert.throws(
+    () => codec.decode(payload(["Name", "", ["hand-ninjas-grunts"], [], []])),
+    /not supported in a roster/,
+  );
+  assert.throws(
     () => codec.decode(payload(["Name", "", ["hulk"], "not-an-array", []])),
     /Invalid/,
   );
   assert.throws(
     () => codec.decode(payload(["x".repeat(101), "", [], [], []])),
     /name/,
+  );
+  assert.throws(
+    () => codec.decode(payload(["Name", "", ["hulk"], [], [], ["unknown-gem"]])),
+    /Infinity Gem not found/,
   );
 });
 
@@ -229,4 +302,23 @@ test("export includes unsaved edits; importing another roster uses the existing 
   assert.equal(store.dirty, true);
   assert.equal(library.snapshot.rosters.length, 1);
   assert.equal(library.snapshot.rosters[0].name, roster().name);
+});
+
+test("RosterStore imports, persists and re-exports rosters with Infinity Gems", async () => {
+  const { library, store } = await stores();
+  store.showCodeImport();
+  store.setCodeInput("00150101,00250103");
+  assert.equal(store.importCode(), true);
+  assert.deepEqual([...store.draft.characters], ["corvus-glaive"]);
+  assert.deepEqual([...store.draft.gems], ["infinity-gem-reality-ca10"]);
+  store.setField("name", "Corvus Reality");
+  assert.equal(store.save(), true);
+  const saved = library.snapshot.rosters.find((r) => r.name === "Corvus Reality");
+  assert.deepEqual(saved.gems, ["infinity-gem-reality-ca10"]);
+  store.showCode(saved.id, "mct");
+  assert.equal(store.dialog.code, "00150101,00250103");
+  store.setCodeFormat("companion");
+  assert.deepEqual(codec.decode(store.dialog.code).gems, [
+    "infinity-gem-reality-ca10",
+  ]);
 });

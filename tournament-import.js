@@ -27,8 +27,19 @@
       return [match.slug];
     }))];}
     const tactics=cards('tactics'),crises=cards('crises');
+    const gemNames=[
+      ...(roster.gems||[]).map(g=>typeof g==='string'?g:g?.name||''),
+      ...(roster.characters||[]).flatMap(c=>c.gems||[])
+    ];
+    const gems=[...new Set(gemNames.flatMap(raw=>
+      String(raw||'').replace(/\s+gems?\s*$/i,'').split(/\s+and\s+/i).flatMap(part=>{
+        const target=key('Infinity Gem: '+part.trim());
+        const match=(cardLists.gems||[]).find(c=>key(c.name)===target||key(c.slug)===target);
+        return match?[match.slug]:[];
+      })
+    ))];
     return {name:`${roster.player} · ${roster.wins}/${roster.losses} · ${roster.event}`.slice(0,100),
-      affiliation:roster.affiliations.length===1?roster.affiliations[0]:'',characters,tactics,crises,groups:[],
+      affiliation:roster.affiliations.length===1?roster.affiliations[0]:'',characters,tactics,crises,gems,groups:[],
       tournamentSource:{id:roster.id,player:roster.player,event:roster.event,url:roster.eventUrl,date:roster.date,
         record:`${roster.wins}/${roster.losses}/${roster.draws}`,place:roster.place,fieldSize:roster.fieldSize,
         unresolved,incomplete:!roster.inventoryComplete,rawText:roster.rawText||'',

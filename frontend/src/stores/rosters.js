@@ -1,6 +1,7 @@
 import { makeAutoObservable, observableRef } from "mobx";
 import { words } from "./catalog.js";
 import { createRosterCodeCodec } from "../roster-code.js";
+import { latestGems } from "../validation.js";
 import {
   defaultSquadPlanner,
   squadSettings,
@@ -12,6 +13,7 @@ export const normalizeRoster = (r) => ({
   characters: [...r.characters],
   tactics: [...(r.tactics || [])],
   crises: [...(r.crises || [])],
+  gems: [...(r.gems || [])],
   groups: [...(r.groups || [])],
 });
 export const cardStatus = (c) =>
@@ -32,7 +34,7 @@ export class RosterStore {
   picker = null;
   dialog = null;
   leave = null;
-  cards = { tactics: [], crises: [] };
+  cards = { tactics: [], crises: [], gems: [] };
   cardIndex = new Map();
   cardError = "";
   insights = null;
@@ -67,7 +69,11 @@ export class RosterStore {
     archiveAffiliations,
     codeCards = cards,
   }) {
-    this.cards = cards;
+    this.cards = {
+      tactics: cards.tactics || [],
+      crises: cards.crises || [],
+      gems: cards.gems || latestGems(codeCards?.tactics || []),
+    };
     this.cardIndex = index;
     this.cardError = error;
     this.insights = insights;
@@ -145,7 +151,10 @@ export class RosterStore {
     return true;
   }
   card(kind, slug) {
-    return this.cardIndex.get(kind + ":" + slug);
+    return (
+      this.cardIndex.get(kind + ":" + slug) ||
+      (kind === "gems" ? this.cardIndex.get("tactics:" + slug) : undefined)
+    );
   }
   canonical(kind, slug) {
     return this.card(kind, slug)?.slug || slug;
@@ -434,7 +443,7 @@ export class RosterStore {
       type: "",
       available: false,
       challenger: kind === "crises",
-      sort: kind === "characters" ? "name" : "popularity",
+      sort: kind === "characters" || kind === "gems" ? "name" : "popularity",
       statsAffiliation: "",
       statsCharacter: relatedTo || "",
       relatedTo,
@@ -483,7 +492,7 @@ export class RosterStore {
   }
   get coverage() {
     const p = this.picker;
-    return p && p.kind !== "characters"
+    return p && (p.kind === "tactics" || p.kind === "crises")
       ? this.insights?.statistics(p.kind, {
           affiliation: p.statsAffiliation,
           character: p.statsCharacter,
@@ -580,7 +589,7 @@ export class RosterStore {
           restricted.map((c) => c.name).join(", ") +
           ". Check the limits for your selected format.",
       );
-    for (const kind of ["tactics", "crises"]) {
+    for (const kind of ["tactics", "crises", "gems"]) {
       const bad = r[kind]
         .map((s) => this.card(kind, s))
         .filter(
@@ -589,7 +598,11 @@ export class RosterStore {
         );
       if (bad.length)
         notes.push(
-          (kind === "tactics" ? "Tactics" : "Crises") +
+          (kind === "tactics"
+            ? "Tactics"
+            : kind === "crises"
+              ? "Crises"
+              : "Infinity Gems") +
             " outside Standard: " +
             bad.map((c) => c.name).join(", ") +
             ".",

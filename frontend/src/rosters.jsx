@@ -396,7 +396,13 @@ const SelectedItem = memo(function SelectedItem({ item, kind }) {
             }}
           >
             <span className="card-symbol">
-              {kind === "tactics" ? "TT" : card?.type === "Secure" ? "S" : "E"}
+              {kind === "tactics"
+                ? "TT"
+                : kind === "gems"
+                  ? "IG"
+                  : card?.type === "Secure"
+                    ? "S"
+                    : "E"}
             </span>
             <span>
               <strong>
@@ -410,7 +416,9 @@ const SelectedItem = memo(function SelectedItem({ item, kind }) {
               <small>
                 {kind === "crises"
                   ? `${card?.type === "Secure" ? "Secure" : "Extract"} · Threat ${card?.threatLevel ?? "—"} · Map ${card?.setup || "—"}`
-                  : card?.affiliation?.name || "Unaffiliated"}{" "}
+                  : kind === "gems"
+                    ? `Threat +${card?.threatLevel ?? 0}`
+                    : card?.affiliation?.name || "Unaffiliated"}{" "}
                 · {status}
               </small>
             </span>
@@ -588,6 +596,11 @@ export const RosterEditor = observer(function RosterEditor({
         <span>
           Extract <b>{extract}</b> / 5
         </span>
+        {r.gems.length > 0 && (
+          <span>
+            <b>{r.gems.length}</b> {r.gems.length === 1 ? "gem" : "gems"}
+          </span>
+        )}
       </div>
       <RoleIcons
         slugs={r.characters}
@@ -606,6 +619,7 @@ export const RosterEditor = observer(function RosterEditor({
           ["characters", "Characters"],
           ["tactics", "Tactics"],
           ["crises", "Crises"],
+          ["gems", "Gems"],
         ].map(([id, label]) => (
           <button
             key={id}
@@ -638,10 +652,12 @@ export const RosterEditor = observer(function RosterEditor({
               ? "Characters"
               : tab === "tactics"
                 ? "Team Tactics Cards"
-                : "Secure & Extract"}
+                : tab === "gems"
+                  ? "Infinity Gems"
+                  : "Secure & Extract"}
           </h2>
           <div className="actions photo-section-actions">
-            <PhotoButton kind={tab} />
+            {tab !== "gems" && <PhotoButton kind={tab} />}
             {items.length > 0 && (
               <button
                 data-rs="pick"
@@ -714,7 +730,9 @@ export const RosterEditor = observer(function RosterEditor({
                 ? "No characters selected"
                 : tab === "tactics"
                   ? "No tactics selected"
-                  : "No crises selected"}
+                  : tab === "gems"
+                    ? "No Infinity Gems selected"
+                    : "No crises selected"}
             </h3>
             <p>
               Add items from the catalog. Incomplete rosters can still be saved.
@@ -981,7 +999,13 @@ const PickerRow = memo(
             <Avatar character={c} />
           ) : (
             <span className="card-symbol">
-              {kind === "tactics" ? "TT" : c.type === "Secure" ? "S" : "E"}
+              {kind === "tactics"
+                ? "TT"
+                : kind === "gems"
+                  ? "IG"
+                  : c.type === "Secure"
+                    ? "S"
+                    : "E"}
             </span>
           )}
           <span>
@@ -1001,6 +1025,8 @@ const PickerRow = memo(
                 </>
               ) : kind === "tactics" ? (
                 `${c.affiliation?.name || "Unaffiliated"} · ${status}`
+              ) : kind === "gems" ? (
+                `Threat +${c.threatLevel ?? 0} · ${status}`
               ) : (
                 `${c.type === "Secure" ? "Secure" : "Extract"} · Threat ${c.threatLevel} · ${status} · ${c.challengerStatus === "legal" ? "Challenger" : "Non-Challenger"}`
               )}
@@ -1011,7 +1037,9 @@ const PickerRow = memo(
                 {owners.join(", ")}
               </span>
             )}
-            {isCard && <CardStats stats={stats} covered={covered} />}
+            {isCard && kind !== "gems" && (
+              <CardStats stats={stats} covered={covered} />
+            )}
           </span>
         </label>
         {!isCard && <RoleIcons slug={c.slug} compact />}
@@ -1103,7 +1131,7 @@ export const RosterPicker = observer(function RosterPicker({
           }}
         />
         <div className="picker-filters">
-          {kind !== "crises" ? (
+          {(kind === "characters" || kind === "tactics") && (
             <Control
               as="select"
               id="roster-picker-affiliation"
@@ -1121,7 +1149,8 @@ export const RosterPicker = observer(function RosterPicker({
                 empty={isCard ? "Any card affiliation" : "All affiliations"}
               />
             </Control>
-          ) : (
+          )}
+          {kind === "crises" && (
             <Control
               as="select"
               id="roster-picker-type"
@@ -1229,7 +1258,9 @@ export const RosterPicker = observer(function RosterPicker({
               kind={kind}
               covered={coverage?.covered || 0}
               albumNumber={
-                kind === "tactics" ? album.numbersOf(item.card) : ""
+                kind === "tactics" || kind === "gems"
+                  ? album.numbersOf(item.card)
+                  : ""
               }
             />
           ))
@@ -1272,7 +1303,7 @@ export const RosterPicker = observer(function RosterPicker({
 });
 
 const countText = (r) =>
-  `${count(r.characters.length, "character", "characters")} · ${count(r.tactics.length, "tactic", "tactics")} · Secure ${rosters.crisisCount(r, "Secure")} / Extract ${rosters.crisisCount(r, "Extraction")}`;
+  `${count(r.characters.length, "character", "characters")} · ${count(r.tactics.length, "tactic", "tactics")} · Secure ${rosters.crisisCount(r, "Secure")} / Extract ${rosters.crisisCount(r, "Extraction")}${r.gems?.length ? ` · ${count(r.gems.length, "gem", "gems")}` : ""}`;
 export const RosterWorkspace = observer(function RosterWorkspace() {
   const gameLookup = rosterStoreLookup(catalog, rosters);
   const openInGame = (id) => {
@@ -1303,7 +1334,9 @@ export const RosterWorkspace = observer(function RosterWorkspace() {
         };
       const card = rosters.card(tab, slug);
       const albumNumbers =
-        tab === "tactics" ? album.numberListOf(card || { slug }) : [];
+        tab === "tactics" || tab === "gems"
+          ? album.numberListOf(card || { slug })
+          : [];
       return {
         slug,
         card,
@@ -1399,13 +1432,17 @@ export const RosterPickerModal = observer(function RosterPickerModal() {
       ? "Add Characters"
       : kind === "tactics"
         ? "Add Tactics"
-        : "Add Crises";
+        : kind === "gems"
+          ? "Add Infinity Gems"
+          : "Add Crises";
   return (
     <Modal
       id="roster-picker-dialog"
       className={
         "roster-picker-dialog" +
-        (p && kind !== "characters" ? " card-insights-dialog" : "")
+        (p && (kind === "tactics" || kind === "crises")
+          ? " card-insights-dialog"
+          : "")
       }
       label="Add to roster"
       open={!!p}

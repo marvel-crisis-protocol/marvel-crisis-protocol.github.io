@@ -44,7 +44,7 @@ export function validateLibrary(data, characters) {
     groupIds.add(g.id);
   }
   for (const r of data.rosters) {
-    for (const field of ["tactics", "crises", "groups"])
+    for (const field of ["tactics", "crises", "gems", "groups"])
       if (
         r[field] !== undefined &&
         (!Array.isArray(r[field]) ||
@@ -92,14 +92,14 @@ export function validateLibrary(data, characters) {
   )
     throw Error("Could not read collection ownership flags.");
 }
-export function latestCards(rows) {
+function latestByFamily(rows, keep) {
   const families = new Map(),
     rank = (c) =>
       Number(!c.updatedBy && !c.replacedBy) * 8 +
       Number(!c.variantOf) * 4 +
       Number(c.setSymbol === c.latestSetSymbol);
   for (const c of rows) {
-    if (c.isInfinityGem) continue;
+    if (!keep(c)) continue;
     const family = c.cardFamily || c.name,
       old = families.get(family);
     if (!old || rank(c) > rank(old)) families.set(family, c);
@@ -107,4 +107,10 @@ export function latestCards(rows) {
   return [...families.values()].sort((a, b) =>
     a.name.localeCompare(b.name, "en"),
   );
+}
+export function latestCards(rows) {
+  return latestByFamily(rows, (c) => !c.isInfinityGem);
+}
+export function latestGems(rows) {
+  return latestByFamily(rows, (c) => !!c.isInfinityGem);
 }

@@ -147,7 +147,8 @@ export function createRoutes(s) {
               "pick-" + key,
               rosters.picker[field],
               field === "sort"
-                ? rosters.picker.kind === "characters"
+                ? rosters.picker.kind === "characters" ||
+                  rosters.picker.kind === "gems"
                   ? "name"
                   : "popularity"
                 : field === "challenger"
@@ -394,11 +395,15 @@ export function createRoutes(s) {
             rosters.setTab(
               one(
                 p.get("tab"),
-                ["characters", "tactics", "crises"],
+                ["characters", "tactics", "crises", "gems"],
                 "characters",
               ),
             );
-            if (["characters", "tactics", "crises"].includes(p.get("pick"))) {
+            if (
+              ["characters", "tactics", "crises", "gems"].includes(
+                p.get("pick"),
+              )
+            ) {
               rosters.openPicker(p.get("pick"));
               for (const [field, key] of Object.entries(pickerFields)) {
                 const value = p.get("pick-" + key);

@@ -64,8 +64,8 @@ export const RosterCodeFields = observer(function RosterCodeFields({
       <p id="roster-code-help" className="muted">
         {exporting
           ? d.format === "mct"
-            ? "Characters, tactics, and crises. Name and affiliation are not included in this format."
-            : "Characters, tactics, crises, name, and affiliation — for sharing between devices in MCP Companion."
+            ? "Characters, tactics, crises, and Infinity Gems. Name and affiliation are not included in this format."
+            : "Characters, tactics, crises, Infinity Gems, name, and affiliation — for sharing between devices in MCP Companion."
           : 'A new draft will open. Review it and click "Save Roster".'}
       </p>
       {d.error && (

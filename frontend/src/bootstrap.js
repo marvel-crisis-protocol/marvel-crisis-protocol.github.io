@@ -14,7 +14,7 @@ import CollectionCore from "../../tournaments/collection-core.js";
 import TournamentImport from "../../tournament-import.js";
 import Insights from "../../roster-card-insights.js";
 import Conditions from "../../card-conditions.js";
-import { validateLibrary, latestCards } from "./validation.js";
+import { validateLibrary, latestCards, latestGems } from "./validation.js";
 import { normalizeRoster } from "./stores/rosters.js";
 import { createPeerProtocol } from "./peer-protocol.js";
 import {
@@ -270,7 +270,7 @@ ui.configure({
   relatedCard: Insights.related,
   showGameCard: (kind, slug) => {
     const c = rosters.card(kind, slug);
-    if (c) cardViews.showGame(c, kind);
+    if (c) cardViews.showGame(c, kind === "gems" ? "tactics" : kind);
   },
   catalogMode: (mine) => {
     ui.activate(ui.screen, mine);
@@ -304,6 +304,7 @@ export async function initialize() {
     const lists = {
         tactics: latestCards(cardLists.tactics),
         crises: latestCards(cardLists.crises),
+        gems: latestGems(cardLists.tactics),
       },
       index = new Map();
     for (const kind of ["tactics", "crises"]) {
@@ -312,6 +313,15 @@ export async function initialize() {
       );
       for (const c of cardLists[kind])
         index.set(kind + ":" + c.slug, latest.get(c.cardFamily || c.name) || c);
+    }
+    const latestGemMap = new Map(
+      lists.gems.map((c) => [c.cardFamily || c.name, c]),
+    );
+    for (const c of cardLists.tactics) {
+      if (!c.isInfinityGem) continue;
+      const canonicalGem = latestGemMap.get(c.cardFamily || c.name) || c;
+      index.set("gems:" + c.slug, canonicalGem);
+      index.set("tactics:" + c.slug, canonicalGem);
     }
     await loadBoxes();
     library.configure({
